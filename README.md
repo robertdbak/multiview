@@ -17,6 +17,7 @@ cross-observer covariance separates shared signal from observer-private noise $\
 ---
 ## HuggingFace demo spaces
 [Image generation internal axis steering](https://huggingface.co/spaces/robertdbak/statedrive-demo)
+[Alignment Guard & Hallucination X-Ray](https://huggingface.co/spaces/robertdbak/observer-llm-demo)
 
 
 ## Repository Map
