@@ -30,7 +30,7 @@ par = {
     "output": "output.h5ad",
     "output_model": "",
     "n_panels": 3,
-    "k_candidates": [],
+    "k_candidates": None,
     "n_iter": 35,
     "profile": "best",
     "device": "auto",
@@ -62,9 +62,10 @@ def _override_par_from_cli(defaults: dict) -> dict:
     p = argparse.ArgumentParser(description="OpenProblems task_batch_integration: Pure Raw-Counts Observer Algebra")
     p.add_argument("--input", default=defaults["input"])
     p.add_argument("--output", default=defaults["output"])
-    p.add_argument("--output_model", default=str(defaults.get("output_model", "")))
+    p.add_argument("--seed", type=int, default=int(defaults.get("seed") or 0))
+    p.add_argument("--output_model", default=str(defaults.get("output_model") or ""))
     p.add_argument("--n_panels", type=int, default=int(defaults["n_panels"]))
-    p.add_argument("--k_candidates", type=int, nargs="*", default=list(defaults["k_candidates"]))
+    p.add_argument("--k_candidates", type=int, nargs="*", default=list(defaults.get("k_candidates") or []))
     p.add_argument("--n_iter", type=int, default=int(defaults["n_iter"]))
     p.add_argument("--profile", choices=["best", "strict"], default=str(defaults.get("profile", "best")))
     p.add_argument("--device", default=str(defaults.get("device", "auto")))
@@ -138,7 +139,7 @@ def run(cfg: dict, method_name: str) -> None:
     ).fit(views, groups=batches if use_groups else None, allow_monotonic=True)
     print(f">> Selected latent k_={calc.k_} (LOO-R^2={calc.k_cv_scores_.get(calc.k_, float('nan')):.4f})", flush=True)
 
-    out_model = str(cfg.get("output_model", "")).strip()
+    out_model = str(cfg.get("output_model") or "").strip()
     if out_model:
         mdl_p = Path(out_model)
         mdl_p.parent.mkdir(parents=True, exist_ok=True)

@@ -38,9 +38,10 @@ par = {
     "input_train_mod2": "resources_test/task_predict_modality/openproblems_neurips2021/bmmc_cite/swap/train_mod2.h5ad",
     "input_test_mod1": "resources_test/task_predict_modality/openproblems_neurips2021/bmmc_cite/swap/test_mod1.h5ad",
     "output": "output.h5ad",
+    "seed": 0,
     "output_model": "",
     "n_panels": 3,
-    "k_candidates": [],
+    "k_candidates": None,
     "n_iter": 25,
     "readout": "auto_h4",
     "use_batch": True,
@@ -87,9 +88,10 @@ def _override_par_from_cli(defaults: dict) -> dict:
     p.add_argument("--input_train_mod2", default=defaults["input_train_mod2"])
     p.add_argument("--input_test_mod1", default=defaults["input_test_mod1"])
     p.add_argument("--output", default=defaults["output"])
-    p.add_argument("--output_model", default=str(defaults.get("output_model", "")))
+    p.add_argument("--seed", type=int, default=int(defaults.get("seed") or 0))
+    p.add_argument("--output_model", default=str(defaults.get("output_model") or ""))
     p.add_argument("--n_panels", type=int, default=int(defaults["n_panels"]))
-    p.add_argument("--k_candidates", type=int, nargs="*", default=list(defaults["k_candidates"]))
+    p.add_argument("--k_candidates", type=int, nargs="*", default=list(defaults.get("k_candidates") or []))
     p.add_argument("--n_iter", type=int, default=int(defaults["n_iter"]))
     p.add_argument("--readout", choices=["auto_h4", "linear"], default=str(defaults.get("readout", "auto_h4")))
     p.add_argument("--use_batch", nargs="?", const=True, default=None, type=_parse_cli_bool, help="Enable or disable hierarchical groups=batch")
@@ -107,6 +109,7 @@ def _override_par_from_cli(defaults: dict) -> dict:
             "input_train_mod2": args.input_train_mod2,
             "input_test_mod1": args.input_test_mod1,
             "output": args.output,
+            "seed": args.seed,
             "output_model": args.output_model,
             "n_panels": args.n_panels,
             "k_candidates": args.k_candidates,
@@ -281,7 +284,7 @@ def run(cfg: dict, method_name: str) -> None:
         print(f">> Selected latent k_={mdl.k_}", flush=True)
 
     # Persist pure raw-counts `.npz` archive and predict raw counts from the reloaded `.npz` model
-    out_model_str = str(cfg.get("output_model", "")).strip()
+    out_model_str = str(cfg.get("output_model") or "").strip()
     with tempfile.TemporaryDirectory(prefix="mo_raw_npz_") as tmp_npz_dir:
         npz_path = Path(out_model_str) if out_model_str else (Path(tmp_npz_dir) / "raw_counts_model.npz")
         npz_path.parent.mkdir(parents=True, exist_ok=True)

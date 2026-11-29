@@ -40,7 +40,7 @@ par = {
     "fm_views_npz": "",
     "output_full_emb": "",
     "output_model": "",
-    "k_candidates": [],
+    "k_candidates": None,
     "n_iter": 35,
     "profile": "best",
     "device": "auto",
@@ -73,10 +73,11 @@ def _override_par_from_cli(defaults: dict) -> dict:
     p.add_argument("--input_train", default=defaults["input_train"])
     p.add_argument("--input_test", default=defaults["input_test"])
     p.add_argument("--output", default=defaults["output"])
-    p.add_argument("--fm_views_npz", default=defaults["fm_views_npz"])
-    p.add_argument("--output_full_emb", default=defaults["output_full_emb"])
-    p.add_argument("--output_model", default=str(defaults.get("output_model", "")))
-    p.add_argument("--k_candidates", type=int, nargs="*", default=list(defaults["k_candidates"]))
+    p.add_argument("--seed", type=int, default=int(defaults.get("seed") or 0))
+    p.add_argument("--fm_views_npz", default=str(defaults.get("fm_views_npz") or ""))
+    p.add_argument("--output_full_emb", default=str(defaults.get("output_full_emb") or ""))
+    p.add_argument("--output_model", default=str(defaults.get("output_model") or ""))
+    p.add_argument("--k_candidates", type=int, nargs="*", default=list(defaults.get("k_candidates") or []))
     p.add_argument("--n_iter", type=int, default=int(defaults["n_iter"]))
     p.add_argument("--profile", choices=["best", "strict"], default=str(defaults.get("profile", "best")))
     p.add_argument("--device", default=str(defaults.get("device", "auto")))
@@ -125,7 +126,7 @@ def run(cfg: dict, method_name: str) -> None:
     x_tr_counts = _get_raw_counts(ad_tr)
     x_te_counts = _get_raw_counts(ad_te)
 
-    fm_npz_str = str(cfg.get("fm_views_npz", "")).strip()
+    fm_npz_str = str(cfg.get("fm_views_npz") or "").strip()
     full_tr_idx: np.ndarray | None = None
     full_te_idx: np.ndarray | None = None
     full_n_cells = ad_tr.n_obs + ad_te.n_obs
@@ -225,7 +226,7 @@ def run(cfg: dict, method_name: str) -> None:
         device=dev_req,
     ).fit(views_tr, y_tr, groups=b_tr if use_groups else None, allow_monotonic=True)
 
-    out_model = str(cfg.get("output_model", "")).strip()
+    out_model = str(cfg.get("output_model") or "").strip()
     if out_model:
         mdl_p = Path(out_model)
         mdl_p.parent.mkdir(parents=True, exist_ok=True)
@@ -248,7 +249,7 @@ def run(cfg: dict, method_name: str) -> None:
     print(f">> Writing foundation_models prediction ({len(label_pred)} test cells) -> {cfg['output']}", flush=True)
     output.write_h5ad(cfg["output"], compression="gzip")
 
-    out_full_str = str(cfg.get("output_full_emb", "")).strip()
+    out_full_str = str(cfg.get("output_full_emb") or "").strip()
     if out_full_str:
         z_all = np.empty((full_n_cells, z_tr_cons.shape[1]), dtype=np.float32)
         if full_tr_idx is not None and full_te_idx is not None:

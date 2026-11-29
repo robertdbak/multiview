@@ -64,11 +64,8 @@ engines:
         packages:
           - git
       - type: python
-        pypi:
-          - anndata
-          - numpy
-          - pandas
-          - scipy
+        upgrade: false
+        packages:
           - "multiobserver @ git+https://github.com/robertdbak/multiview.git@main#subdirectory=code/packages/multiobserver"
   - type: native
 runners:

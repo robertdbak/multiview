@@ -101,6 +101,12 @@ def check_vsh_configs() -> None:
         )
         assert "preferred_normalization" in cfg["info"], f"{cfg_path}: missing info.preferred_normalization"
 
+        for arg in cfg.get("arguments") or []:
+            assert arg.get("default") != [] and arg.get("example") != [], (
+                f"{cfg_path}: argument {arg.get('name')!r} must not set empty list [] on default/example "
+                "(upstream run_and_check_output.py indexes [0] on list defaults)"
+            )
+
         res_paths = [res["path"] for res in cfg["resources"]]
         assert "multiobserver" not in res_paths, (
             f"{cfg_path}: must not bundle vendored `multiobserver` under resources"
@@ -118,11 +124,13 @@ def check_vsh_configs() -> None:
         )
         assert has_git_apt, f"{cfg_path}: docker setup must install `git` via apt"
         has_git_pkg = any(
-            step.get("type") == "python" and EXPECTED_GIT_DEP in (step.get("pypi") or [])
+            step.get("type") == "python"
+            and step.get("upgrade") is False
+            and EXPECTED_GIT_DEP in ((step.get("packages") or []) + (step.get("pypi") or []))
             for step in setup_steps
         )
         assert has_git_pkg, (
-            f"{cfg_path}: docker python setup must pull {EXPECTED_GIT_DEP!r}"
+            f"{cfg_path}: docker python setup must set `upgrade: false` and pull {EXPECTED_GIT_DEP!r}"
         )
 
         for toml_name in ("project.toml", "project.strict.toml"):
@@ -254,10 +262,11 @@ def verify_all_output_contracts() -> None:
                 "input_train_mod2": str(p_m2_tr),
                 "input_test_mod1": str(p_m1_te),
                 "output": str(p_out_pm_st),
-                "output_model": "",
+                "seed": 0,
+                "output_model": None,
                 "n_panels": 3,
-                "k_candidates": [4, 8],
-                "n_iter": 8,
+                "k_candidates": None,
+                "n_iter": 5,
                 "readout": "auto_h4",
                 "use_batch": True,
                 "profile": "strict",

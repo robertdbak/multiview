@@ -34,6 +34,14 @@ pdf:
 prepare:
     /home/robert/final/code/.venv/bin/python prepare_local_submission.py
 
+# Dry-run clone, patch (method + run_benchmark + CHANGELOG), and commit across all 6 upstream OpenProblems repos
+submit-dry-run *ARGS:
+    /home/robert/final/code/.venv/bin/python submit_openproblems.py --dry-run {{ARGS}}
+
+# Fork, push `feat/add-observer-algebra`, and open PRs across all 6 upstream OpenProblems repos (requires public multiview repo)
+submit *ARGS:
+    /home/robert/final/code/.venv/bin/python submit_openproblems.py --open-pr {{ARGS}}
+
 # Lint all submission Python scripts with ruff
 lint:
-    ruff check build_report.py build_ablations_report.py prepare_local_submission.py run_official_benchmarks.py run_ablation_suite.py run_cross_domain_benchmarks.py task_*/src/methods/observer_algebra/script.py --select E,F,W --ignore E501,E741
+    ruff check build_report.py build_ablations_report.py prepare_local_submission.py submit_openproblems.py run_official_benchmarks.py run_ablation_suite.py run_cross_domain_benchmarks.py task_*/src/methods/observer_algebra/script.py --select E,F,W --ignore E501,E741

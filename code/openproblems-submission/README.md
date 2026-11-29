@@ -99,11 +99,12 @@ Full `project.toml` sensor-physics comparisons, 98-run CLI ablation tables, and 
 | File | Role |
 | :--- | :--- |
 | [`prepare_local_submission.py`](prepare_local_submission.py) | Verifies that no vendored `multiobserver/` source tree is bundled in the 6 `task_*/src/methods/observer_algebra/` folders, validates all 6 `config.vsh.yaml` (including Git install of `multiobserver`) + `project.toml` specs, and runs offline isolated Viash parameter-injection tests against synthetic raw-counts `.h5ad` contracts. |
+| [`submit_openproblems.py`](submit_openproblems.py) | One-command multi-repo submission script (`just submit-dry-run` / `just submit`): runs pre-flight checks, clones each `openproblems-bio/task_*` repo, copies `src/methods/observer_algebra/`, registers `methods/observer_algebra` in `src/workflows/run_benchmark/{config.vsh.yaml,main.nf}` and `CHANGELOG.md`, and optionally forks, pushes, and opens PRs. |
 | [`run_official_benchmarks.py`](run_official_benchmarks.py) | Executes all 6 Viash `script.py` components as isolated subprocesses across 13 official OpenProblems.bio held-out splits (supports `--tasks ...` and `--merge`), validates output `.h5ad` schemas, and computes official metrics + control-baseline scaled leaderboard ranks into [`results/openproblems_official_results.json`](results/openproblems_official_results.json). |
 | [`run_ablation_suite.py`](run_ablation_suite.py) | Settings-only CLI invariance and component ablation harness (`--n_panels` $M \in \{2..6\}$, `auto_h4` vs `linear`, `groups=batch` vs `--no_batch`, `--disable_pseudolabel` / $R \in \{0,1,3,5,8\}$, `--student_t_df`, `--class_weight`, `--n_iter`) writing [`results/openproblems_ablations.json`](results/openproblems_ablations.json). |
 | [`run_cross_domain_benchmarks.py`](run_cross_domain_benchmarks.py) | Read-only cross-domain benchmark runner (`VitalDB`, `Soil Spectroscopy`, `Pancreas`, plus 11 `verify_minimal_core_*.py` domain tests) writing [`results/cross_domain_benchmarks.json`](results/cross_domain_benchmarks.json). |
 | [`build_report.py`](build_report.py) & [`build_ablations_report.py`](build_ablations_report.py) | Zero-dependency (`stdlib`-only) SVG and Typst report generators rendering [`report/figures/`](report/figures/), per-task `task_*/figures/`, [`ABLATIONS.md`](ABLATIONS.md), and [`report/openproblems_observer_report.pdf`](report/openproblems_observer_report.pdf). |
-| [`justfile`](justfile) | One-command task runner (`just prepare`, `just benchmark`, `just ablations`, `just cross-domain`, `just report`, `just pdf`, `just lint`). |
+| [`justfile`](justfile) | One-command task runner (`just prepare`, `just submit-dry-run`, `just submit`, `just benchmark`, `just ablations`, `just cross-domain`, `just report`, `just pdf`, `just lint`). |
 
 ### 2. Inside Each `task_*/src/methods/observer_algebra/` Component
 
@@ -129,11 +130,13 @@ Every task folder is a self-contained PR drop-in directory for its corresponding
 ## Local Reproduction Commands
 
 ```bash
-just prepare        # Validate pull-based PR directories & run offline Viash contract checks
-just benchmark      # Run all 6 Viash components (13 official benchmarks, --profile best)
+just prepare          # Validate pull-based PR directories & run offline Viash contract checks
+just submit-dry-run   # Dry-run clone, patch (method + run_benchmark + CHANGELOG), and commit across all 6 upstream repos
+just submit           # Fork, push `feat/add-observer-algebra`, and open PRs across all 6 OpenProblems.bio repos
+just benchmark        # Run all 6 Viash components (13 official benchmarks, --profile best)
 just benchmark-strict # Run all 6 Viash components (13 official benchmarks, --profile strict zero-peeking)
-just ablations      # Run all 5 settings-only CLI ablation suites (98 evaluations)
-just cross-domain   # Run 14/14 cross-domain multiobserver & Minimal-Core verification scripts
-just report         # Regenerate global + per-case SVGs, ABLATIONS.md, Typst source & PDF
-just lint           # Verify zero ruff lint warnings
+just ablations        # Run all 5 settings-only CLI ablation suites (98 evaluations)
+just cross-domain     # Run 14/14 cross-domain multiobserver & Minimal-Core verification scripts
+just report           # Regenerate global + per-case SVGs, ABLATIONS.md, Typst source & PDF
+just lint             # Verify zero ruff lint warnings
 ```

@@ -40,12 +40,13 @@ arguments:
   - name: "--k_candidates"
     type: integer
     multiple: true
-    default: []
     description: Optional candidate shared latent ranks K (empty selects K automatically via unbounded held-out LOO-R^2 on training donors).
   - name: "--n_iter"
     type: integer
     default: 35
     description: Number of closed-form Two-Level Laird-Ware EM iterations.
+    info:
+      test_default: 5
   - name: "--profile"
     type: string
     choices: [best, strict]
@@ -68,11 +69,8 @@ engines:
         packages:
           - git
       - type: python
-        pypi:
-          - anndata
-          - numpy
-          - pandas
-          - scipy
+        upgrade: false
+        packages:
           - "multiobserver @ git+https://github.com/robertdbak/multiview.git@main#subdirectory=code/packages/multiobserver"
   - type: native
 runners:

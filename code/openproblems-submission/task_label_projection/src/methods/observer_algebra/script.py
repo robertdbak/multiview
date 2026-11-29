@@ -34,7 +34,7 @@ par = {
     "output": "output.h5ad",
     "output_model": "",
     "n_panels": 3,
-    "k_candidates": [],
+    "k_candidates": None,
     "n_iter": 35,
     "class_weight": "empirical",
     "profile": "best",
@@ -68,9 +68,10 @@ def _override_par_from_cli(defaults: dict) -> dict:
     p.add_argument("--input_train", default=defaults["input_train"])
     p.add_argument("--input_test", default=defaults["input_test"])
     p.add_argument("--output", default=defaults["output"])
-    p.add_argument("--output_model", default=str(defaults.get("output_model", "")))
+    p.add_argument("--seed", type=int, default=int(defaults.get("seed") or 0))
+    p.add_argument("--output_model", default=str(defaults.get("output_model") or ""))
     p.add_argument("--n_panels", type=int, default=int(defaults["n_panels"]))
-    p.add_argument("--k_candidates", type=int, nargs="*", default=list(defaults["k_candidates"]))
+    p.add_argument("--k_candidates", type=int, nargs="*", default=list(defaults.get("k_candidates") or []))
     p.add_argument("--n_iter", type=int, default=int(defaults["n_iter"]))
     p.add_argument(
         "--class_weight",
@@ -167,7 +168,7 @@ def run(cfg: dict, method_name: str) -> None:
         device=dev_req,
     ).fit(views_tr, y_tr, groups=b_tr if use_groups else None, allow_monotonic=True)
 
-    out_model = str(cfg.get("output_model", "")).strip()
+    out_model = str(cfg.get("output_model") or "").strip()
     if out_model:
         mdl_path = Path(out_model)
         mdl_path.parent.mkdir(parents=True, exist_ok=True)

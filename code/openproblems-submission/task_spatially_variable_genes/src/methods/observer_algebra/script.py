@@ -73,6 +73,7 @@ def _override_par_from_cli(defaults: dict) -> dict:
     p = argparse.ArgumentParser(description="OpenProblems task_spatially_variable_genes: Pure Raw-Counts Observer Algebra")
     p.add_argument("--input_data", default=defaults["input_data"])
     p.add_argument("--output", default=defaults["output"])
+    p.add_argument("--seed", type=int, default=int(defaults.get("seed") or 0))
     p.add_argument("--layer", choices=["counts"], default="counts")
     p.add_argument("--harmonics", default=str(defaults.get("harmonics", "auto")))
     p.add_argument("--max_harmonics", type=int, default=int(defaults.get("max_harmonics", 0)))
