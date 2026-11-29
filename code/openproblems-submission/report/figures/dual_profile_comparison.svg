@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 566" width="960" height="566" font-family="Inter, DejaVu Sans, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="959" height="565" fill="#ffffff" rx="8" stroke="#e2e8f0"/>
+<text x="18" y="24" font-size="14.2" font-weight="700" fill="#0f172a">Dual Submission Profiles: Strictly Zero-Peeking Inductive (strict) vs. Sensor-Physics Configured (best)</text>
+<text x="18" y="40" font-size="9.5" fill="#475569">Indigo = --profile strict (single universal exposure=&apos;none&apos;, isotropic, R=0 inductive)   |   Teal = --profile best (modality-physics project.toml)</text>
+<rect x="14" y="56" width="932" height="27" rx="4" fill="#f0fdfa"/>
+<text x="276" y="73" text-anchor="end" font-size="8.9" font-weight="700" fill="#0f172a">Aggregate: Spatial SVG (2 Visium Tissues)</text>
+<rect x="286" y="60" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="60" width="423.2" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="70.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="70.5" width="423.2" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="67.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.9842 (#1/15)</text>
+<text x="844" y="67.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.9842 (#1/15)</text>
+<rect x="14" y="86" width="932" height="27" rx="4" fill="#f0fdfa"/>
+<text x="276" y="103" text-anchor="end" font-size="8.9" font-weight="700" fill="#0f172a">Aggregate: Predict Modality (All 4 Splits)</text>
+<rect x="286" y="90" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="90" width="132.1" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="100.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="100.5" width="150.5" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="97.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.3071 (#3/5)</text>
+<text x="844" y="97.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.3500 (#1/5)</text>
+<rect x="14" y="116" width="932" height="27" rx="4" fill="#f0fdfa"/>
+<text x="276" y="133" text-anchor="end" font-size="8.9" font-weight="700" fill="#0f172a">Aggregate: Label Projection (3 Atlases, 578k)</text>
+<rect x="286" y="120" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="120" width="363.5" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="130.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="130.5" width="370.1" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="127.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.8453 (#4/17)</text>
+<text x="844" y="127.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.8606 (#1/17)</text>
+<rect x="14" y="146" width="932" height="27" rx="4" fill="#ffffff"/>
+<text x="276" y="163" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Predict Modality: CITE (GEX -&gt; ADT)</text>
+<rect x="286" y="150" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="150" width="272.7" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="160.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="160.5" width="279.5" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="157.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.6343 (#1/5)</text>
+<text x="844" y="157.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.6499 (#1/5)</text>
+<rect x="14" y="176" width="932" height="27" rx="4" fill="#f8fafc"/>
+<text x="276" y="193" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Predict Modality: CITE Swap (ADT -&gt; GEX)</text>
+<rect x="286" y="180" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="180" width="131.2" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="190.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="190.5" width="150.8" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="187.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.3051 (#4/5)</text>
+<text x="844" y="187.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.3506 (#2/5)</text>
+<rect x="14" y="206" width="932" height="27" rx="4" fill="#ffffff"/>
+<text x="276" y="223" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Predict Modality: Multiome (GEX -&gt; ATAC)</text>
+<rect x="286" y="210" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="210" width="33.9" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="220.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="220.5" width="65.4" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="217.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.0788 (#5/5)</text>
+<text x="844" y="217.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.1522 (#2/5)</text>
+<rect x="14" y="236" width="932" height="27" rx="4" fill="#f8fafc"/>
+<text x="276" y="253" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Predict Modality: Multiome Swap (ATAC -&gt; GEX)</text>
+<rect x="286" y="240" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="240" width="90.4" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="250.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="250.5" width="106.3" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="247.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.2103 (#4/5)</text>
+<text x="844" y="247.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.2471 (#2/5)</text>
+<rect x="14" y="266" width="932" height="27" rx="4" fill="#ffffff"/>
+<text x="276" y="283" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Spatial SVG: Visium Breast Cancer</text>
+<rect x="286" y="270" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="270" width="425.0" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="280.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="280.5" width="425.0" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="277.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.9884 (#1/15)</text>
+<text x="844" y="277.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.9884 (#1/15)</text>
+<rect x="14" y="296" width="932" height="27" rx="4" fill="#f8fafc"/>
+<text x="276" y="313" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Spatial SVG: Visium Mouse Brain</text>
+<rect x="286" y="300" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="300" width="421.4" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="310.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="310.5" width="421.4" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="307.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.9801 (#1/15)</text>
+<text x="844" y="307.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.9801 (#1/15)</text>
+<rect x="14" y="326" width="932" height="27" rx="4" fill="#ffffff"/>
+<text x="276" y="343" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Label Projection: Kidney Atlas (DKD)</text>
+<rect x="286" y="330" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="330" width="404.8" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="340.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="340.5" width="405.4" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="337.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.9414 (#7/17)</text>
+<text x="844" y="337.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.9429 (#5/17)</text>
+<rect x="14" y="356" width="932" height="27" rx="4" fill="#f8fafc"/>
+<text x="276" y="373" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Label Projection: GTEx v9 (8 Organs)</text>
+<rect x="286" y="360" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="360" width="330.2" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="370.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="370.5" width="340.3" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="367.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.7679 (#4/17)</text>
+<text x="844" y="367.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.7915 (#1/17)</text>
+<rect x="14" y="386" width="932" height="27" rx="4" fill="#ffffff"/>
+<text x="276" y="403" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Label Projection: Immune Atlas (17 Organs)</text>
+<rect x="286" y="390" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="390" width="355.5" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="400.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="400.5" width="364.3" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="397.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.8267 (#5/17)</text>
+<text x="844" y="397.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.8473 (#4/17)</text>
+<rect x="14" y="416" width="932" height="27" rx="4" fill="#f8fafc"/>
+<text x="276" y="433" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Batch Integration: Kidney Atlas (scib)</text>
+<rect x="286" y="420" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="420" width="228.4" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="430.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="430.5" width="237.0" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="427.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.5312 (#8/20)</text>
+<text x="844" y="427.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.5512 (#5/20)</text>
+<rect x="14" y="446" width="932" height="27" rx="4" fill="#ffffff"/>
+<text x="276" y="463" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Foundation Models: Kidney Atlas (4-FM)</text>
+<rect x="286" y="450" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="450" width="315.3" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="460.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="460.5" width="323.1" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="457.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.7332 (#3/9)</text>
+<text x="844" y="457.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.7514 (#1/9)</text>
+<rect x="14" y="476" width="932" height="27" rx="4" fill="#f8fafc"/>
+<text x="276" y="493" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Perturbation (CRISPRi): Replogle-Nadig</text>
+<rect x="286" y="480" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="480" width="60.3" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="490.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="490.5" width="61.9" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="487.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.1402 (#1/5)</text>
+<text x="844" y="487.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.1439 (#1/5)</text>
+<rect x="14" y="506" width="932" height="27" rx="4" fill="#ffffff"/>
+<text x="276" y="523" text-anchor="end" font-size="8.9" font-weight="500" fill="#0f172a">Perturbation (Drug): NeurIPS 2023 OP3</text>
+<rect x="286" y="510" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="510" width="138.5" height="8.5" rx="2" fill="#4f46e5"/>
+<rect x="286" y="520.5" width="430" height="8.5" rx="2" fill="#e2e8f0" opacity="0.5"/>
+<rect x="286" y="520.5" width="174.7" height="8.5" rx="2" fill="#0d9488"/>
+<text x="726" y="517.5" font-size="8.2" font-weight="600" fill="#4338ca">strict: 0.3220 (#6/7)</text>
+<text x="844" y="517.5" font-size="8.2" font-weight="700" fill="#0f766e">best: 0.4062 (#5/7)</text>
+<text x="18" y="557" font-size="8.4" fill="#64748b">Both profiles enforce zero solution.h5ad access, zero pre-denoising, max_dim=None across all raw features, and closed-form CPU/CUDA execution.</text>
+</svg>

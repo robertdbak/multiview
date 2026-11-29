@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 808" width="960" height="808" font-family="Inter, DejaVu Sans, Arial, sans-serif">
+<rect width="960" height="808" fill="#ffffff" rx="8"/>
+<text x="18" y="25" font-size="14.5" font-weight="700" fill="#0f172a">Official OpenProblems.bio Held-Out Leaderboards Across 13 Evaluations (Control-Scaled Mean Score)</text>
+<text x="18" y="41" font-size="9.8" fill="#475569">Teal = Observer Algebra (multiobserver closed-form, zero neural-net SGD, zero denoising)   |   Slate = Published OpenProblems.bio methods</text>
+<rect x="16" y="52" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="68" font-size="10.2" font-weight="700" fill="#0f172a">Predict Modality: CITE (GEX -&gt; ADT)</text>
+<text x="26" y="80" font-size="8.2" fill="#64748b">66,175 train -&gt; 1,000 held-out test cells (134 proteins)</text>
+<rect x="338" y="56" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="67.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#1/5</text>
+<rect x="408" y="56" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="67.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">82.6s</text>
+<text x="172" y="96" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#1 Observer Algebra (Mu…</text>
+<rect x="178" y="88" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="88" width="203.6" height="10" rx="2.5" fill="#0d9488"/>
+<text x="386.6" y="96" font-size="8.5" font-weight="700" fill="#0f766e">0.6499</text>
+<text x="172" y="111" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 Guanlab-dengkw</text>
+<rect x="178" y="103" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="103" width="192.9" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="375.9" y="111" font-size="8.5" font-weight="400" fill="#334155">0.6158</text>
+<text x="172" y="126" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 KNNR (Py)</text>
+<rect x="178" y="118" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="118" width="189.3" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="372.3" y="126" font-size="8.5" font-weight="400" fill="#334155">0.6042</text>
+<text x="172" y="141" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 KNNR (R)</text>
+<rect x="178" y="133" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="133" width="176.8" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="359.8" y="141" font-size="8.5" font-weight="400" fill="#334155">0.5644</text>
+<rect x="16" y="156" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="172" font-size="10.2" font-weight="700" fill="#0f172a">Predict Modality: CITE Swap (ADT -&gt; GEX)</text>
+<text x="26" y="184" font-size="8.2" fill="#64748b">66,175 train -&gt; 1,000 held-out test cells (13,953 genes)</text>
+<rect x="338" y="160" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="171.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#2/5</text>
+<rect x="408" y="160" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="171.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">206.1s</text>
+<text x="172" y="200" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#1 Guanlab-dengkw</text>
+<rect x="178" y="192" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="192" width="203.6" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="386.6" y="200" font-size="8.5" font-weight="400" fill="#334155">0.3678</text>
+<text x="172" y="215" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#2 Observer Algebra (Mu…</text>
+<rect x="178" y="207" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="207" width="194.1" height="10" rx="2.5" fill="#0d9488"/>
+<text x="377.1" y="215" font-size="8.5" font-weight="700" fill="#0f766e">0.3506</text>
+<text x="172" y="230" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 KNNR (Py)</text>
+<rect x="178" y="222" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="222" width="193.2" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="376.2" y="230" font-size="8.5" font-weight="400" fill="#334155">0.3491</text>
+<text x="172" y="245" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 KNNR (R)</text>
+<rect x="178" y="237" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="237" width="186.2" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="369.2" y="245" font-size="8.5" font-weight="400" fill="#334155">0.3364</text>
+<rect x="16" y="260" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="276" font-size="10.2" font-weight="700" fill="#0f172a">Predict Modality: Multiome (GEX -&gt; ATAC)</text>
+<text x="26" y="288" font-size="8.2" fill="#64748b">26,745 train -&gt; 1,000 held-out test cells (13,431 GEX -&gt; 10,000 AT…</text>
+<rect x="338" y="264" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="275.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#2/5</text>
+<rect x="408" y="264" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="275.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">67.2s</text>
+<text x="172" y="304" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#1 Guanlab-dengkw</text>
+<rect x="178" y="296" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="296" width="104.4" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="287.4" y="304" font-size="8.5" font-weight="400" fill="#334155">0.1603</text>
+<text x="172" y="319" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#2 Observer Algebra (Mu…</text>
+<rect x="178" y="311" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="311" width="99.1" height="10" rx="2.5" fill="#0d9488"/>
+<text x="282.1" y="319" font-size="8.5" font-weight="700" fill="#0f766e">0.1522</text>
+<text x="172" y="334" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Linear Model</text>
+<rect x="178" y="326" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="326" width="97.0" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="280.0" y="334" font-size="8.5" font-weight="400" fill="#334155">0.1489</text>
+<text x="172" y="349" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 KNNR (Py)</text>
+<rect x="178" y="341" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="341" width="95.2" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="278.2" y="349" font-size="8.5" font-weight="400" fill="#334155">0.1462</text>
+<rect x="16" y="364" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="380" font-size="10.2" font-weight="700" fill="#0f172a">Predict Modality: Multiome Swap (ATAC -&gt; GEX)</text>
+<text x="26" y="392" font-size="8.2" fill="#64748b">26,745 train -&gt; 1,000 held-out test cells (116,490 ATAC peaks -&gt; 1…</text>
+<rect x="338" y="368" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="379.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#2/5</text>
+<rect x="408" y="368" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="379.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">138.8s</text>
+<text x="172" y="408" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#1 Guanlab-dengkw</text>
+<rect x="178" y="400" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="400" width="164.6" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="347.6" y="408" font-size="8.5" font-weight="400" fill="#334155">0.2526</text>
+<text x="172" y="423" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#2 Observer Algebra (Mu…</text>
+<rect x="178" y="415" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="415" width="161.0" height="10" rx="2.5" fill="#0d9488"/>
+<text x="344.0" y="423" font-size="8.5" font-weight="700" fill="#0f766e">0.2471</text>
+<text x="172" y="438" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 KNNR (Py)</text>
+<rect x="178" y="430" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="430" width="159.7" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="342.7" y="438" font-size="8.5" font-weight="400" fill="#334155">0.2452</text>
+<text x="172" y="453" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 Linear Model</text>
+<rect x="178" y="445" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="445" width="147.4" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="330.4" y="453" font-size="8.5" font-weight="400" fill="#334155">0.2263</text>
+<rect x="16" y="468" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="484" font-size="10.2" font-weight="700" fill="#0f172a">Spatial SVG: Visium Breast Cancer</text>
+<text x="26" y="496" font-size="8.2" fill="#64748b">4,263 tissue spots x 1,050 GP-copula features (50 ref genes x 21 a…</text>
+<rect x="338" y="472" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="483.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#1/15</text>
+<rect x="408" y="472" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="483.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">4.2s</text>
+<text x="172" y="512" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#1 Observer Algebra (Mu…</text>
+<rect x="178" y="504" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="504" width="225.4" height="10" rx="2.5" fill="#0d9488"/>
+<text x="408.4" y="512" font-size="8.5" font-weight="700" fill="#0f766e">0.9884</text>
+<text x="172" y="527" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 SPARK-X</text>
+<rect x="178" y="519" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="519" width="219.0" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="402.0" y="527" font-size="8.5" font-weight="400" fill="#334155">0.9606</text>
+<text x="172" y="542" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Spanve</text>
+<rect x="178" y="534" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="534" width="217.2" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="400.2" y="542" font-size="8.5" font-weight="400" fill="#334155">0.9525</text>
+<text x="172" y="557" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 nnSVG</text>
+<rect x="178" y="549" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="549" width="142.5" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="325.5" y="557" font-size="8.5" font-weight="400" fill="#334155">0.6251</text>
+<rect x="16" y="572" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="588" font-size="10.2" font-weight="700" fill="#0f172a">Spatial SVG: Visium Mouse Brain</text>
+<text x="26" y="600" font-size="8.2" fill="#64748b">2,310 tissue spots x 1,050 GP-copula features (50 ref genes x 21 a…</text>
+<rect x="338" y="576" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="587.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#1/15</text>
+<rect x="408" y="576" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="587.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">2.3s</text>
+<text x="172" y="616" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#1 Observer Algebra (Mu…</text>
+<rect x="178" y="608" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="608" width="223.5" height="10" rx="2.5" fill="#0d9488"/>
+<text x="406.5" y="616" font-size="8.5" font-weight="700" fill="#0f766e">0.9801</text>
+<text x="172" y="631" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 nnSVG</text>
+<rect x="178" y="623" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="623" width="222.9" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="405.9" y="631" font-size="8.5" font-weight="400" fill="#334155">0.9777</text>
+<text x="172" y="646" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Moran&#x27;s I</text>
+<rect x="178" y="638" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="638" width="221.7" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="404.7" y="646" font-size="8.5" font-weight="400" fill="#334155">0.9722</text>
+<text x="172" y="661" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 GPcounts</text>
+<rect x="178" y="653" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="653" width="218.5" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="401.5" y="661" font-size="8.5" font-weight="400" fill="#334155">0.9582</text>
+<rect x="16" y="676" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="692" font-size="10.2" font-weight="700" fill="#0f172a">Label Projection: Kidney Atlas (DKD)</text>
+<text x="26" y="704" font-size="8.2" fill="#64748b">10 training donors -&gt; unseen held-out donor control_3</text>
+<rect x="338" y="680" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="691.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#5/17</text>
+<rect x="408" y="680" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="691.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">49.4s</text>
+<text x="172" y="720" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#1 XGBoost</text>
+<rect x="178" y="712" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="712" width="216.1" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="399.1" y="720" font-size="8.5" font-weight="400" fill="#334155">0.9476</text>
+<text x="172" y="735" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 Logistic Regression</text>
+<rect x="178" y="727" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="727" width="215.7" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="398.7" y="735" font-size="8.5" font-weight="400" fill="#334155">0.9462</text>
+<text x="172" y="750" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 scANVI</text>
+<rect x="178" y="742" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="742" width="215.5" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="398.5" y="750" font-size="8.5" font-weight="400" fill="#334155">0.9450</text>
+<text x="172" y="765" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#5 Observer Algebra (Mu…</text>
+<rect x="178" y="757" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="757" width="215.0" height="10" rx="2.5" fill="#0d9488"/>
+<text x="398.0" y="765" font-size="8.5" font-weight="700" fill="#0f766e">0.9429</text>
+<rect x="488" y="52" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="68" font-size="10.2" font-weight="700" fill="#0f172a">Label Projection: GTEx v9 (8 Organs)</text>
+<text x="498" y="80" font-size="8.2" fill="#64748b">197,618 train cells (15 donors, 8 organs) -&gt; held-out GTEX-16BQI (…</text>
+<rect x="810" y="56" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="843" y="67.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#1/17</text>
+<rect x="880" y="56" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="908" y="67.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">240.4s</text>
+<text x="644" y="96" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#1 Observer Algebra (Mu…</text>
+<rect x="650" y="88" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="88" width="203.6" height="10" rx="2.5" fill="#0d9488"/>
+<text x="858.6" y="96" font-size="8.5" font-weight="700" fill="#0f766e">0.7915</text>
+<text x="644" y="111" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 scANVI+scArches</text>
+<rect x="650" y="103" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="103" width="198.8" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="853.8" y="111" font-size="8.5" font-weight="400" fill="#334155">0.7731</text>
+<text x="644" y="126" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Logistic Regression</text>
+<rect x="650" y="118" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="118" width="198.1" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="853.1" y="126" font-size="8.5" font-weight="400" fill="#334155">0.7703</text>
+<text x="644" y="141" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 scANVI</text>
+<rect x="650" y="133" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="133" width="197.9" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="852.9" y="141" font-size="8.5" font-weight="400" fill="#334155">0.7693</text>
+<rect x="488" y="156" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="172" font-size="10.2" font-weight="700" fill="#0f172a">Label Projection: Immune Atlas (17 Organs)</text>
+<text x="498" y="184" font-size="8.2" fill="#64748b">325,442 train cells (11 donors, 17 organs) -&gt; held-out donor A52 (…</text>
+<rect x="810" y="160" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="843" y="171.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#4/17</text>
+<rect x="880" y="160" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="908" y="171.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">1020.9s</text>
+<text x="644" y="200" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#1 scANVI</text>
+<rect x="650" y="192" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="192" width="203.6" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="858.6" y="200" font-size="8.5" font-weight="400" fill="#334155">0.8673</text>
+<text x="644" y="215" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 scANVI+scArches</text>
+<rect x="650" y="207" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="207" width="201.4" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="856.4" y="215" font-size="8.5" font-weight="400" fill="#334155">0.8581</text>
+<text x="644" y="230" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Logistic Regression</text>
+<rect x="650" y="222" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="222" width="201.3" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="856.3" y="230" font-size="8.5" font-weight="400" fill="#334155">0.8577</text>
+<text x="644" y="245" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#4 Observer Algebra (Mu…</text>
+<rect x="650" y="237" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="237" width="198.9" height="10" rx="2.5" fill="#0d9488"/>
+<text x="853.9" y="245" font-size="8.5" font-weight="700" fill="#0f766e">0.8473</text>
+<rect x="488" y="260" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="276" font-size="10.2" font-weight="700" fill="#0f172a">Batch Integration: Kidney Atlas (scib)</text>
+<text x="498" y="288" font-size="8.2" fill="#64748b">39,176 cells across 11 donors (13 official scib metrics)</text>
+<rect x="810" y="264" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="843" y="275.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#5/20</text>
+<rect x="880" y="264" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="908" y="275.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">56.9s</text>
+<text x="644" y="304" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#1 LIGER</text>
+<rect x="650" y="296" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="296" width="203.6" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="858.6" y="304" font-size="8.5" font-weight="400" fill="#334155">0.5839</text>
+<text x="644" y="319" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 Harmony</text>
+<rect x="650" y="311" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="311" width="200.9" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="855.9" y="319" font-size="8.5" font-weight="400" fill="#334155">0.5761</text>
+<text x="644" y="334" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Harmonypy</text>
+<rect x="650" y="326" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="326" width="199.7" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="854.7" y="334" font-size="8.5" font-weight="400" fill="#334155">0.5729</text>
+<text x="644" y="349" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#5 Observer Algebra (Mu…</text>
+<rect x="650" y="341" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="341" width="192.2" height="10" rx="2.5" fill="#0d9488"/>
+<text x="847.2" y="349" font-size="8.5" font-weight="700" fill="#0f766e">0.5512</text>
+<rect x="488" y="364" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="380" font-size="10.2" font-weight="700" fill="#0f172a">Foundation Models: Kidney Atlas (4-FM)</text>
+<text x="498" y="392" font-size="8.2" fill="#64748b">4-paradigm raw consensus (GF-V2 768-D + scGPT 512-D + ESM2 480-D +…</text>
+<rect x="810" y="368" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="843" y="379.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#1/9</text>
+<rect x="880" y="368" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="908" y="379.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">134.3s</text>
+<text x="644" y="408" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#1 Observer Algebra (Mu…</text>
+<rect x="650" y="400" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="400" width="203.6" height="10" rx="2.5" fill="#0d9488"/>
+<text x="858.6" y="408" font-size="8.5" font-weight="700" fill="#0f766e">0.7514</text>
+<text x="644" y="423" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 Median standard method</text>
+<rect x="650" y="415" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="415" width="203.3" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="858.3" y="423" font-size="8.5" font-weight="400" fill="#334155">0.7505</text>
+<text x="644" y="438" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Best standard method</text>
+<rect x="650" y="430" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="430" width="200.7" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="855.7" y="438" font-size="8.5" font-weight="400" fill="#334155">0.7408</text>
+<text x="644" y="453" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 SCimilarity</text>
+<rect x="650" y="445" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="445" width="170.5" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="825.5" y="453" font-size="8.5" font-weight="400" fill="#334155">0.6294</text>
+<rect x="488" y="468" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="484" font-size="10.2" font-weight="700" fill="#0f172a">Perturbation (CRISPRi): Replogle-Nadig</text>
+<text x="498" y="496" font-size="8.2" fill="#64748b">2174 train -&gt; 266 complex-disjoint held-out (Jurkat/RPE1, 6,642 ge…</text>
+<rect x="810" y="472" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="843" y="483.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#1/5</text>
+<rect x="880" y="472" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="908" y="483.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">123.7s</text>
+<text x="644" y="512" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#1 Observer Algebra (Mu…</text>
+<rect x="650" y="504" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="504" width="93.7" height="10" rx="2.5" fill="#0d9488"/>
+<text x="748.7" y="512" font-size="8.5" font-weight="700" fill="#0f766e">0.1439</text>
+<text x="644" y="527" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 ComBat Empirical-Bayes</text>
+<rect x="650" y="519" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="519" width="8.6" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="663.6" y="527" font-size="8.5" font-weight="400" fill="#334155">0.0132</text>
+<text x="644" y="542" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Concatenated Ridge (…</text>
+<rect x="650" y="534" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="534" width="2.0" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="657.0" y="542" font-size="8.5" font-weight="400" fill="#334155">-0.0374</text>
+<text x="644" y="557" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 Cross-Cell-Line Mean…</text>
+<rect x="650" y="549" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="549" width="2.0" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="657.0" y="557" font-size="8.5" font-weight="400" fill="#334155">-0.1497</text>
+<rect x="488" y="572" width="456" height="97" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="588" font-size="10.2" font-weight="700" fill="#0f172a">Perturbation (Drug): NeurIPS 2023 OP3</text>
+<text x="498" y="600" font-size="8.2" fill="#64748b">402 train -&gt; 151 held-out (B/Myeloid) perturbations (5,317 genes)</text>
+<rect x="810" y="576" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="843" y="587.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#5/7</text>
+<rect x="880" y="576" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="908" y="587.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">78.5s</text>
+<text x="644" y="616" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#1 NN retraining with p…</text>
+<rect x="650" y="608" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="608" width="203.6" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="858.6" y="616" font-size="8.5" font-weight="400" fill="#334155">0.4652</text>
+<text x="644" y="631" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 ScAPE</text>
+<rect x="650" y="623" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="623" width="195.0" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="850.0" y="631" font-size="8.5" font-weight="400" fill="#334155">0.4456</text>
+<text x="644" y="646" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Py-boost</text>
+<rect x="650" y="638" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="638" width="192.3" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="847.3" y="646" font-size="8.5" font-weight="400" fill="#334155">0.4395</text>
+<text x="644" y="661" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#5 Observer Algebra (Mu…</text>
+<rect x="650" y="653" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="650" y="653" width="177.8" height="10" rx="2.5" fill="#0d9488"/>
+<text x="832.8" y="661" font-size="8.5" font-weight="700" fill="#0f766e">0.4062</text>
+<text x="18" y="799" font-size="8.6" fill="#64748b">Scores computed using OpenProblems.bio official control-baseline affine scalers (website/results/*/data/*.json) and official task metric definitions.</text>
+</svg>

@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 828.0" width="960" height="828.0" font-family="Inter, DejaVu Sans, Arial, sans-serif">
+<rect width="960" height="828.0" fill="#ffffff" rx="8"/>
+<text x="18" y="24" font-size="14.2" font-weight="700" fill="#0f172a">Per-Metric Official OpenProblems.bio Profile Across All 13 Held-Out Evaluations</text>
+<text x="18" y="39" font-size="9.6" fill="#475569">Bars show official control-scaled score [0, 1] (values &gt; 1 exceed positive-control reference); annotations show raw metric value.</text>
+<rect x="16" y="48.0" width="456" height="145.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="64.0" font-size="9.8" font-weight="700" fill="#0f172a">Predict Modality: CITE (GEX -&gt; ADT)</text>
+<text x="462" y="64.0" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.6499</text>
+<text x="166" y="82.4" text-anchor="end" font-size="8.3" fill="#334155">r/cell</text>
+<rect x="172" y="74.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="74.8" width="146.6" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="82.4" font-size="8.2" fill="#475569">0.77 (0.772)</text>
+<text x="166" y="95.9" text-anchor="end" font-size="8.3" fill="#334155">rho/cell</text>
+<rect x="172" y="88.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="88.3" width="130.1" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="367" y="95.9" font-size="8.2" fill="#475569">0.68 (0.685)</text>
+<text x="166" y="109.4" text-anchor="end" font-size="8.3" fill="#334155">r/gene</text>
+<rect x="172" y="101.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="101.8" width="124.8" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="367" y="109.4" font-size="8.2" fill="#475569">0.66 (0.651)</text>
+<text x="166" y="122.9" text-anchor="end" font-size="8.3" fill="#334155">rho/gene</text>
+<rect x="172" y="115.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="115.3" width="107.2" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="367" y="122.9" font-size="8.2" fill="#475569">0.56 (0.556)</text>
+<text x="166" y="136.4" text-anchor="end" font-size="8.3" fill="#334155">overall_pearson</text>
+<rect x="172" y="128.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="128.8" width="143.4" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="136.4" font-size="8.2" fill="#475569">0.75 (0.758)</text>
+<text x="166" y="149.9" text-anchor="end" font-size="8.3" fill="#334155">overall_spearman</text>
+<rect x="172" y="142.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="142.3" width="125.6" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="367" y="149.9" font-size="8.2" fill="#475569">0.66 (0.673)</text>
+<text x="166" y="163.4" text-anchor="end" font-size="8.3" fill="#334155">rmse</text>
+<rect x="172" y="155.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="155.8" width="103.2" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="367" y="163.4" font-size="8.2" fill="#475569">0.54 (0.612)</text>
+<text x="166" y="176.9" text-anchor="end" font-size="8.3" fill="#334155">mae</text>
+<rect x="172" y="169.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="169.3" width="106.9" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="367" y="176.9" font-size="8.2" fill="#475569">0.56 (0.446)</text>
+<rect x="16" y="201.0" width="456" height="145.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="217.0" font-size="9.8" font-weight="700" fill="#0f172a">Predict Modality: Multiome (GEX -&gt; ATAC)</text>
+<text x="462" y="217.0" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.1522</text>
+<text x="166" y="235.4" text-anchor="end" font-size="8.3" fill="#334155">r/cell</text>
+<rect x="172" y="227.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="227.8" width="30.0" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="235.4" font-size="8.2" fill="#475569">0.16 (0.158)</text>
+<text x="166" y="248.9" text-anchor="end" font-size="8.3" fill="#334155">rho/cell</text>
+<rect x="172" y="241.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="241.3" width="29.2" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="248.9" font-size="8.2" fill="#475569">0.15 (0.154)</text>
+<text x="166" y="262.4" text-anchor="end" font-size="8.3" fill="#334155">r/gene</text>
+<rect x="172" y="254.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="254.8" width="19.9" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="262.4" font-size="8.2" fill="#475569">0.10 (0.104)</text>
+<text x="166" y="275.9" text-anchor="end" font-size="8.3" fill="#334155">rho/gene</text>
+<rect x="172" y="268.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="268.3" width="17.9" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="275.9" font-size="8.2" fill="#475569">0.09 (0.094)</text>
+<text x="166" y="289.4" text-anchor="end" font-size="8.3" fill="#334155">overall_pearson</text>
+<rect x="172" y="281.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="281.8" width="27.9" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="289.4" font-size="8.2" fill="#475569">0.15 (0.162)</text>
+<text x="166" y="302.9" text-anchor="end" font-size="8.3" fill="#334155">overall_spearman</text>
+<rect x="172" y="295.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="295.3" width="17.1" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="302.9" font-size="8.2" fill="#475569">0.09 (0.171)</text>
+<text x="166" y="316.4" text-anchor="end" font-size="8.3" fill="#334155">rmse</text>
+<rect x="172" y="308.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="308.8" width="53.7" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="316.4" font-size="8.2" fill="#475569">0.28 (0.511)</text>
+<text x="166" y="329.9" text-anchor="end" font-size="8.3" fill="#334155">mae</text>
+<rect x="172" y="322.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="322.3" width="35.7" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="329.9" font-size="8.2" fill="#475569">0.19 (0.115)</text>
+<rect x="16" y="354.0" width="456" height="50.5" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="370.0" font-size="9.8" font-weight="700" fill="#0f172a">Spatial SVG: Visium Breast Cancer</text>
+<text x="462" y="370.0" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.9884</text>
+<text x="166" y="388.4" text-anchor="end" font-size="8.3" fill="#334155">correlation</text>
+<rect x="172" y="380.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="380.8" width="187.8" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="388.4" font-size="8.2" fill="#475569">0.99 (0.988)</text>
+<rect x="16" y="412.5" width="456" height="91.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="428.5" font-size="9.8" font-weight="700" fill="#0f172a">Label Projection: Kidney Atlas (DKD)</text>
+<text x="462" y="428.5" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.9429</text>
+<text x="166" y="446.9" text-anchor="end" font-size="8.3" fill="#334155">accuracy</text>
+<rect x="172" y="439.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="439.3" width="179.4" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="446.9" font-size="8.2" fill="#475569">0.94 (0.954)</text>
+<text x="166" y="460.4" text-anchor="end" font-size="8.3" fill="#334155">f1_weighted</text>
+<rect x="172" y="452.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="452.8" width="180.0" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="460.4" font-size="8.2" fill="#475569">0.95 (0.955)</text>
+<text x="166" y="473.9" text-anchor="end" font-size="8.3" fill="#334155">f1_macro</text>
+<rect x="172" y="466.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="466.3" width="177.7" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="473.9" font-size="8.2" fill="#475569">0.94 (0.938)</text>
+<text x="166" y="487.4" text-anchor="end" font-size="8.3" fill="#334155">f1_micro</text>
+<rect x="172" y="479.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="479.8" width="179.4" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="487.4" font-size="8.2" fill="#475569">0.94 (0.954)</text>
+<rect x="16" y="511.5" width="456" height="91.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="527.5" font-size="9.8" font-weight="700" fill="#0f172a">Label Projection: Immune Atlas (17 Organs)</text>
+<text x="462" y="527.5" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.8473</text>
+<text x="166" y="545.9" text-anchor="end" font-size="8.3" fill="#334155">accuracy</text>
+<rect x="172" y="538.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="538.3" width="166.6" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="545.9" font-size="8.2" fill="#475569">0.88 (0.878)</text>
+<text x="166" y="559.4" text-anchor="end" font-size="8.3" fill="#334155">f1_weighted</text>
+<rect x="172" y="551.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="551.8" width="166.1" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="559.4" font-size="8.2" fill="#475569">0.87 (0.874)</text>
+<text x="166" y="572.9" text-anchor="end" font-size="8.3" fill="#334155">f1_macro</text>
+<rect x="172" y="565.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="565.3" width="144.6" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="572.9" font-size="8.2" fill="#475569">0.76 (0.761)</text>
+<text x="166" y="586.4" text-anchor="end" font-size="8.3" fill="#334155">f1_micro</text>
+<rect x="172" y="578.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="578.8" width="166.6" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="586.4" font-size="8.2" fill="#475569">0.88 (0.878)</text>
+<rect x="16" y="610.5" width="456" height="64.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="626.5" font-size="9.8" font-weight="700" fill="#0f172a">Foundation Models: Kidney Atlas (4-FM)</text>
+<text x="462" y="626.5" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.7514</text>
+<text x="166" y="644.9" text-anchor="end" font-size="8.3" fill="#334155">label_projection</text>
+<rect x="172" y="637.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="637.3" width="179.8" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="367" y="644.9" font-size="8.2" fill="#475569">0.95 (0.946)</text>
+<text x="166" y="658.4" text-anchor="end" font-size="8.3" fill="#334155">batch_integration</text>
+<rect x="172" y="650.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="650.8" width="105.8" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="367" y="658.4" font-size="8.2" fill="#475569">0.56 (0.557)</text>
+<rect x="16" y="682.5" width="456" height="104.5" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="698.5" font-size="9.8" font-weight="700" fill="#0f172a">Perturbation (CRISPRi): Replogle-Nadig</text>
+<text x="462" y="698.5" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.1439</text>
+<text x="166" y="716.9" text-anchor="end" font-size="8.3" fill="#334155">row_rmse</text>
+<rect x="172" y="709.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="709.3" width="30.5" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="716.9" font-size="8.2" fill="#475569">0.16 (0.069)</text>
+<text x="166" y="730.4" text-anchor="end" font-size="8.3" fill="#334155">row_mae</text>
+<rect x="172" y="722.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="722.8" width="26.0" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="730.4" font-size="8.2" fill="#475569">0.14 (0.048)</text>
+<text x="166" y="743.9" text-anchor="end" font-size="8.3" fill="#334155">row_pearson</text>
+<rect x="172" y="736.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="736.3" width="29.1" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="743.9" font-size="8.2" fill="#475569">0.15 (0.541)</text>
+<text x="166" y="757.4" text-anchor="end" font-size="8.3" fill="#334155">row_spearman</text>
+<rect x="172" y="749.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="749.8" width="21.1" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="757.4" font-size="8.2" fill="#475569">0.11 (0.457)</text>
+<text x="166" y="770.9" text-anchor="end" font-size="8.3" fill="#334155">row_cosine</text>
+<rect x="172" y="763.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="172" y="763.3" width="29.9" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="367" y="770.9" font-size="8.2" fill="#475569">0.16 (0.553)</text>
+<rect x="488" y="48.0" width="456" height="145.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="64.0" font-size="9.8" font-weight="700" fill="#0f172a">Predict Modality: CITE Swap (ADT -&gt; GEX)</text>
+<text x="934" y="64.0" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.3506</text>
+<text x="638" y="82.4" text-anchor="end" font-size="8.3" fill="#334155">r/cell</text>
+<rect x="644" y="74.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="74.8" width="139.7" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="82.4" font-size="8.2" fill="#475569">0.74 (0.735)</text>
+<text x="638" y="95.9" text-anchor="end" font-size="8.3" fill="#334155">rho/cell</text>
+<rect x="644" y="88.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="88.3" width="76.0" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="839" y="95.9" font-size="8.2" fill="#475569">0.40 (0.400)</text>
+<text x="638" y="109.4" text-anchor="end" font-size="8.3" fill="#334155">r/gene</text>
+<rect x="644" y="101.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="101.8" width="34.4" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="109.4" font-size="8.2" fill="#475569">0.18 (0.181)</text>
+<text x="638" y="122.9" text-anchor="end" font-size="8.3" fill="#334155">rho/gene</text>
+<rect x="644" y="115.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="115.3" width="32.6" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="122.9" font-size="8.2" fill="#475569">0.17 (0.172)</text>
+<text x="638" y="136.4" text-anchor="end" font-size="8.3" fill="#334155">overall_pearson</text>
+<rect x="644" y="128.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="128.8" width="100.4" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="839" y="136.4" font-size="8.2" fill="#475569">0.53 (0.730)</text>
+<text x="638" y="149.9" text-anchor="end" font-size="8.3" fill="#334155">overall_spearman</text>
+<rect x="644" y="142.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="142.3" width="45.1" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="149.9" font-size="8.2" fill="#475569">0.24 (0.410)</text>
+<text x="638" y="163.4" text-anchor="end" font-size="8.3" fill="#334155">rmse</text>
+<rect x="644" y="155.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="155.8" width="67.6" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="163.4" font-size="8.2" fill="#475569">0.36 (0.351)</text>
+<text x="638" y="176.9" text-anchor="end" font-size="8.3" fill="#334155">mae</text>
+<rect x="644" y="169.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="169.3" width="37.1" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="176.9" font-size="8.2" fill="#475569">0.20 (0.165)</text>
+<rect x="488" y="201.0" width="456" height="145.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="217.0" font-size="9.8" font-weight="700" fill="#0f172a">Predict Modality: Multiome Swap (ATAC -&gt; GEX)</text>
+<text x="934" y="217.0" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.2471</text>
+<text x="638" y="235.4" text-anchor="end" font-size="8.3" fill="#334155">r/cell</text>
+<rect x="644" y="227.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="227.8" width="88.3" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="839" y="235.4" font-size="8.2" fill="#475569">0.46 (0.465)</text>
+<text x="638" y="248.9" text-anchor="end" font-size="8.3" fill="#334155">rho/cell</text>
+<rect x="644" y="241.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="241.3" width="57.5" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="248.9" font-size="8.2" fill="#475569">0.30 (0.303)</text>
+<text x="638" y="262.4" text-anchor="end" font-size="8.3" fill="#334155">r/gene</text>
+<rect x="644" y="254.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="254.8" width="28.2" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="262.4" font-size="8.2" fill="#475569">0.15 (0.148)</text>
+<text x="638" y="275.9" text-anchor="end" font-size="8.3" fill="#334155">rho/gene</text>
+<rect x="644" y="268.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="268.3" width="26.2" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="275.9" font-size="8.2" fill="#475569">0.14 (0.138)</text>
+<text x="638" y="289.4" text-anchor="end" font-size="8.3" fill="#334155">overall_pearson</text>
+<rect x="644" y="281.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="281.8" width="66.6" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="289.4" font-size="8.2" fill="#475569">0.35 (0.468)</text>
+<text x="638" y="302.9" text-anchor="end" font-size="8.3" fill="#334155">overall_spearman</text>
+<rect x="644" y="295.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="295.3" width="38.0" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="302.9" font-size="8.2" fill="#475569">0.20 (0.317)</text>
+<text x="638" y="316.4" text-anchor="end" font-size="8.3" fill="#334155">rmse</text>
+<rect x="644" y="308.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="308.8" width="58.5" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="316.4" font-size="8.2" fill="#475569">0.31 (0.519)</text>
+<text x="638" y="329.9" text-anchor="end" font-size="8.3" fill="#334155">mae</text>
+<rect x="644" y="322.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="322.3" width="12.2" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="329.9" font-size="8.2" fill="#475569">0.06 (0.255)</text>
+<rect x="488" y="354.0" width="456" height="50.5" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="370.0" font-size="9.8" font-weight="700" fill="#0f172a">Spatial SVG: Visium Mouse Brain</text>
+<text x="934" y="370.0" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.9801</text>
+<text x="638" y="388.4" text-anchor="end" font-size="8.3" fill="#334155">correlation</text>
+<rect x="644" y="380.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="380.8" width="186.2" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="388.4" font-size="8.2" fill="#475569">0.98 (0.980)</text>
+<rect x="488" y="412.5" width="456" height="91.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="428.5" font-size="9.8" font-weight="700" fill="#0f172a">Label Projection: GTEx v9 (8 Organs)</text>
+<text x="934" y="428.5" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.7915</text>
+<text x="638" y="446.9" text-anchor="end" font-size="8.3" fill="#334155">accuracy</text>
+<rect x="644" y="439.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="439.3" width="166.6" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="446.9" font-size="8.2" fill="#475569">0.88 (0.881)</text>
+<text x="638" y="460.4" text-anchor="end" font-size="8.3" fill="#334155">f1_weighted</text>
+<rect x="644" y="452.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="452.8" width="168.0" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="460.4" font-size="8.2" fill="#475569">0.88 (0.886)</text>
+<text x="638" y="473.9" text-anchor="end" font-size="8.3" fill="#334155">f1_macro</text>
+<rect x="644" y="466.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="466.3" width="100.3" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="839" y="473.9" font-size="8.2" fill="#475569">0.53 (0.531)</text>
+<text x="638" y="487.4" text-anchor="end" font-size="8.3" fill="#334155">f1_micro</text>
+<rect x="644" y="479.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="479.8" width="166.6" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="487.4" font-size="8.2" fill="#475569">0.88 (0.881)</text>
+<rect x="488" y="511.5" width="456" height="172.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="527.5" font-size="9.8" font-weight="700" fill="#0f172a">Batch Integration: Kidney Atlas (scib)</text>
+<text x="934" y="527.5" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.5512</text>
+<text x="638" y="545.9" text-anchor="end" font-size="8.3" fill="#334155">asw_batch</text>
+<rect x="644" y="538.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="538.3" width="143.4" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="545.9" font-size="8.2" fill="#475569">0.75 (0.898)</text>
+<text x="638" y="559.4" text-anchor="end" font-size="8.3" fill="#334155">asw_label</text>
+<rect x="644" y="551.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="551.8" width="37.7" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="559.4" font-size="8.2" fill="#475569">0.20 (0.589)</text>
+<text x="638" y="572.9" text-anchor="end" font-size="8.3" fill="#334155">cell_cycle</text>
+<rect x="644" y="565.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="565.3" width="154.0" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="572.9" font-size="8.2" fill="#475569">0.81 (0.711)</text>
+<text x="638" y="586.4" text-anchor="end" font-size="8.3" fill="#334155">ari</text>
+<rect x="644" y="578.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="578.8" width="144.0" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="586.4" font-size="8.2" fill="#475569">0.76 (0.758)</text>
+<text x="638" y="599.9" text-anchor="end" font-size="8.3" fill="#334155">nmi</text>
+<rect x="644" y="592.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="592.3" width="156.5" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="599.9" font-size="8.2" fill="#475569">0.82 (0.824)</text>
+<text x="638" y="613.4" text-anchor="end" font-size="8.3" fill="#334155">graph_connectivity</text>
+<rect x="644" y="605.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="605.8" width="185.2" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="613.4" font-size="8.2" fill="#475569">0.97 (0.981)</text>
+<text x="638" y="626.9" text-anchor="end" font-size="8.3" fill="#334155">kbet</text>
+<rect x="644" y="619.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="619.3" width="44.9" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="626.9" font-size="8.2" fill="#475569">0.24 (0.233)</text>
+<text x="638" y="640.4" text-anchor="end" font-size="8.3" fill="#334155">ilisi</text>
+<rect x="644" y="632.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="632.8" width="115.9" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="839" y="640.4" font-size="8.2" fill="#475569">0.61 (0.295)</text>
+<text x="638" y="653.9" text-anchor="end" font-size="8.3" fill="#334155">clisi</text>
+<rect x="644" y="646.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="646.3" width="189.7" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="653.9" font-size="8.2" fill="#475569">1.00 (1.000)</text>
+<text x="638" y="667.4" text-anchor="end" font-size="8.3" fill="#334155">pcr</text>
+<rect x="644" y="659.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="659.8" width="190.0" height="8.8" rx="2.2" fill="#0d9488"/>
+<text x="839" y="667.4" font-size="8.2" fill="#475569">1.00 (1.000)</text>
+<rect x="488" y="691.5" width="456" height="104.5" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="707.5" font-size="9.8" font-weight="700" fill="#0f172a">Perturbation (Drug): NeurIPS 2023 OP3</text>
+<text x="934" y="707.5" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.4062</text>
+<text x="638" y="725.9" text-anchor="end" font-size="8.3" fill="#334155">row_rmse</text>
+<rect x="644" y="718.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="718.3" width="78.8" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="839" y="725.9" font-size="8.2" fill="#475569">0.41 (0.798)</text>
+<text x="638" y="739.4" text-anchor="end" font-size="8.3" fill="#334155">row_mae</text>
+<rect x="644" y="731.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="731.8" width="75.6" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="739.4" font-size="8.2" fill="#475569">0.40 (0.580)</text>
+<text x="638" y="752.9" text-anchor="end" font-size="8.3" fill="#334155">row_pearson</text>
+<rect x="644" y="745.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="745.3" width="78.2" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="839" y="752.9" font-size="8.2" fill="#475569">0.41 (0.412)</text>
+<text x="638" y="766.4" text-anchor="end" font-size="8.3" fill="#334155">row_spearman</text>
+<rect x="644" y="758.8" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="758.8" width="74.3" height="8.8" rx="2.2" fill="#64748b"/>
+<text x="839" y="766.4" font-size="8.2" fill="#475569">0.39 (0.391)</text>
+<text x="638" y="779.9" text-anchor="end" font-size="8.3" fill="#334155">row_cosine</text>
+<rect x="644" y="772.3" width="190" height="8.8" rx="2.2" fill="#e2e8f0"/>
+<rect x="644" y="772.3" width="78.9" height="8.8" rx="2.2" fill="#0284c7"/>
+<text x="839" y="779.9" font-size="8.2" fill="#475569">0.42 (0.415)</text>
+<text x="18" y="820.0" font-size="8.6" fill="#64748b">All 6 Viash components (13 official evaluations) passed OpenProblems v2 `.h5ad` API schema validation with finite outputs and zero test-set leakage.</text>
+</svg>

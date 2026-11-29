@@ -1,0 +1,1855 @@
+{
+  "generated_utc": "2026-11-28T18:43:26Z",
+  "method_id": "observer_algebra",
+  "method_label": "Observer Algebra (MultiObserver + Algebraic H4)",
+  "profile": "best",
+  "hardware_mode": "CUDA (NVIDIA GeForce RTX 5090 via multiobserver device='auto' inside torch.inference_mode(); pure-NumPy CPU fallback in Docker, zero neural-net SGD)",
+  "benchmarks": {
+    "predict_modality_normal": {
+      "display_name": "Predict Modality: BMMC CITE-seq (GEX -> ADT)",
+      "split": "66,175 train -> 1,000 held-out test cells (134 proteins)",
+      "runtime_sec": 82.58,
+      "schema": {
+        "schema_valid": true,
+        "shape": [
+          1000,
+          134
+        ],
+        "layer": "normalized",
+        "uns_keys": [
+          "dataset_id",
+          "method_id"
+        ]
+      },
+      "task": "predict_modality",
+      "dataset_id": "openproblems_neurips2021/bmmc_cite/normal",
+      "our_rank": 1,
+      "total_methods": 5,
+      "our_mean_score": 0.6499,
+      "raw_metrics": {
+        "mean_pearson_per_cell": 0.771757,
+        "mean_spearman_per_cell": 0.684577,
+        "mean_pearson_per_gene": 0.65114,
+        "mean_spearman_per_gene": 0.555555,
+        "overall_pearson": 0.758144,
+        "overall_spearman": 0.673206,
+        "rmse": 0.612014,
+        "mae": 0.445668
+      },
+      "scaled_scores": {
+        "mean_pearson_per_cell": 0.7718,
+        "mean_spearman_per_cell": 0.6846,
+        "mean_pearson_per_gene": 0.6566,
+        "mean_spearman_per_gene": 0.5642,
+        "overall_pearson": 0.7548,
+        "overall_spearman": 0.6613,
+        "rmse": 0.5433,
+        "mae": 0.5627
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.6499,
+          "is_ours": true
+        },
+        {
+          "rank": 2,
+          "method_id": "guanlab_dengkw_pm",
+          "method_name": "Guanlab-dengkw",
+          "mean_score": 0.6158,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "knnr_py",
+          "method_name": "KNNR (Py)",
+          "mean_score": 0.6042,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "knnr_r",
+          "method_name": "KNNR (R)",
+          "mean_score": 0.5644,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "lm",
+          "method_name": "Linear Model",
+          "mean_score": 0.5425,
+          "is_ours": false
+        }
+      ]
+    },
+    "predict_modality_swap": {
+      "display_name": "Predict Modality: BMMC CITE-seq Swap (ADT -> GEX)",
+      "split": "66,175 train -> 1,000 held-out test cells (13,953 genes)",
+      "runtime_sec": 206.12,
+      "schema": {
+        "schema_valid": true,
+        "shape": [
+          1000,
+          13953
+        ],
+        "layer": "normalized",
+        "uns_keys": [
+          "dataset_id",
+          "method_id"
+        ]
+      },
+      "task": "predict_modality",
+      "dataset_id": "openproblems_neurips2021/bmmc_cite/swap",
+      "our_rank": 2,
+      "total_methods": 5,
+      "our_mean_score": 0.3506,
+      "raw_metrics": {
+        "mean_pearson_per_cell": 0.735262,
+        "mean_spearman_per_cell": 0.4001,
+        "mean_pearson_per_gene": 0.180814,
+        "mean_spearman_per_gene": 0.171532,
+        "overall_pearson": 0.729967,
+        "overall_spearman": 0.409578,
+        "rmse": 0.351053,
+        "mae": 0.165016
+      },
+      "scaled_scores": {
+        "mean_pearson_per_cell": 0.7353,
+        "mean_spearman_per_cell": 0.4001,
+        "mean_pearson_per_gene": 0.1811,
+        "mean_spearman_per_gene": 0.1718,
+        "overall_pearson": 0.5282,
+        "overall_spearman": 0.2375,
+        "rmse": 0.3558,
+        "mae": 0.1954
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "guanlab_dengkw_pm",
+          "method_name": "Guanlab-dengkw",
+          "mean_score": 0.3678,
+          "is_ours": false
+        },
+        {
+          "rank": 2,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.3506,
+          "is_ours": true
+        },
+        {
+          "rank": 3,
+          "method_id": "knnr_py",
+          "method_name": "KNNR (Py)",
+          "mean_score": 0.3491,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "knnr_r",
+          "method_name": "KNNR (R)",
+          "mean_score": 0.3364,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "lm",
+          "method_name": "Linear Model",
+          "mean_score": 0.2351,
+          "is_ours": false
+        }
+      ]
+    },
+    "predict_modality_multiome_normal": {
+      "display_name": "Predict Modality: BMMC Multiome (GEX -> ATAC)",
+      "split": "26,745 train -> 1,000 held-out test cells (13,431 GEX -> 10,000 ATAC peaks)",
+      "runtime_sec": 67.18,
+      "schema": {
+        "schema_valid": true,
+        "shape": [
+          1000,
+          10000
+        ],
+        "layer": "normalized",
+        "uns_keys": [
+          "dataset_id",
+          "method_id"
+        ]
+      },
+      "task": "predict_modality",
+      "dataset_id": "openproblems_neurips2021/bmmc_multiome/normal",
+      "our_rank": 2,
+      "total_methods": 5,
+      "our_mean_score": 0.1522,
+      "raw_metrics": {
+        "mean_pearson_per_cell": 0.158115,
+        "mean_spearman_per_cell": 0.153662,
+        "mean_pearson_per_gene": 0.104332,
+        "mean_spearman_per_gene": 0.093548,
+        "overall_pearson": 0.162418,
+        "overall_spearman": 0.170511,
+        "rmse": 0.510967,
+        "mae": 0.115088
+      },
+      "scaled_scores": {
+        "mean_pearson_per_cell": 0.1581,
+        "mean_spearman_per_cell": 0.1537,
+        "mean_pearson_per_gene": 0.105,
+        "mean_spearman_per_gene": 0.0942,
+        "overall_pearson": 0.1466,
+        "overall_spearman": 0.0898,
+        "rmse": 0.2824,
+        "mae": 0.1881
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "guanlab_dengkw_pm",
+          "method_name": "Guanlab-dengkw",
+          "mean_score": 0.1603,
+          "is_ours": false
+        },
+        {
+          "rank": 2,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.1522,
+          "is_ours": true
+        },
+        {
+          "rank": 3,
+          "method_id": "lm",
+          "method_name": "Linear Model",
+          "mean_score": 0.1489,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "knnr_py",
+          "method_name": "KNNR (Py)",
+          "mean_score": 0.1462,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "knnr_r",
+          "method_name": "KNNR (R)",
+          "mean_score": 0.1203,
+          "is_ours": false
+        }
+      ]
+    },
+    "predict_modality_multiome_swap": {
+      "display_name": "Predict Modality: BMMC Multiome Swap (ATAC -> GEX)",
+      "split": "26,745 train -> 1,000 held-out test cells (116,490 ATAC peaks -> 13,431 GEX)",
+      "runtime_sec": 138.81,
+      "schema": {
+        "schema_valid": true,
+        "shape": [
+          1000,
+          13431
+        ],
+        "layer": "normalized",
+        "uns_keys": [
+          "dataset_id",
+          "method_id"
+        ]
+      },
+      "task": "predict_modality",
+      "dataset_id": "openproblems_neurips2021/bmmc_multiome/swap",
+      "our_rank": 2,
+      "total_methods": 5,
+      "our_mean_score": 0.2471,
+      "raw_metrics": {
+        "mean_pearson_per_cell": 0.46477,
+        "mean_spearman_per_cell": 0.302843,
+        "mean_pearson_per_gene": 0.14787,
+        "mean_spearman_per_gene": 0.13762,
+        "overall_pearson": 0.468087,
+        "overall_spearman": 0.317189,
+        "rmse": 0.519441,
+        "mae": 0.254875
+      },
+      "scaled_scores": {
+        "mean_pearson_per_cell": 0.4648,
+        "mean_spearman_per_cell": 0.3028,
+        "mean_pearson_per_gene": 0.1483,
+        "mean_spearman_per_gene": 0.1378,
+        "overall_pearson": 0.3506,
+        "overall_spearman": 0.1999,
+        "rmse": 0.3079,
+        "mae": 0.0644
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "guanlab_dengkw_pm",
+          "method_name": "Guanlab-dengkw",
+          "mean_score": 0.2526,
+          "is_ours": false
+        },
+        {
+          "rank": 2,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.2471,
+          "is_ours": true
+        },
+        {
+          "rank": 3,
+          "method_id": "knnr_py",
+          "method_name": "KNNR (Py)",
+          "mean_score": 0.2452,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "lm",
+          "method_name": "Linear Model",
+          "mean_score": 0.2263,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "knnr_r",
+          "method_name": "KNNR (R)",
+          "mean_score": 0.1726,
+          "is_ours": false
+        }
+      ]
+    },
+    "perturbation_prediction": {
+      "display_name": "Perturbation Prediction: NeurIPS 2023 OP3",
+      "split": "402 train -> 151 held-out (B/Myeloid) perturbations (5,317 genes)",
+      "runtime_sec": 78.54,
+      "schema": {
+        "schema_valid": true,
+        "shape": [
+          151,
+          5317
+        ],
+        "layer": "prediction",
+        "uns_keys": [
+          "dataset_id",
+          "method_id",
+          "pseudolabel_rounds",
+          "pseudolabeling_enabled"
+        ]
+      },
+      "task": "perturbation_prediction",
+      "dataset_id": "neurips-2023-data",
+      "our_rank": 5,
+      "total_methods": 7,
+      "our_mean_score": 0.4062,
+      "raw_metrics": {
+        "mean_rowwise_rmse": 0.797818,
+        "mean_rowwise_mae": 0.579898,
+        "mean_rowwise_pearson": 0.411818,
+        "mean_rowwise_spearman": 0.390766,
+        "mean_rowwise_cosine": 0.415472
+      },
+      "scaled_scores": {
+        "mean_rowwise_rmse": 0.4149,
+        "mean_rowwise_mae": 0.398,
+        "mean_rowwise_pearson": 0.4118,
+        "mean_rowwise_spearman": 0.3908,
+        "mean_rowwise_cosine": 0.4155
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "nn_retraining_with_pseudolabels",
+          "method_name": "NN retraining with pseudolabels",
+          "mean_score": 0.4652,
+          "is_ours": false
+        },
+        {
+          "rank": 2,
+          "method_id": "scape",
+          "method_name": "ScAPE",
+          "mean_score": 0.4456,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "pyboost",
+          "method_name": "Py-boost",
+          "mean_score": 0.4395,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "lgc_ensemble",
+          "method_name": "LSTM-GRU-CNN Ensemble",
+          "mean_score": 0.4306,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.4062,
+          "is_ours": true
+        },
+        {
+          "rank": 6,
+          "method_id": "jn_ap_op2",
+          "method_name": "JN-AP-OP2",
+          "mean_score": 0.3254,
+          "is_ours": false
+        },
+        {
+          "rank": 7,
+          "method_id": "transformer_ensemble",
+          "method_name": "Transformer Ensemble",
+          "mean_score": 0.2694,
+          "is_ours": false
+        }
+      ]
+    },
+    "perturbation_prediction_crispri": {
+      "display_name": "Perturbation Prediction (CRISPRi): Replogle-Nadig Essential",
+      "split": "2174 train -> 266 complex-disjoint held-out (Jurkat/RPE1, 6,642 genes + GF-V2 + ESM2)",
+      "runtime_sec": 123.65,
+      "schema": {
+        "schema_valid": true,
+        "shape": [
+          266,
+          6642
+        ],
+        "layer": "prediction",
+        "uns_keys": [
+          "dataset_id",
+          "method_id",
+          "pseudolabel_rounds",
+          "pseudolabeling_enabled"
+        ]
+      },
+      "task": "perturbation_prediction",
+      "dataset_id": "arcinstitute/PIE_replogle_nadig_essential",
+      "our_rank": 1,
+      "total_methods": 5,
+      "our_mean_score": 0.1439,
+      "raw_metrics": {
+        "mean_rowwise_rmse": 0.068818,
+        "mean_rowwise_mae": 0.0482,
+        "mean_rowwise_pearson": 0.541063,
+        "mean_rowwise_spearman": 0.456931,
+        "mean_rowwise_cosine": 0.552539
+      },
+      "scaled_scores": {
+        "mean_rowwise_rmse": 0.1606,
+        "mean_rowwise_mae": 0.1371,
+        "mean_rowwise_pearson": 0.1532,
+        "mean_rowwise_spearman": 0.1111,
+        "mean_rowwise_cosine": 0.1573
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.1439,
+          "is_ours": true
+        },
+        {
+          "rank": 2,
+          "method_id": "combat_eb",
+          "method_name": "ComBat Empirical-Bayes",
+          "mean_score": 0.0132,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "ridge_multimodal",
+          "method_name": "Concatenated Ridge (Cells + GF + ESM2)",
+          "mean_score": -0.0374,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "cross_line_mean",
+          "method_name": "Cross-Cell-Line Mean (HepG2 + K562)",
+          "mean_score": -0.1497,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "fm_only_ridge",
+          "method_name": "Foundation-Only Ridge (Geneformer + ESM2)",
+          "mean_score": -0.2961,
+          "is_ours": false
+        }
+      ]
+    },
+    "label_projection": {
+      "display_name": "Label Projection: Human Kidney Atlas (DKD)",
+      "split": "10 training donors -> unseen held-out donor control_3",
+      "runtime_sec": 49.42,
+      "schema": {
+        "schema_valid": true,
+        "n_obs": 5278,
+        "n_classes_pred": 13,
+        "uns_keys": [
+          "dataset_id",
+          "method_id",
+          "normalization_id"
+        ]
+      },
+      "task": "label_projection",
+      "dataset_id": "cellxgene_census/dkd",
+      "our_rank": 5,
+      "total_methods": 17,
+      "our_mean_score": 0.9429,
+      "raw_metrics": {
+        "accuracy": 0.954339,
+        "f1_weighted": 0.954568,
+        "f1_macro": 0.937728,
+        "f1_micro": 0.954339
+      },
+      "scaled_scores": {
+        "accuracy": 0.9442,
+        "f1_weighted": 0.9475,
+        "f1_macro": 0.9355,
+        "f1_micro": 0.9442
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "xgboost",
+          "method_name": "XGBoost",
+          "mean_score": 0.9476,
+          "is_ours": false
+        },
+        {
+          "rank": 2,
+          "method_id": "logistic_regression",
+          "method_name": "Logistic Regression",
+          "mean_score": 0.9462,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "scanvi",
+          "method_name": "scANVI",
+          "mean_score": 0.945,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "scanvi_scarches",
+          "method_name": "scANVI+scArches",
+          "mean_score": 0.9448,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.9429,
+          "is_ours": true
+        },
+        {
+          "rank": 6,
+          "method_id": "seurat_transferdata",
+          "method_name": "Seurat TransferData",
+          "mean_score": 0.9419,
+          "is_ours": false
+        },
+        {
+          "rank": 7,
+          "method_id": "scimilarity_knn",
+          "method_name": "SCimilarity (kNN)",
+          "mean_score": 0.9415,
+          "is_ours": false
+        },
+        {
+          "rank": 8,
+          "method_id": "mlp",
+          "method_name": "Multilayer perceptron",
+          "mean_score": 0.9387,
+          "is_ours": false
+        }
+      ]
+    },
+    "label_projection_gtex": {
+      "display_name": "Label Projection: Multi-Organ GTEx v9 (8 Organs)",
+      "split": "197,618 train cells (15 donors, 8 organs) -> held-out GTEX-16BQI (11,508 cells, 53 types)",
+      "runtime_sec": 240.4,
+      "schema": {
+        "schema_valid": true,
+        "n_obs": 11508,
+        "n_classes_pred": 28,
+        "uns_keys": [
+          "dataset_id",
+          "method_id",
+          "normalization_id"
+        ]
+      },
+      "task": "label_projection",
+      "dataset_id": "cellxgene_census/gtex_v9",
+      "our_rank": 1,
+      "total_methods": 17,
+      "our_mean_score": 0.7915,
+      "raw_metrics": {
+        "accuracy": 0.880865,
+        "f1_weighted": 0.885807,
+        "f1_macro": 0.531026,
+        "f1_micro": 0.880865
+      },
+      "scaled_scores": {
+        "accuracy": 0.8769,
+        "f1_weighted": 0.8844,
+        "f1_macro": 0.5277,
+        "f1_micro": 0.8769
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.7915,
+          "is_ours": true
+        },
+        {
+          "rank": 2,
+          "method_id": "scanvi_scarches",
+          "method_name": "scANVI+scArches",
+          "mean_score": 0.7731,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "logistic_regression",
+          "method_name": "Logistic Regression",
+          "mean_score": 0.7703,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "scanvi",
+          "method_name": "scANVI",
+          "mean_score": 0.7693,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "knn",
+          "method_name": "KNN",
+          "mean_score": 0.7345,
+          "is_ours": false
+        },
+        {
+          "rank": 6,
+          "method_id": "seurat_transferdata",
+          "method_name": "Seurat TransferData",
+          "mean_score": 0.7324,
+          "is_ours": false
+        },
+        {
+          "rank": 7,
+          "method_id": "scimilarity_knn",
+          "method_name": "SCimilarity (kNN)",
+          "mean_score": 0.732,
+          "is_ours": false
+        },
+        {
+          "rank": 8,
+          "method_id": "xgboost",
+          "method_name": "XGBoost",
+          "mean_score": 0.7034,
+          "is_ours": false
+        }
+      ]
+    },
+    "label_projection_ica": {
+      "display_name": "Label Projection: Cross-Tissue Immune Atlas (17 Organs)",
+      "split": "325,442 train cells (11 donors, 17 organs) -> held-out donor A52 (4,320 cells, 35 types)",
+      "runtime_sec": 1020.88,
+      "schema": {
+        "schema_valid": true,
+        "n_obs": 4320,
+        "n_classes_pred": 27,
+        "uns_keys": [
+          "dataset_id",
+          "method_id",
+          "normalization_id"
+        ]
+      },
+      "task": "label_projection",
+      "dataset_id": "cellxgene_census/immune_cell_atlas",
+      "our_rank": 4,
+      "total_methods": 17,
+      "our_mean_score": 0.8473,
+      "raw_metrics": {
+        "accuracy": 0.877778,
+        "f1_weighted": 0.873946,
+        "f1_macro": 0.761283,
+        "f1_micro": 0.877778
+      },
+      "scaled_scores": {
+        "accuracy": 0.8771,
+        "f1_weighted": 0.874,
+        "f1_macro": 0.7612,
+        "f1_micro": 0.8771
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "scanvi",
+          "method_name": "scANVI",
+          "mean_score": 0.8673,
+          "is_ours": false
+        },
+        {
+          "rank": 2,
+          "method_id": "scanvi_scarches",
+          "method_name": "scANVI+scArches",
+          "mean_score": 0.8581,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "logistic_regression",
+          "method_name": "Logistic Regression",
+          "mean_score": 0.8577,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.8473,
+          "is_ours": true
+        },
+        {
+          "rank": 5,
+          "method_id": "scimilarity_knn",
+          "method_name": "SCimilarity (kNN)",
+          "mean_score": 0.8398,
+          "is_ours": false
+        },
+        {
+          "rank": 6,
+          "method_id": "mlp",
+          "method_name": "Multilayer perceptron",
+          "mean_score": 0.825,
+          "is_ours": false
+        },
+        {
+          "rank": 7,
+          "method_id": "scimilarity",
+          "method_name": "SCimilarity",
+          "mean_score": 0.7877,
+          "is_ours": false
+        },
+        {
+          "rank": 8,
+          "method_id": "seurat_transferdata",
+          "method_name": "Seurat TransferData",
+          "mean_score": 0.7864,
+          "is_ours": false
+        }
+      ]
+    },
+    "batch_integration": {
+      "display_name": "Batch Integration: Human Kidney Atlas (DKD)",
+      "split": "39,176 cells across 11 donors (13 official scib metrics)",
+      "runtime_sec": 56.91,
+      "eval_runtime_sec": 133.6,
+      "schema": {
+        "schema_valid": true,
+        "x_emb_shape": [
+          39176,
+          56
+        ],
+        "has_corrected_counts": false,
+        "method_type": "embedding",
+        "uns_keys": [
+          "dataset_id",
+          "dataset_organism",
+          "method_id",
+          "normalization_id"
+        ]
+      },
+      "task": "batch_integration",
+      "dataset_id": "cellxgene_census/dkd",
+      "our_rank": 5,
+      "total_methods": 20,
+      "our_mean_score": 0.5512,
+      "raw_metrics": {
+        "asw_batch": 0.897802,
+        "asw_label": 0.588849,
+        "ari": 0.758001,
+        "nmi": 0.824114,
+        "graph_connectivity": 0.980931,
+        "ilisi": 0.294651,
+        "clisi": 0.999628,
+        "cell_cycle_conservation": 0.710609,
+        "pcr": 1.0,
+        "kbet": 0.233499,
+        "isolated_label_asw": "NA",
+        "isolated_label_f1": "NA",
+        "hvg_overlap": "NA"
+      },
+      "scaled_scores": {
+        "asw_batch": 0.7546,
+        "asw_label": 0.1986,
+        "cell_cycle_conservation": 0.8107,
+        "ari": 0.758,
+        "nmi": 0.8239,
+        "graph_connectivity": 0.9746,
+        "hvg_overlap": 0.0,
+        "isolated_label_asw": 0.0,
+        "isolated_label_f1": 0.0,
+        "kbet": 0.2364,
+        "ilisi": 0.61,
+        "clisi": 0.9986,
+        "pcr": 1.0
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "liger",
+          "method_name": "LIGER",
+          "mean_score": 0.5839,
+          "is_ours": false
+        },
+        {
+          "rank": 2,
+          "method_id": "harmony",
+          "method_name": "Harmony",
+          "mean_score": 0.5761,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "harmonypy",
+          "method_name": "Harmonypy",
+          "mean_score": 0.5729,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "pyliger",
+          "method_name": "pyliger",
+          "mean_score": 0.5622,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.5512,
+          "is_ours": true
+        },
+        {
+          "rank": 6,
+          "method_id": "batchelor_fastmnn",
+          "method_name": "batchelor fastMNN",
+          "mean_score": 0.5485,
+          "is_ours": false
+        },
+        {
+          "rank": 7,
+          "method_id": "combat",
+          "method_name": "Combat",
+          "mean_score": 0.5451,
+          "is_ours": false
+        },
+        {
+          "rank": 8,
+          "method_id": "scanvi",
+          "method_name": "scANVI",
+          "mean_score": 0.5367,
+          "is_ours": false
+        }
+      ]
+    },
+    "foundation_models": {
+      "display_name": "Foundation Models: Human Kidney Atlas (DKD)",
+      "split": "4-paradigm raw consensus (GF-V2 768-D + scGPT 512-D + ESM2 480-D + 30,561 raw counts), 10 -> 1 donor",
+      "runtime_sec": 134.35,
+      "eval_runtime_sec": 134.1,
+      "schema": {
+        "schema_valid": true,
+        "n_obs": 5278,
+        "n_classes_pred": 13,
+        "uns_keys": [
+          "dataset_id",
+          "method_id",
+          "normalization_id"
+        ]
+      },
+      "downstream_label_projection_raw": {
+        "accuracy": 0.955854490337249,
+        "f1_weighted": 0.9563374856266449,
+        "f1_macro": 0.9446394445927632,
+        "f1_micro": 0.955854490337249
+      },
+      "downstream_batch_integration_raw": {
+        "asw_batch": 0.9061288833618164,
+        "asw_label": 0.5770982950925827,
+        "ari": 0.7521849045983333,
+        "nmi": 0.796086621420278,
+        "graph_connectivity": 0.9673074633050026,
+        "ilisi": 0.2703249658261754,
+        "clisi": 0.9975630823882097,
+        "cell_cycle_conservation": 0.8630359123358055,
+        "pcr": 0.9999972351758032,
+        "kbet": 0.21924673305330633,
+        "isolated_label_asw": "NA",
+        "isolated_label_f1": "NA",
+        "hvg_overlap": "NA"
+      },
+      "task": "foundation_models",
+      "dataset_id": "cellxgene_census/dkd",
+      "our_rank": 1,
+      "total_methods": 9,
+      "our_mean_score": 0.7514,
+      "raw_metrics": {
+        "task_label_projection": 0.946089,
+        "task_batch_integration": 0.556752
+      },
+      "scaled_scores": {
+        "task_label_projection": 0.9461,
+        "task_batch_integration": 0.5568
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.7514,
+          "is_ours": true
+        },
+        {
+          "rank": 2,
+          "method_id": "median_standard",
+          "method_name": "Median standard method",
+          "mean_score": 0.7505,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "best_standard",
+          "method_name": "Best standard method",
+          "mean_score": 0.7408,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "scimilarity",
+          "method_name": "SCimilarity",
+          "mean_score": 0.6294,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "scgpt_zeroshot",
+          "method_name": "scGPT (zero shot)",
+          "mean_score": 0.6091,
+          "is_ours": false
+        },
+        {
+          "rank": 6,
+          "method_id": "uce",
+          "method_name": "UCE",
+          "mean_score": 0.239,
+          "is_ours": false
+        },
+        {
+          "rank": 7,
+          "method_id": "geneformer",
+          "method_name": "Geneformer",
+          "mean_score": 0.0036,
+          "is_ours": false
+        },
+        {
+          "rank": 8,
+          "method_id": "scgpt_finetuned",
+          "method_name": "scGPT (fine-tuned)",
+          "mean_score": 0.0,
+          "is_ours": false
+        }
+      ]
+    },
+    "spatially_variable_genes_breast_cancer": {
+      "display_name": "Spatially Variable Genes: 10x Visium Human Breast Cancer",
+      "split": "4,263 tissue spots x 1,050 GP-copula features (50 ref genes x 21 alpha levels)",
+      "runtime_sec": 4.17,
+      "schema": {
+        "schema_valid": true,
+        "n_vars": 1050,
+        "var_columns": [
+          "feature_id",
+          "feature_name",
+          "pred_spatial_var_score"
+        ],
+        "uns_keys": [
+          "dataset_id",
+          "method_id",
+          "selected_harmonics"
+        ]
+      },
+      "task": "spatially_variable_genes",
+      "dataset_id": "tenx_visium/visium/human_breast_cancer_1",
+      "our_rank": 1,
+      "total_methods": 15,
+      "our_mean_score": 0.9884,
+      "raw_metrics": {
+        "correlation": 0.988381
+      },
+      "scaled_scores": {
+        "correlation": 0.9884
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.9884,
+          "is_ours": true
+        },
+        {
+          "rank": 2,
+          "method_id": "spark_x",
+          "method_name": "SPARK-X",
+          "mean_score": 0.9606,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "spanve",
+          "method_name": "Spanve",
+          "mean_score": 0.9525,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "nnsvg",
+          "method_name": "nnSVG",
+          "mean_score": 0.6251,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "somde",
+          "method_name": "SOMDE",
+          "mean_score": 0.6239,
+          "is_ours": false
+        },
+        {
+          "rank": 6,
+          "method_id": "moran_i",
+          "method_name": "Moran's I",
+          "mean_score": 0.6194,
+          "is_ours": false
+        },
+        {
+          "rank": 7,
+          "method_id": "spagft",
+          "method_name": "SpaGFT",
+          "mean_score": 0.5039,
+          "is_ours": false
+        },
+        {
+          "rank": 8,
+          "method_id": "gpcounts",
+          "method_name": "GPcounts",
+          "mean_score": 0.499,
+          "is_ours": false
+        }
+      ]
+    },
+    "spatially_variable_genes_mouse_brain": {
+      "display_name": "Spatially Variable Genes: 10x Visium Mouse Brain Coronal",
+      "split": "2,310 tissue spots x 1,050 GP-copula features (50 ref genes x 21 alpha levels)",
+      "runtime_sec": 2.27,
+      "schema": {
+        "schema_valid": true,
+        "n_vars": 1050,
+        "var_columns": [
+          "feature_id",
+          "feature_name",
+          "pred_spatial_var_score"
+        ],
+        "uns_keys": [
+          "dataset_id",
+          "method_id",
+          "selected_harmonics"
+        ]
+      },
+      "task": "spatially_variable_genes",
+      "dataset_id": "tenx_visium/visium/mouse_brain_coronal",
+      "our_rank": 1,
+      "total_methods": 15,
+      "our_mean_score": 0.9801,
+      "raw_metrics": {
+        "correlation": 0.98
+      },
+      "scaled_scores": {
+        "correlation": 0.9801
+      },
+      "top_and_ours": [
+        {
+          "rank": 1,
+          "method_id": "observer_algebra",
+          "method_name": "Observer Algebra (MultiObserver)",
+          "mean_score": 0.9801,
+          "is_ours": true
+        },
+        {
+          "rank": 2,
+          "method_id": "nnsvg",
+          "method_name": "nnSVG",
+          "mean_score": 0.9777,
+          "is_ours": false
+        },
+        {
+          "rank": 3,
+          "method_id": "moran_i",
+          "method_name": "Moran's I",
+          "mean_score": 0.9722,
+          "is_ours": false
+        },
+        {
+          "rank": 4,
+          "method_id": "gpcounts",
+          "method_name": "GPcounts",
+          "mean_score": 0.9582,
+          "is_ours": false
+        },
+        {
+          "rank": 5,
+          "method_id": "spanve",
+          "method_name": "Spanve",
+          "mean_score": 0.9352,
+          "is_ours": false
+        },
+        {
+          "rank": 6,
+          "method_id": "spark_x",
+          "method_name": "SPARK-X",
+          "mean_score": 0.9062,
+          "is_ours": false
+        },
+        {
+          "rank": 7,
+          "method_id": "spagft",
+          "method_name": "SpaGFT",
+          "mean_score": 0.8763,
+          "is_ours": false
+        },
+        {
+          "rank": 8,
+          "method_id": "spatialde2",
+          "method_name": "SpatialDE2",
+          "mean_score": 0.851,
+          "is_ours": false
+        }
+      ]
+    }
+  },
+  "predict_modality_cite_overall": {
+    "our_rank": 1,
+    "total_methods": 5,
+    "our_mean_score": 0.5003,
+    "datasets": [
+      "openproblems_neurips2021/bmmc_cite/normal",
+      "openproblems_neurips2021/bmmc_cite/swap"
+    ],
+    "leaderboard": [
+      {
+        "method_id": "observer_algebra",
+        "method_name": "Observer Algebra (MultiObserver)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.6499,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3506
+        },
+        "mean_score": 0.5003,
+        "is_ours": true,
+        "normal_score": 0.6499,
+        "swap_score": 0.3506,
+        "rank": 1
+      },
+      {
+        "method_id": "guanlab_dengkw_pm",
+        "method_name": "Guanlab-dengkw",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.6158,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3678
+        },
+        "mean_score": 0.4918,
+        "is_ours": false,
+        "normal_score": 0.6158,
+        "swap_score": 0.3678,
+        "rank": 2
+      },
+      {
+        "method_id": "knnr_py",
+        "method_name": "KNNR (Py)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.6042,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3491
+        },
+        "mean_score": 0.4767,
+        "is_ours": false,
+        "normal_score": 0.6042,
+        "swap_score": 0.3491,
+        "rank": 3
+      },
+      {
+        "method_id": "knnr_r",
+        "method_name": "KNNR (R)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.5644,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3364
+        },
+        "mean_score": 0.4504,
+        "is_ours": false,
+        "normal_score": 0.5644,
+        "swap_score": 0.3364,
+        "rank": 4
+      },
+      {
+        "method_id": "lm",
+        "method_name": "Linear Model",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.5425,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.2351
+        },
+        "mean_score": 0.3888,
+        "is_ours": false,
+        "normal_score": 0.5425,
+        "swap_score": 0.2351,
+        "rank": 5
+      }
+    ]
+  },
+  "predict_modality_overall": {
+    "our_rank": 1,
+    "total_methods": 5,
+    "our_mean_score": 0.5003,
+    "datasets": [
+      "openproblems_neurips2021/bmmc_cite/normal",
+      "openproblems_neurips2021/bmmc_cite/swap"
+    ],
+    "leaderboard": [
+      {
+        "method_id": "observer_algebra",
+        "method_name": "Observer Algebra (MultiObserver)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.6499,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3506
+        },
+        "mean_score": 0.5003,
+        "is_ours": true,
+        "normal_score": 0.6499,
+        "swap_score": 0.3506,
+        "rank": 1
+      },
+      {
+        "method_id": "guanlab_dengkw_pm",
+        "method_name": "Guanlab-dengkw",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.6158,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3678
+        },
+        "mean_score": 0.4918,
+        "is_ours": false,
+        "normal_score": 0.6158,
+        "swap_score": 0.3678,
+        "rank": 2
+      },
+      {
+        "method_id": "knnr_py",
+        "method_name": "KNNR (Py)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.6042,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3491
+        },
+        "mean_score": 0.4767,
+        "is_ours": false,
+        "normal_score": 0.6042,
+        "swap_score": 0.3491,
+        "rank": 3
+      },
+      {
+        "method_id": "knnr_r",
+        "method_name": "KNNR (R)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.5644,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3364
+        },
+        "mean_score": 0.4504,
+        "is_ours": false,
+        "normal_score": 0.5644,
+        "swap_score": 0.3364,
+        "rank": 4
+      },
+      {
+        "method_id": "lm",
+        "method_name": "Linear Model",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.5425,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.2351
+        },
+        "mean_score": 0.3888,
+        "is_ours": false,
+        "normal_score": 0.5425,
+        "swap_score": 0.2351,
+        "rank": 5
+      }
+    ]
+  },
+  "predict_modality_multiome_overall": {
+    "our_rank": 2,
+    "total_methods": 5,
+    "our_mean_score": 0.1996,
+    "datasets": [
+      "openproblems_neurips2021/bmmc_multiome/normal",
+      "openproblems_neurips2021/bmmc_multiome/swap"
+    ],
+    "leaderboard": [
+      {
+        "method_id": "guanlab_dengkw_pm",
+        "method_name": "Guanlab-dengkw",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1603,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.2526
+        },
+        "mean_score": 0.2064,
+        "is_ours": false,
+        "normal_score": 0.1603,
+        "swap_score": 0.2526,
+        "rank": 1
+      },
+      {
+        "method_id": "observer_algebra",
+        "method_name": "Observer Algebra (MultiObserver)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1522,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.2471
+        },
+        "mean_score": 0.1996,
+        "is_ours": true,
+        "normal_score": 0.1522,
+        "swap_score": 0.2471,
+        "rank": 2
+      },
+      {
+        "method_id": "knnr_py",
+        "method_name": "KNNR (Py)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1462,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.2452
+        },
+        "mean_score": 0.1957,
+        "is_ours": false,
+        "normal_score": 0.1462,
+        "swap_score": 0.2452,
+        "rank": 3
+      },
+      {
+        "method_id": "lm",
+        "method_name": "Linear Model",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1489,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.2263
+        },
+        "mean_score": 0.1876,
+        "is_ours": false,
+        "normal_score": 0.1489,
+        "swap_score": 0.2263,
+        "rank": 4
+      },
+      {
+        "method_id": "knnr_r",
+        "method_name": "KNNR (R)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1203,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.1726
+        },
+        "mean_score": 0.1464,
+        "is_ours": false,
+        "normal_score": 0.1203,
+        "swap_score": 0.1726,
+        "rank": 5
+      }
+    ]
+  },
+  "predict_modality_all4_overall": {
+    "our_rank": 1,
+    "total_methods": 5,
+    "our_mean_score": 0.35,
+    "datasets": [
+      "openproblems_neurips2021/bmmc_cite/normal",
+      "openproblems_neurips2021/bmmc_cite/swap",
+      "openproblems_neurips2021/bmmc_multiome/normal",
+      "openproblems_neurips2021/bmmc_multiome/swap"
+    ],
+    "leaderboard": [
+      {
+        "method_id": "observer_algebra",
+        "method_name": "Observer Algebra (MultiObserver)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.6499,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3506,
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1522,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.2471
+        },
+        "mean_score": 0.35,
+        "is_ours": true,
+        "rank": 1
+      },
+      {
+        "method_id": "guanlab_dengkw_pm",
+        "method_name": "Guanlab-dengkw",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.6158,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3678,
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1603,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.2526
+        },
+        "mean_score": 0.3491,
+        "is_ours": false,
+        "rank": 2
+      },
+      {
+        "method_id": "knnr_py",
+        "method_name": "KNNR (Py)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.6042,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3491,
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1462,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.2452
+        },
+        "mean_score": 0.3362,
+        "is_ours": false,
+        "rank": 3
+      },
+      {
+        "method_id": "knnr_r",
+        "method_name": "KNNR (R)",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.5644,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.3364,
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1203,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.1726
+        },
+        "mean_score": 0.2984,
+        "is_ours": false,
+        "rank": 4
+      },
+      {
+        "method_id": "lm",
+        "method_name": "Linear Model",
+        "per_dataset_scores": {
+          "openproblems_neurips2021/bmmc_cite/normal": 0.5425,
+          "openproblems_neurips2021/bmmc_cite/swap": 0.2351,
+          "openproblems_neurips2021/bmmc_multiome/normal": 0.1489,
+          "openproblems_neurips2021/bmmc_multiome/swap": 0.2263
+        },
+        "mean_score": 0.2882,
+        "is_ours": false,
+        "rank": 5
+      }
+    ]
+  },
+  "label_projection_overall": {
+    "our_rank": 1,
+    "total_methods": 17,
+    "our_mean_score": 0.8606,
+    "datasets": [
+      "cellxgene_census/dkd",
+      "cellxgene_census/gtex_v9",
+      "cellxgene_census/immune_cell_atlas"
+    ],
+    "leaderboard": [
+      {
+        "method_id": "observer_algebra",
+        "method_name": "Observer Algebra (MultiObserver)",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.9429,
+          "cellxgene_census/gtex_v9": 0.7915,
+          "cellxgene_census/immune_cell_atlas": 0.8473
+        },
+        "mean_score": 0.8606,
+        "is_ours": true,
+        "rank": 1
+      },
+      {
+        "method_id": "scanvi",
+        "method_name": "scANVI",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.945,
+          "cellxgene_census/gtex_v9": 0.7693,
+          "cellxgene_census/immune_cell_atlas": 0.8673
+        },
+        "mean_score": 0.8605,
+        "is_ours": false,
+        "rank": 2
+      },
+      {
+        "method_id": "scanvi_scarches",
+        "method_name": "scANVI+scArches",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.9448,
+          "cellxgene_census/gtex_v9": 0.7731,
+          "cellxgene_census/immune_cell_atlas": 0.8581
+        },
+        "mean_score": 0.8587,
+        "is_ours": false,
+        "rank": 3
+      },
+      {
+        "method_id": "logistic_regression",
+        "method_name": "Logistic Regression",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.9462,
+          "cellxgene_census/gtex_v9": 0.7703,
+          "cellxgene_census/immune_cell_atlas": 0.8577
+        },
+        "mean_score": 0.8581,
+        "is_ours": false,
+        "rank": 4
+      },
+      {
+        "method_id": "scimilarity_knn",
+        "method_name": "SCimilarity (kNN)",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.9415,
+          "cellxgene_census/gtex_v9": 0.732,
+          "cellxgene_census/immune_cell_atlas": 0.8398
+        },
+        "mean_score": 0.8378,
+        "is_ours": false,
+        "rank": 5
+      },
+      {
+        "method_id": "seurat_transferdata",
+        "method_name": "Seurat TransferData",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.9419,
+          "cellxgene_census/gtex_v9": 0.7324,
+          "cellxgene_census/immune_cell_atlas": 0.7864
+        },
+        "mean_score": 0.8202,
+        "is_ours": false,
+        "rank": 6
+      },
+      {
+        "method_id": "knn",
+        "method_name": "KNN",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.9356,
+          "cellxgene_census/gtex_v9": 0.7345,
+          "cellxgene_census/immune_cell_atlas": 0.7721
+        },
+        "mean_score": 0.8141,
+        "is_ours": false,
+        "rank": 7
+      },
+      {
+        "method_id": "xgboost",
+        "method_name": "XGBoost",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.9476,
+          "cellxgene_census/gtex_v9": 0.7034,
+          "cellxgene_census/immune_cell_atlas": 0.7748
+        },
+        "mean_score": 0.8086,
+        "is_ours": false,
+        "rank": 8
+      },
+      {
+        "method_id": "mlp",
+        "method_name": "Multilayer perceptron",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.9387,
+          "cellxgene_census/gtex_v9": 0.6547,
+          "cellxgene_census/immune_cell_atlas": 0.825
+        },
+        "mean_score": 0.8061,
+        "is_ours": false,
+        "rank": 9
+      },
+      {
+        "method_id": "naive_bayes",
+        "method_name": "Naive Bayesian Classifier",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.9138,
+          "cellxgene_census/gtex_v9": 0.6566,
+          "cellxgene_census/immune_cell_atlas": 0.6139
+        },
+        "mean_score": 0.7281,
+        "is_ours": false,
+        "rank": 10
+      },
+      {
+        "method_id": "scimilarity",
+        "method_name": "SCimilarity",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.7945,
+          "cellxgene_census/gtex_v9": 0.5694,
+          "cellxgene_census/immune_cell_atlas": 0.7877
+        },
+        "mean_score": 0.7172,
+        "is_ours": false,
+        "rank": 11
+      },
+      {
+        "method_id": "scgpt_zeroshot",
+        "method_name": "scGPT (zero shot)",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.7363,
+          "cellxgene_census/gtex_v9": 0.5257,
+          "cellxgene_census/immune_cell_atlas": 0.6212
+        },
+        "mean_score": 0.6277,
+        "is_ours": false,
+        "rank": 12
+      },
+      {
+        "method_id": "singler",
+        "method_name": "SingleR",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.8994,
+          "cellxgene_census/gtex_v9": 0.6896,
+          "cellxgene_census/immune_cell_atlas": 0.0
+        },
+        "mean_score": 0.5297,
+        "is_ours": false,
+        "rank": 13
+      },
+      {
+        "method_id": "uce",
+        "method_name": "UCE",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.0233,
+          "cellxgene_census/gtex_v9": 0.0,
+          "cellxgene_census/immune_cell_atlas": 0.0242
+        },
+        "mean_score": 0.0158,
+        "is_ours": false,
+        "rank": 14
+      },
+      {
+        "method_id": "geneformer",
+        "method_name": "Geneformer",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.0,
+          "cellxgene_census/gtex_v9": 0.0,
+          "cellxgene_census/immune_cell_atlas": 0.0
+        },
+        "mean_score": 0.0,
+        "is_ours": false,
+        "rank": 15
+      },
+      {
+        "method_id": "scgpt_finetuned",
+        "method_name": "scGPT (fine-tuned)",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.0,
+          "cellxgene_census/gtex_v9": 0.0,
+          "cellxgene_census/immune_cell_atlas": 0.0
+        },
+        "mean_score": 0.0,
+        "is_ours": false,
+        "rank": 16
+      },
+      {
+        "method_id": "scprint",
+        "method_name": "scPRINT",
+        "per_dataset_scores": {
+          "cellxgene_census/dkd": 0.0,
+          "cellxgene_census/gtex_v9": 0.0,
+          "cellxgene_census/immune_cell_atlas": 0.0
+        },
+        "mean_score": 0.0,
+        "is_ours": false,
+        "rank": 17
+      }
+    ]
+  },
+  "spatially_variable_genes_overall": {
+    "our_rank": 1,
+    "total_methods": 15,
+    "our_mean_score": 0.9842,
+    "datasets": [
+      "tenx_visium/visium/human_breast_cancer_1",
+      "tenx_visium/visium/mouse_brain_coronal"
+    ],
+    "leaderboard": [
+      {
+        "method_id": "observer_algebra",
+        "method_name": "Observer Algebra (MultiObserver)",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.9884,
+          "tenx_visium/visium/mouse_brain_coronal": 0.9801
+        },
+        "mean_score": 0.9842,
+        "is_ours": true,
+        "rank": 1
+      },
+      {
+        "method_id": "spanve",
+        "method_name": "Spanve",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.9525,
+          "tenx_visium/visium/mouse_brain_coronal": 0.9352
+        },
+        "mean_score": 0.9439,
+        "is_ours": false,
+        "rank": 2
+      },
+      {
+        "method_id": "spark_x",
+        "method_name": "SPARK-X",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.9606,
+          "tenx_visium/visium/mouse_brain_coronal": 0.9062
+        },
+        "mean_score": 0.9334,
+        "is_ours": false,
+        "rank": 3
+      },
+      {
+        "method_id": "nnsvg",
+        "method_name": "nnSVG",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.6251,
+          "tenx_visium/visium/mouse_brain_coronal": 0.9777
+        },
+        "mean_score": 0.8014,
+        "is_ours": false,
+        "rank": 4
+      },
+      {
+        "method_id": "moran_i",
+        "method_name": "Moran's I",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.6194,
+          "tenx_visium/visium/mouse_brain_coronal": 0.9722
+        },
+        "mean_score": 0.7958,
+        "is_ours": false,
+        "rank": 5
+      },
+      {
+        "method_id": "gpcounts",
+        "method_name": "GPcounts",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.499,
+          "tenx_visium/visium/mouse_brain_coronal": 0.9582
+        },
+        "mean_score": 0.7286,
+        "is_ours": false,
+        "rank": 6
+      },
+      {
+        "method_id": "spagft",
+        "method_name": "SpaGFT",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.5039,
+          "tenx_visium/visium/mouse_brain_coronal": 0.8763
+        },
+        "mean_score": 0.6901,
+        "is_ours": false,
+        "rank": 7
+      },
+      {
+        "method_id": "spatialde2",
+        "method_name": "SpatialDE2",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.3929,
+          "tenx_visium/visium/mouse_brain_coronal": 0.851
+        },
+        "mean_score": 0.622,
+        "is_ours": false,
+        "rank": 8
+      },
+      {
+        "method_id": "spatialde",
+        "method_name": "SpatialDE",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.4918,
+          "tenx_visium/visium/mouse_brain_coronal": 0.7343
+        },
+        "mean_score": 0.613,
+        "is_ours": false,
+        "rank": 9
+      },
+      {
+        "method_id": "somde",
+        "method_name": "SOMDE",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.6239,
+          "tenx_visium/visium/mouse_brain_coronal": 0.5284
+        },
+        "mean_score": 0.5761,
+        "is_ours": false,
+        "rank": 10
+      },
+      {
+        "method_id": "scgco",
+        "method_name": "scGCO",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.3482,
+          "tenx_visium/visium/mouse_brain_coronal": 0.593
+        },
+        "mean_score": 0.4706,
+        "is_ours": false,
+        "rank": 11
+      },
+      {
+        "method_id": "spark",
+        "method_name": "SPARK",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.0,
+          "tenx_visium/visium/mouse_brain_coronal": 0.4918
+        },
+        "mean_score": 0.2459,
+        "is_ours": false,
+        "rank": 12
+      },
+      {
+        "method_id": "sepal",
+        "method_name": "Sepal",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.0,
+          "tenx_visium/visium/mouse_brain_coronal": 0.4795
+        },
+        "mean_score": 0.2397,
+        "is_ours": false,
+        "rank": 13
+      },
+      {
+        "method_id": "spagcn",
+        "method_name": "SpaGCN",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.0,
+          "tenx_visium/visium/mouse_brain_coronal": 0.1118
+        },
+        "mean_score": 0.0559,
+        "is_ours": false,
+        "rank": 14
+      },
+      {
+        "method_id": "boostgp",
+        "method_name": "BOOST-GP",
+        "per_dataset_scores": {
+          "tenx_visium/visium/human_breast_cancer_1": 0.0,
+          "tenx_visium/visium/mouse_brain_coronal": 0.0
+        },
+        "mean_score": 0.0,
+        "is_ours": false,
+        "rank": 15
+      }
+    ]
+  }
+}

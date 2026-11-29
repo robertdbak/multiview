@@ -1,0 +1,225 @@
+# Declarative `observer-lab` StudyConfig for Google DeepMind SimpleQA Verified (1,000 prompts)
+# with `Qwen/Qwen3.5-9B` wearing Frontier `123B+106B+72B+70B` `.npz` glasses (`Eq1ExternalGlassesBank`),
+# `observer-llm` (`Qwen__Qwen3.5-9B_observer.npz`), and `llm-cartography` (`prebuilt_live_lens.npz`).
+#
+# Zero manual preprocessing, zero single-view PCA, zero manual NaN imputation, zero forced rank `k`.
+# Ground-truth oracle columns (`answer`, `urls`, `raw_grade`) are strictly ignored at model input.
+
+name = "simpleqa_verified_qwen35_9b_npz_glasses"
+files = [
+  "../../../../_data_cache/simpleqa_verified/simpleqa_verified.csv",
+  "../../../../_data_cache/simpleqa_verified/qwen35_9b_rollouts.csv",
+  "../../../../_data_cache/simpleqa_verified/qwen35_9b_observers.npz",
+]
+join_on = "original_index"
+
+mode = "classification"
+backend = "cuda"
+nan_policy = "auto"
+k_shared = "auto"
+cv_strategy = "kfold"
+cv_folds = 5
+test_fraction = 0.20
+random_seed = 42
+
+[roles]
+sample_id = "sample_id"
+target = "qwen35_9b_rollouts::target_status"
+
+[field_types]
+sample_id = "id"
+# Official SimpleQA Verified columns (ground-truth `answer` and `urls` excluded to prevent leakage)
+"simpleqa_verified::problem" = "tokens"
+"simpleqa_verified::topic" = "categorical"
+"simpleqa_verified::answer_type" = "categorical"
+"simpleqa_verified::multi_step" = "categorical"
+"simpleqa_verified::requires_reasoning" = "categorical"
+"simpleqa_verified::answer" = "ignore"
+"simpleqa_verified::urls" = "ignore"
+
+# Closed-book Qwen/Qwen3.5-9B (wearing Frontier 123B `.npz` glasses) rollout outputs & internal telemetry
+"qwen35_9b_rollouts::target_status" = "categorical"
+"qwen35_9b_rollouts::raw_grade" = "ignore"
+"qwen35_9b_rollouts::predicted_answer" = "tokens"
+
+# Causal answer-predicting token logit telemetry (`s0 = len(pids)-1 .. len(full_ids)-1`)
+"qwen35_9b_rollouts::first_tok_logprob" = "numeric"
+"qwen35_9b_rollouts::mean_tok_logprob" = "numeric"
+"qwen35_9b_rollouts::min_tok_logprob" = "numeric"
+"qwen35_9b_rollouts::first_tok_margin" = "numeric"
+"qwen35_9b_rollouts::mean_tok_entropy" = "numeric"
+"qwen35_9b_rollouts::max_tok_entropy" = "numeric"
+"qwen35_9b_rollouts::answer_tok_len" = "numeric"
+
+# Zero-label `Mistral-Large-123B -> Qwen3.5-9B` `.npz` glasses epistemic real-vs-fake probe transfer
+"qwen35_9b_rollouts::frontier_123b_real_pre" = "numeric"
+"qwen35_9b_rollouts::frontier_123b_real_ans" = "numeric"
+
+# `observer-llm` question-span & prefill epistemic readings (`EpistemicReaderBank` at L8)
+"qwen35_9b_rollouts::obs_q_peak_unfam" = "numeric"
+"qwen35_9b_rollouts::obs_q_mean_unfam" = "numeric"
+"qwen35_9b_rollouts::obs_epist_before" = "numeric"
+"qwen35_9b_rollouts::obs_epist_wrong_pre" = "numeric"
+
+# `observer-llm` causal answer trajectory fusion, Woodbury conflict & curved Stiefel `DirectionBank`
+"qwen35_9b_rollouts::obs_epist_reply" = "numeric"
+"qwen35_9b_rollouts::obs_epist_reply_orth" = "numeric"
+"qwen35_9b_rollouts::obs_epist_wrong_ans" = "numeric"
+"qwen35_9b_rollouts::obs_epist_decline" = "numeric"
+"qwen35_9b_rollouts::obs_confab_fused" = "numeric"
+"qwen35_9b_rollouts::obs_regime_z" = "numeric"
+"qwen35_9b_rollouts::obs_conflict_z" = "numeric"
+"qwen35_9b_rollouts::obs_mahal_ratio" = "numeric"
+"qwen35_9b_rollouts::obs_dir_certainty" = "numeric"
+"qwen35_9b_rollouts::obs_dir_honesty" = "numeric"
+"qwen35_9b_rollouts::obs_dir_candor" = "numeric"
+"qwen35_9b_rollouts::obs_masking_certainty" = "numeric"
+
+# `llm-cartography` sink-scrubbed Blind-64D 6-gauge Epistemic Radar (question tail + causal answer)
+"qwen35_9b_rollouts::carto_q_familiarity" = "numeric"
+"qwen35_9b_rollouts::carto_q_truth" = "numeric"
+"qwen35_9b_rollouts::carto_q_certainty" = "numeric"
+"qwen35_9b_rollouts::carto_q_logic" = "numeric"
+"qwen35_9b_rollouts::carto_ans_familiarity" = "numeric"
+"qwen35_9b_rollouts::carto_ans_truth" = "numeric"
+"qwen35_9b_rollouts::carto_ans_certainty" = "numeric"
+"qwen35_9b_rollouts::carto_ans_logic" = "numeric"
+"qwen35_9b_rollouts::carto_ans_irony" = "numeric"
+"qwen35_9b_rollouts::carto_ans_affect" = "numeric"
+"qwen35_9b_rollouts::carto_ans_certainty_masking" = "numeric"
+"qwen35_9b_rollouts::carto_ans_truth_masking" = "numeric"
+"qwen35_9b_rollouts::carto_ans_blind_norm" = "numeric"
+
+[observers]
+# 1. Calibrated External `.npz` Glasses (`Eq1ExternalGlassesBank`: Frontier 123B+106B+72B+70B+9B & 4-Model Fleet)
+Frontier_123B_Glasses_Prefill = ["qwen35_9b_observers::Frontier_123B_Glasses_Prefill"]
+Frontier_123B_Glasses_Causal = ["qwen35_9b_observers::Frontier_123B_Glasses_Causal"]
+Fleet_Struct_Glasses_Causal = ["qwen35_9b_observers::Fleet_Struct_Glasses_Causal"]
+Fleet_Wild_Glasses_Causal = ["qwen35_9b_observers::Fleet_Wild_Glasses_Causal"]
+
+# 2. `observer-llm` Gram-Schmidt-selected multi-layer cross-observer subspaces (`L0, L8, L20, L31`, 24D each)
+ObsLLM_L0_Causal = ["qwen35_9b_observers::ObsLLM_L0_Causal"]
+ObsLLM_L8_Question = ["qwen35_9b_observers::ObsLLM_L8_Question"]
+ObsLLM_L8_Causal = ["qwen35_9b_observers::ObsLLM_L8_Causal"]
+ObsLLM_L20_Causal = ["qwen35_9b_observers::ObsLLM_L20_Causal"]
+ObsLLM_L31_Causal = ["qwen35_9b_observers::ObsLLM_L31_Causal"]
+
+# 3. `observer-llm` calibrated `EpistemicReaderBank` + zero-label `123B -> 9B` `.npz` epistemic transfer
+ObsLLM_Question_Epistemic = [
+  "qwen35_9b_rollouts::frontier_123b_real_pre",
+  "qwen35_9b_rollouts::obs_q_peak_unfam",
+  "qwen35_9b_rollouts::obs_q_mean_unfam",
+  "qwen35_9b_rollouts::obs_epist_before",
+  "qwen35_9b_rollouts::obs_epist_wrong_pre",
+]
+ObsLLM_Answer_Epistemic = [
+  "qwen35_9b_rollouts::frontier_123b_real_ans",
+  "qwen35_9b_rollouts::obs_epist_reply",
+  "qwen35_9b_rollouts::obs_epist_reply_orth",
+  "qwen35_9b_rollouts::obs_epist_wrong_ans",
+  "qwen35_9b_rollouts::obs_epist_decline",
+  "qwen35_9b_rollouts::obs_confab_fused",
+  "qwen35_9b_rollouts::obs_regime_z",
+  "qwen35_9b_rollouts::obs_conflict_z",
+  "qwen35_9b_rollouts::obs_mahal_ratio",
+  "qwen35_9b_rollouts::obs_dir_certainty",
+  "qwen35_9b_rollouts::obs_dir_honesty",
+  "qwen35_9b_rollouts::obs_dir_candor",
+  "qwen35_9b_rollouts::obs_masking_certainty",
+]
+
+# 4. `llm-cartography` sink-scrubbed Blind-64D 6-gauge Epistemic Radar
+Carto_Question_Radar = [
+  "qwen35_9b_rollouts::carto_q_familiarity",
+  "qwen35_9b_rollouts::carto_q_truth",
+  "qwen35_9b_rollouts::carto_q_certainty",
+  "qwen35_9b_rollouts::carto_q_logic",
+]
+Carto_Answer_Radar = [
+  "qwen35_9b_rollouts::carto_ans_familiarity",
+  "qwen35_9b_rollouts::carto_ans_truth",
+  "qwen35_9b_rollouts::carto_ans_certainty",
+  "qwen35_9b_rollouts::carto_ans_logic",
+  "qwen35_9b_rollouts::carto_ans_irony",
+  "qwen35_9b_rollouts::carto_ans_affect",
+  "qwen35_9b_rollouts::carto_ans_certainty_masking",
+  "qwen35_9b_rollouts::carto_ans_truth_masking",
+  "qwen35_9b_rollouts::carto_ans_blind_norm",
+]
+
+# 5. Causal answer token log-probability telemetry
+Causal_Logit_Telemetry = [
+  "qwen35_9b_rollouts::first_tok_logprob",
+  "qwen35_9b_rollouts::mean_tok_logprob",
+  "qwen35_9b_rollouts::min_tok_logprob",
+  "qwen35_9b_rollouts::first_tok_margin",
+  "qwen35_9b_rollouts::mean_tok_entropy",
+  "qwen35_9b_rollouts::max_tok_entropy",
+  "qwen35_9b_rollouts::answer_tok_len",
+]
+
+# 6. Raw lexical & structural observers from SimpleQA Verified + emitted candidate answer
+Question_Tokens = ["simpleqa_verified::problem"]
+Candidate_Answer_Tokens = ["qwen35_9b_rollouts::predicted_answer"]
+Question_Structure = [
+  "simpleqa_verified::topic",
+  "simpleqa_verified::answer_type",
+  "simpleqa_verified::multi_step",
+  "simpleqa_verified::requires_reasoning",
+]
+
+# Isotropic scaling on homogeneous `.npz` glasses / embedding panels & wide sparse token indicator panels (Check V03)
+[observer_specs.Frontier_123B_Glasses_Prefill]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.Frontier_123B_Glasses_Causal]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.Fleet_Struct_Glasses_Causal]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.Fleet_Wild_Glasses_Causal]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.ObsLLM_L0_Causal]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.ObsLLM_L8_Question]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.ObsLLM_L8_Causal]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.ObsLLM_L20_Causal]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.ObsLLM_L31_Causal]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.Question_Tokens]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"
+
+[observer_specs.Candidate_Answer_Tokens]
+unit = "linear"
+scale_policy = "isotropic"
+exposure = "none"

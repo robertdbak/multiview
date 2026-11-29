@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 206" width="920" height="206" font-family="Inter, DejaVu Sans, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="919" height="205" fill="#ffffff" rx="8" stroke="#e2e8f0"/>
+<text x="18" y="24" font-size="13.2" font-weight="700" fill="#0f172a">Observer Algebra Pipeline — task_label_projection (Single- &amp; Multi-Organ Raw-Counts Transfer)</text>
+<text x="18" y="40" font-size="9.4" fill="#475569">100% unmodified raw layers[&#x27;counts&#x27;] across 27k–30k genes (up to 330k cells, 17 organs) -&gt; Stein-H4 classification</text>
+<rect x="18" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="18" y="54" width="202" height="24" rx="6" fill="#0284c7"/>
+<rect x="18" y="72" width="202" height="6" fill="#0284c7"/>
+<text x="28" y="70" font-size="9.8" font-weight="700" fill="#ffffff">1. Raw Counts Splits</text>
+<circle cx="29" cy="92" r="2.1" fill="#0284c7"/>
+<text x="36" y="95" font-size="8.7" font-weight="400" fill="#334155">train.h5ad + test.h5ad</text>
+<circle cx="29" cy="110" r="2.1" fill="#0284c7"/>
+<text x="36" y="113" font-size="8.7" font-weight="400" fill="#334155">Unmodified layers[&#x27;counts&#x27;]</text>
+<circle cx="29" cy="128" r="2.1" fill="#0284c7"/>
+<text x="36" y="131" font-size="8.7" font-weight="400" fill="#334155">Drops layers[&#x27;normalized&#x27;]/PCA</text>
+<circle cx="29" cy="146" r="2.1" fill="#0284c7"/>
+<text x="36" y="149" font-size="8.7" font-weight="400" fill="#334155">ALL 27k–30k raw genes kept</text>
+<circle cx="29" cy="164" r="2.1" fill="#0284c7"/>
+<text x="36" y="167" font-size="8.7" font-weight="400" fill="#334155">Held-out unseen test donor</text>
+<line x1="224" y1="119.0" x2="240" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="244,119.0 237,115.0 237,123.0" fill="#64748b"/>
+<rect x="245" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="245" y="54" width="202" height="24" rx="6" fill="#4f46e5"/>
+<rect x="245" y="72" width="202" height="6" fill="#4f46e5"/>
+<text x="255" y="70" font-size="9.8" font-weight="700" fill="#ffffff">2. Disjoint Gene Observers</text>
+<circle cx="256" cy="92" r="2.1" fill="#4f46e5"/>
+<text x="263" y="95" font-size="8.7" font-weight="400" fill="#334155">M = 3 disjoint observers</text>
+<circle cx="256" cy="110" r="2.1" fill="#4f46e5"/>
+<text x="263" y="113" font-size="8.7" font-weight="400" fill="#334155">Raw genes 0::3, 1::3, 2::3</text>
+<circle cx="256" cy="128" r="2.1" fill="#4f46e5"/>
+<text x="263" y="131" font-size="8.7" font-weight="400" fill="#334155">Log1p(&#x27;counts&#x27;, isotropic)</text>
+<circle cx="256" cy="146" r="2.1" fill="#4f46e5"/>
+<text x="263" y="149" font-size="8.7" font-weight="400" fill="#334155">exposure=&#x27;cp10k&#x27; in ingest</text>
+<circle cx="256" cy="164" r="2.1" fill="#4f46e5"/>
+<text x="263" y="167" font-size="8.7" font-weight="400" fill="#334155">Matrix-free GPU-CSR / CPU</text>
+<line x1="451" y1="119.0" x2="467" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="471,119.0 464,115.0 464,123.0" fill="#64748b"/>
+<rect x="472" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="472" y="54" width="202" height="24" rx="6" fill="#0d9488"/>
+<rect x="472" y="72" width="202" height="6" fill="#0d9488"/>
+<text x="482" y="70" font-size="9.8" font-weight="700" fill="#ffffff">3. Stein-H4 Laird-Ware</text>
+<circle cx="483" cy="92" r="2.1" fill="#0d9488"/>
+<text x="490" y="95" font-size="8.7" font-weight="400" fill="#334155">HarmonicClassificationMultiObs</text>
+<circle cx="483" cy="110" r="2.1" fill="#0d9488"/>
+<text x="490" y="113" font-size="8.7" font-weight="400" fill="#334155">Separates Psi_B (donor drift)</text>
+<circle cx="483" cy="128" r="2.1" fill="#0d9488"/>
+<text x="490" y="131" font-size="8.7" font-weight="400" fill="#334155">from Psi_W (sensor noise)</text>
+<circle cx="483" cy="146" r="2.1" fill="#0d9488"/>
+<text x="490" y="149" font-size="8.7" font-weight="400" fill="#334155">Auto-selects K via LOO-R^2</text>
+<circle cx="483" cy="164" r="2.1" fill="#0d9488"/>
+<text x="490" y="167" font-size="8.7" font-weight="400" fill="#334155">Calibrated OOD prior retreat</text>
+<line x1="678" y1="119.0" x2="694" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="698,119.0 691,115.0 691,123.0" fill="#64748b"/>
+<rect x="699" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="699" y="54" width="202" height="24" rx="6" fill="#059669"/>
+<rect x="699" y="72" width="202" height="6" fill="#059669"/>
+<text x="709" y="70" font-size="9.8" font-weight="700" fill="#ffffff">4. Donor-Invariant Labels</text>
+<circle cx="710" cy="92" r="2.1" fill="#059669"/>
+<text x="717" y="95" font-size="8.7" font-weight="400" fill="#334155">obs[&#x27;label_pred&#x27;] aligned</text>
+<circle cx="710" cy="110" r="2.1" fill="#059669"/>
+<text x="717" y="113" font-size="8.7" font-weight="400" fill="#334155">uns[dataset, norm, method]</text>
+<circle cx="710" cy="128" r="2.1" fill="#059669"/>
+<text x="717" y="131" font-size="8.7" font-weight="700" fill="#0f766e">#5/17 (0.9429) DKD</text>
+<circle cx="710" cy="146" r="2.1" fill="#059669"/>
+<text x="717" y="149" font-size="8.7" font-weight="700" fill="#0f766e">#1/17 (0.7915) GTEx</text>
+<circle cx="710" cy="164" r="2.1" fill="#059669"/>
+<text x="717" y="167" font-size="8.7" font-weight="700" fill="#0f766e">#4/17 (0.8473) ICA</text>
+<text x="18" y="198" font-size="8.4" fill="#64748b">Viash contract: __merge__: /src/api/comp_method.yaml  |  Container: openproblems/base_python:1  |  Backend: multiobserver device=&apos;auto&apos;</text>
+</svg>

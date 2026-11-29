@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 206" width="920" height="206" font-family="Inter, DejaVu Sans, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="919" height="205" fill="#ffffff" rx="8" stroke="#e2e8f0"/>
+<text x="18" y="24" font-size="13.2" font-weight="700" fill="#0f172a">Observer Algebra Pipeline — task_perturbation_prediction (Cross-Cell-Type Drug &amp; CRISPRi Prediction)</text>
+<text x="18" y="40" font-size="9.4" fill="#475569">Raw perturbation profiles + SMILES / GF-V2 + ESM-2 (normalized extra variants dropped) -&gt; joint Algebraic H4</text>
+<rect x="18" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="18" y="54" width="202" height="24" rx="6" fill="#0284c7"/>
+<rect x="18" y="72" width="202" height="6" fill="#0284c7"/>
+<text x="28" y="70" font-size="9.8" font-weight="700" fill="#ffffff">1. Raw Perturbation Inputs</text>
+<circle cx="29" cy="92" r="2.1" fill="#0284c7"/>
+<text x="36" y="95" font-size="8.7" font-weight="400" fill="#334155">de_train.h5ad + id_map.csv</text>
+<circle cx="29" cy="110" r="2.1" fill="#0284c7"/>
+<text x="36" y="113" font-size="8.7" font-weight="400" fill="#334155">Drops normalized extra layers</text>
+<circle cx="29" cy="128" r="2.1" fill="#0284c7"/>
+<text x="36" y="131" font-size="8.7" font-weight="400" fill="#334155">(post_lognorm, fdr, p-vals)</text>
+<circle cx="29" cy="146" r="2.1" fill="#0284c7"/>
+<text x="36" y="149" font-size="8.7" font-weight="400" fill="#334155">audit_observers prunes synced</text>
+<circle cx="29" cy="164" r="2.1" fill="#0284c7"/>
+<text x="36" y="167" font-size="8.7" font-weight="400" fill="#334155">SMILES n-grams + GF-V2/ESM-2</text>
+<line x1="224" y1="119.0" x2="240" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="244,119.0 237,115.0 237,123.0" fill="#64748b"/>
+<rect x="245" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="245" y="54" width="202" height="24" rx="6" fill="#4f46e5"/>
+<rect x="245" y="72" width="202" height="6" fill="#4f46e5"/>
+<text x="255" y="70" font-size="9.8" font-weight="700" fill="#ffffff">2. Compound x Context Grid</text>
+<circle cx="256" cy="92" r="2.1" fill="#4f46e5"/>
+<text x="263" y="95" font-size="8.7" font-weight="400" fill="#334155">Cross-cell-type observers</text>
+<circle cx="256" cy="110" r="2.1" fill="#4f46e5"/>
+<text x="263" y="113" font-size="8.7" font-weight="400" fill="#334155">(HepG2/K562 or T/NK/B/Myeloid)</text>
+<circle cx="256" cy="128" r="2.1" fill="#4f46e5"/>
+<text x="263" y="131" font-size="8.7" font-weight="400" fill="#334155">MAR missingness marginalization</text>
+<circle cx="256" cy="146" r="2.1" fill="#4f46e5"/>
+<text x="263" y="149" font-size="8.7" font-weight="400" fill="#334155">Round 0 anchored strictly on</text>
+<circle cx="256" cy="164" r="2.1" fill="#4f46e5"/>
+<text x="263" y="167" font-size="8.7" font-weight="400" fill="#334155">observed target-context rows</text>
+<line x1="451" y1="119.0" x2="467" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="471,119.0 464,115.0 464,123.0" fill="#64748b"/>
+<rect x="472" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="472" y="54" width="202" height="24" rx="6" fill="#0d9488"/>
+<rect x="472" y="72" width="202" height="6" fill="#0d9488"/>
+<text x="482" y="70" font-size="9.8" font-weight="700" fill="#ffffff">3. Joint Algebraic H4</text>
+<circle cx="483" cy="92" r="2.1" fill="#0d9488"/>
+<text x="490" y="95" font-size="8.7" font-weight="400" fill="#334155">HarmonicSupervisedMultiObserver</text>
+<circle cx="483" cy="110" r="2.1" fill="#0d9488"/>
+<text x="490" y="113" font-size="8.7" font-weight="400" fill="#334155">joint=True, max_dim=None</text>
+<circle cx="483" cy="128" r="2.1" fill="#0d9488"/>
+<text x="490" y="131" font-size="8.7" font-weight="400" fill="#334155">Default 5-round id_map H4 PL</text>
+<circle cx="483" cy="146" r="2.1" fill="#0d9488"/>
+<text x="490" y="149" font-size="8.7" font-weight="400" fill="#334155">(emits explicit UserWarning;</text>
+<circle cx="483" cy="164" r="2.1" fill="#0d9488"/>
+<text x="490" y="167" font-size="8.7" font-weight="400" fill="#334155">--disable_pseudolabel toggle)</text>
+<line x1="678" y1="119.0" x2="694" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="698,119.0 691,115.0 691,123.0" fill="#64748b"/>
+<rect x="699" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="699" y="54" width="202" height="24" rx="6" fill="#059669"/>
+<rect x="699" y="72" width="202" height="6" fill="#059669"/>
+<text x="709" y="70" font-size="9.8" font-weight="700" fill="#ffffff">4. Transcriptome Output</text>
+<circle cx="710" cy="92" r="2.1" fill="#059669"/>
+<text x="717" y="95" font-size="8.7" font-weight="400" fill="#334155">layers[&#x27;prediction&#x27;] float64</text>
+<circle cx="710" cy="110" r="2.1" fill="#059669"/>
+<text x="717" y="113" font-size="8.7" font-weight="700" fill="#0f766e">#1/5 (0.1439) CRISPRi</text>
+<circle cx="710" cy="128" r="2.1" fill="#059669"/>
+<text x="717" y="131" font-size="8.7" font-weight="400" fill="#334155">610 knockdowns x 6,642 genes</text>
+<circle cx="710" cy="146" r="2.1" fill="#059669"/>
+<text x="717" y="149" font-size="8.7" font-weight="700" fill="#0f766e">#5/7 (0.4062) OP3 Drug</text>
+<circle cx="710" cy="164" r="2.1" fill="#059669"/>
+<text x="717" y="167" font-size="8.7" font-weight="400" fill="#334155">Zero neural-net SGD</text>
+<text x="18" y="198" font-size="8.4" fill="#64748b">Viash contract: __merge__: /src/api/comp_method.yaml  |  Container: openproblems/base_python:1  |  Backend: multiobserver device=&apos;auto&apos;</text>
+</svg>

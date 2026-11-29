@@ -1,0 +1,44 @@
+# `unbundle` — Verifiable Provenance, Epistemic Routing & Subspace-Protected Compression
+
+set dotenv-load := false
+
+pypath := ".:../multiobserver"
+
+# List available recipes
+default:
+    @just --list
+
+# Run provenance-scale benchmark
+run: (bench "provenance_scale")
+
+# Run benchmark (`provenance_scale`, `weight_surgery`, `familiarity_bridge`, `musique`, `recollection_39m`)
+bench name="provenance_scale":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch" "numpy")
+    PYTHONPATH="{{pypath}}" exec "$PY" benchmarks/bench_{{name}}.py
+
+# Download any HuggingFace model snapshot into local HF cache
+pull-hf repo="Qwen/Qwen2.5-0.5B-Instruct":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "huggingface_hub")
+    exec "$PY" -c "from huggingface_hub import snapshot_download; p = snapshot_download('{{repo}}', ignore_patterns=['*.msgpack','*.h5','*.ot','flax_model*','tf_model*']); print('Downloaded ->', p)"
+
+# Run test suite
+test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,pytest")
+    PYTHONPATH="{{pypath}}" exec "$PY" -m pytest tests -q
+
+# Launch interactive Marimo provenance, 3-band gate & weight surgery notebook (`:2719`)
+notebook port="2719" host="127.0.0.1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "marimo,numpy")
+    PYTHONPATH="{{pypath}}:benchmarks" exec "$PY" -m marimo edit examples/01_provenance_and_weight_surgery_marimo.py --host "{{host}}" --port "{{port}}" --no-token

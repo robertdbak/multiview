@@ -1,0 +1,61 @@
+# Python bytecode, virtualenvs (dirs & symlinks), test/lint/type caches, packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv
+.venv/
+venv
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__marimo__/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node / frontend dependencies & dev caches (note: papers/matrix-viz/dist/ & ui_dist/ stay tracked)
+node_modules
+node_modules/
+.vite/
+.vite-temp/
+
+# Lean 4 & Typst temporary build caches (compiled *.pdf stay tracked)
+.lake/
+.build/
+_temp/
+
+# Secrets, local env files, OS & editor cruft
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+.cache/
+.ipynb_checkpoints/
+.obsidian/
+
+# Large browser WebGPU / TTS model weight shards (~1.13 GB; pull/export via scripts)
+**/web_models/
+
+# Ephemeral CLI scan / export scratch outputs
+**/cartography_out/
+**/wasm_dist/
+
+# External scratch harness
+/_usage/
+
+# Fetched raw data caches (rebuild with the matching fetch_*.py script)
+_data_cache/
+
+# Derived benchmark tables built from credentialed / third-party raw data
+code/packages/multiobserver/examples/data/lam9600_plasma_etch.npz

@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+type: software
+message: "If you use this software, the Lean 4 formalisations, or the accompanying papers, please cite them as below."
+title: "Algebra for Imperfect Views (Multi-Observer Algebra)"
+authors:
+  - family-names: "Bąk"
+    given-names: "Robert"
+    email: "robert_d_bak@pm.me"
+contact:
+  - family-names: "Bąk"
+    given-names: "Robert"
+    email: "robert_d_bak@pm.me"
+repository-code: "https://github.com/robertdbak/multiview"
+url: "https://github.com/robertdbak/multiview"
+license: Apache-2.0
+keywords:
+  - multi-observer algebra
+  - three-cornered hat
+  - errors-in-variables
+  - closed-form calibration
+  - llm cartography
+  - representation geometry
+  - lean4
+preferred-citation:
+  type: generic
+  title: "Algebra for Imperfect Views: How three views calibrate each other without a reference standard"
+  authors:
+    - family-names: "Bąk"
+      given-names: "Robert"
+      email: "robert_d_bak@pm.me"
+  year: 2026
+  url: "https://github.com/robertdbak/multiview/blob/main/papers/minimal_core.pdf"

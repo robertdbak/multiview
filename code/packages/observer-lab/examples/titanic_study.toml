@@ -1,0 +1,36 @@
+name = "titanic_kaggle"
+files = ["data/Titanic-Dataset.csv"]
+mode = "classification"
+backend = "auto"
+nan_policy = "marginalize"
+k_shared = "auto"
+cv_strategy = "none"
+test_fraction = 0.0
+
+[roles]
+sample_id = "PassengerId"
+target = "Survived"
+
+[field_types]
+PassengerId = "id"
+Survived = "categorical"
+Pclass = "numeric"
+Name = "tokens"
+Sex = "categorical"
+Age = "numeric"
+SibSp = "numeric"
+Parch = "numeric"
+Ticket = "tokens"
+Fare = "numeric"
+Cabin = "tokens"
+Embarked = "categorical"
+
+[observers]
+Sex = ["Sex"]
+Age = ["Age"]
+Name = ["Name"]
+Pclass_Fare = ["Pclass", "Fare"]
+Embarked = ["Embarked"]
+Ticket = ["Ticket"]
+Family = ["SibSp", "Parch"]
+Cabin = ["Cabin"]

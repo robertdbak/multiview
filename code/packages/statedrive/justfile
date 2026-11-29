@@ -1,0 +1,91 @@
+# `statedrive` — LLM & Voice State Algebra, Cloning & Model-to-Model Driving
+
+set dotenv-load := false
+
+pypath := ".:../multiobserver:../unbundle"
+
+# List available recipes
+default:
+    @just --list
+
+# Run all 3 core examples (`01`..`03`)
+run: demo-emotions demo-clone demo-compress
+
+# Example 1: Show LLMs have internal emotions rather than acoustic speech patterns
+demo-emotions:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch" "numpy")
+    PYTHONPATH="{{pypath}}" exec "$PY" examples/01_emotions_not_speech_patterns.py
+
+# Example 2: Cross-model emotion cloning, StateBus transfer & driving
+demo-clone:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch" "numpy")
+    PYTHONPATH="{{pypath}}" exec "$PY" examples/02_clone_transfer_and_drive.py
+
+# Example 3: Subspace-protected weight compression with unbundle
+demo-compress:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch" "numpy")
+    PYTHONPATH="{{pypath}}" exec "$PY" examples/03_protected_unbundle_compression.py
+
+# Example 4: Launch interactive Marimo image shared-manifold demo (`:2718`)
+notebook port="2718" host="127.0.0.1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "marimo,torch,diffusers" "marimo")
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    if [ -z "${STATEDRIVE_CACHE_DIR:-}" ] && [ -d "/mnt/Data2/data/research/geomsteer/app/cache" ]; then
+      export STATEDRIVE_CACHE_DIR="/mnt/Data2/data/research/geomsteer/app/cache"
+    fi
+    if [ -z "${STATEDRIVE_DIRECTIONS_DIR:-}" ] && [ -d "/mnt/Data2/data/research/geomsteer/app/directions" ]; then
+      export STATEDRIVE_DIRECTIONS_DIR="/mnt/Data2/data/research/geomsteer/app/directions"
+    fi
+    if [ -z "${STATEDRIVE_SANA_DIR:-}" ] && [ -d "/mnt/Data2/data/models/sana-600m-512" ]; then
+      export STATEDRIVE_SANA_DIR="/mnt/Data2/data/models/sana-600m-512"
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m marimo edit examples/04_shared_manifold_marimo_demo.py --host "{{host}}" --port "{{port}}" --no-token
+
+# Example 5: Launch interactive Marimo cross-model StateBus & DialBank notebook (`:2720`)
+notebook-bus port="2720" host="127.0.0.1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "marimo,numpy")
+    PYTHONPATH="{{pypath}}" exec "$PY" -m marimo edit examples/05_cross_model_statebus_and_dials_marimo.py --host "{{host}}" --port "{{port}}" --no-token
+
+# Example 6: Launch interactive Marimo Neural Audiobook Director (`:2723`)
+notebook-audiobook port="2723" host="127.0.0.1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "marimo,torch,pocket_tts" "marimo,numpy")
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH="{{pypath}}:../llm-cartography" exec "$PY" -m marimo edit examples/06_audiobook_director_marimo.py --host "{{host}}" --port "{{port}}" --no-token
+
+# Download any HuggingFace model snapshot into local HF cache
+pull-hf repo="Qwen/Qwen2.5-0.5B-Instruct":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "huggingface_hub")
+    exec "$PY" -c "from huggingface_hub import snapshot_download; p = snapshot_download('{{repo}}', ignore_patterns=['*.msgpack','*.h5','*.ot','flax_model*','tf_model*']); print('Downloaded ->', p)"
+
+# Run test suite
+test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,pytest")
+    PYTHONPATH="{{pypath}}" exec "$PY" -m pytest tests -q

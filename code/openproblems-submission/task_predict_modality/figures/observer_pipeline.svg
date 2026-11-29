@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 206" width="920" height="206" font-family="Inter, DejaVu Sans, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="919" height="205" fill="#ffffff" rx="8" stroke="#e2e8f0"/>
+<text x="18" y="24" font-size="13.2" font-weight="700" fill="#0f172a">Observer Algebra Pipeline — task_predict_modality (Raw-Counts Cross-Modality Translation)</text>
+<text x="18" y="40" font-size="9.4" fill="#475569">100% unmodified raw layers[&#x27;counts&#x27;] -&gt; 3 disjoint Modality-1 observers -&gt; pure raw .npz -&gt; post-.npz OpenProblems slot</text>
+<rect x="18" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="18" y="54" width="202" height="24" rx="6" fill="#0284c7"/>
+<rect x="18" y="72" width="202" height="6" fill="#0284c7"/>
+<text x="28" y="70" font-size="9.8" font-weight="700" fill="#ffffff">1. Raw Counts Input</text>
+<circle cx="29" cy="92" r="2.1" fill="#0284c7"/>
+<text x="36" y="95" font-size="8.7" font-weight="400" fill="#334155">train_mod1 / test_mod1</text>
+<circle cx="29" cy="110" r="2.1" fill="#0284c7"/>
+<text x="36" y="113" font-size="8.7" font-weight="400" fill="#334155">train_mod2 (raw counts)</text>
+<circle cx="29" cy="128" r="2.1" fill="#0284c7"/>
+<text x="36" y="131" font-size="8.7" font-weight="400" fill="#334155">Drops layers[&#x27;normalized&#x27;]</text>
+<circle cx="29" cy="146" r="2.1" fill="#0284c7"/>
+<text x="36" y="149" font-size="8.7" font-weight="400" fill="#334155">obs[&#x27;batch&#x27;] (site/donor)</text>
+<circle cx="29" cy="164" r="2.1" fill="#0284c7"/>
+<text x="36" y="167" font-size="8.7" font-weight="400" fill="#334155">max_dim = None (all genes/peaks)</text>
+<line x1="224" y1="119.0" x2="240" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="244,119.0 237,115.0 237,123.0" fill="#64748b"/>
+<rect x="245" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="245" y="54" width="202" height="24" rx="6" fill="#4f46e5"/>
+<rect x="245" y="72" width="202" height="6" fill="#4f46e5"/>
+<text x="255" y="70" font-size="9.8" font-weight="700" fill="#ffffff">2. Disjoint Raw Observers</text>
+<circle cx="256" cy="92" r="2.1" fill="#4f46e5"/>
+<text x="263" y="95" font-size="8.7" font-weight="400" fill="#334155">M = 3 disjoint observers</text>
+<circle cx="256" cy="110" r="2.1" fill="#4f46e5"/>
+<text x="263" y="113" font-size="8.7" font-weight="400" fill="#334155">Channels 0::3, 1::3, 2::3</text>
+<circle cx="256" cy="128" r="2.1" fill="#4f46e5"/>
+<text x="263" y="131" font-size="8.7" font-weight="400" fill="#334155">Log1p + scale/exposure spec</text>
+<circle cx="256" cy="146" r="2.1" fill="#4f46e5"/>
+<text x="263" y="149" font-size="8.7" font-weight="400" fill="#334155">One-time O(nnz) CSR ingest</text>
+<circle cx="256" cy="164" r="2.1" fill="#4f46e5"/>
+<text x="263" y="167" font-size="8.7" font-weight="400" fill="#334155">Zero Viash pre-processing</text>
+<line x1="451" y1="119.0" x2="467" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="471,119.0 464,115.0 464,123.0" fill="#64748b"/>
+<rect x="472" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="472" y="54" width="202" height="24" rx="6" fill="#0d9488"/>
+<rect x="472" y="72" width="202" height="6" fill="#0d9488"/>
+<text x="482" y="70" font-size="9.8" font-weight="700" fill="#ffffff">3. Laird-Ware H4 + .npz</text>
+<circle cx="483" cy="92" r="2.1" fill="#0d9488"/>
+<text x="490" y="95" font-size="8.7" font-weight="400" fill="#334155">HarmonicSupervisedMultiObserver</text>
+<circle cx="483" cy="110" r="2.1" fill="#0d9488"/>
+<text x="490" y="113" font-size="8.7" font-weight="400" fill="#334155">Two-level donor random effects</text>
+<circle cx="483" cy="128" r="2.1" fill="#0d9488"/>
+<text x="490" y="131" font-size="8.7" font-weight="400" fill="#334155">Stein pHD + MacKay evidence</text>
+<circle cx="483" cy="146" r="2.1" fill="#0d9488"/>
+<text x="490" y="149" font-size="8.7" font-weight="400" fill="#334155">allow_joint=&#x27;force_true&#x27;</text>
+<circle cx="483" cy="164" r="2.1" fill="#0d9488"/>
+<text x="490" y="167" font-size="8.7" font-weight="400" fill="#334155">GPU-CSR / NumPy (zero SGD)</text>
+<line x1="678" y1="119.0" x2="694" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="698,119.0 691,115.0 691,123.0" fill="#64748b"/>
+<rect x="699" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="699" y="54" width="202" height="24" rx="6" fill="#059669"/>
+<rect x="699" y="72" width="202" height="6" fill="#059669"/>
+<text x="709" y="70" font-size="9.8" font-weight="700" fill="#ffffff">4. Post-.npz Output Slot</text>
+<circle cx="710" cy="92" r="2.1" fill="#059669"/>
+<text x="717" y="95" font-size="8.7" font-weight="400" fill="#334155">Reloads pure raw .npz model</text>
+<circle cx="710" cy="110" r="2.1" fill="#059669"/>
+<text x="717" y="113" font-size="8.7" font-weight="400" fill="#334155">Post-.npz slot mapping:</text>
+<circle cx="710" cy="128" r="2.1" fill="#059669"/>
+<text x="717" y="131" font-size="8.7" font-weight="400" fill="#334155">log_cp10k / clr / atac_tfidf</text>
+<circle cx="710" cy="146" r="2.1" fill="#059669"/>
+<text x="717" y="149" font-size="8.7" font-weight="700" fill="#0f766e">#1/5 Overall (0.3500)</text>
+<circle cx="710" cy="164" r="2.1" fill="#059669"/>
+<text x="717" y="167" font-size="8.7" font-weight="400" fill="#334155">CITE #1 | Multiome #2</text>
+<text x="18" y="198" font-size="8.4" fill="#64748b">Viash contract: __merge__: /src/api/comp_method.yaml  |  Container: openproblems/base_python:1  |  Backend: multiobserver device=&apos;auto&apos;</text>
+</svg>

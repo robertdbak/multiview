@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-cartography"
+version = "0.2.0"
+description = "Category-blind LLM manifold discovery, Symplectic Pontryagin Transversality, long-context operator calculus, visualization suite, and Vue 3 interactive workbench"
+readme = "README.md"
+authors = [{ name = "Robert Bąk", email = "robert_d_bak@pm.me" }]
+license = { text = "Apache-2.0" }
+classifiers = ["License :: OSI Approved :: Apache Software License"]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "multiobserver>=0.3.0",
+    "statedrive>=0.1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/robertdbak/multiview"
+Repository = "https://github.com/robertdbak/multiview"
+
+[project.optional-dependencies]
+viz = ["matplotlib>=3.7"]
+scipy = ["scipy>=1.10"]
+cuda = ["torch>=2.2"]
+transformers = ["torch>=2.2", "transformers>=4.40"]
+dev = ["pytest>=7.4", "matplotlib>=3.7"]
+
+[project.scripts]
+llm-cartography = "llm_cartography.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["llm_cartography*"]
+
+[tool.setuptools.package-data]
+llm_cartography = ["ui/*.html", "ui/assets/*", "data/*.json.gz", "data/*.npz"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

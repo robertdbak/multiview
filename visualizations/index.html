@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seeing Through Imperfect Lenses — High-School Visual Companion</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Interactive High-School Companion · Zero Prerequisites</div>
+      <h1>Seeing a Hidden 2D World Through Three Imperfect Lenses</h1>
+      <p>
+        Three observers watch the same hidden 2D world through crooked, warped lenses and private sensor static.
+        None of them can see "reality" directly — yet using only <strong>addition (<code>+</code>)</strong>,
+        <strong>subtraction (<code>−</code>)</strong>, <strong>row × column multiplication (<code>×</code>)</strong>,
+        <strong>table flip (<code>ᵀ</code>)</strong>, and a <strong>2×2 undo button (<code>⁻¹</code>)</strong>,
+        they can measure each other's exact noise, untwist their views, and fuse them to get closer to <strong>"reality"</strong>.
+      </p>
+    </div>
+  </header>
+
+  <nav class="global-bar">
+    <div class="global-bar-inner">
+      <div class="dataset-bar">
+        <label>Steps 1–4 Arithmetic Warmup:</label>
+        <button class="pill-btn active" data-preset="triangle6">
+          ✨ 6 Snapshots: Hidden Triangle (1-Digit Integer Math!)
+        </button>
+        <button class="pill-btn" data-preset="four">
+          🔍 4 Snapshots: Square Corners (Shows Why N = 4 Slightly Overlaps)
+        </button>
+      </div>
+      <div style="font-size:0.8rem;color:#475569;">
+        Learn the operations in Steps 1–4 → Watch real-world sensors converge to "reality" in <strong>Step 5</strong>!
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="preset-explainer" class="callout good"></div>
+
+    <!-- STEP 1 -->
+    <section class="card">
+      <h2><span class="step-badge">1</span> Warped Glasses + Private Glitches (<code>h = A·s + ε</code>)</h2>
+      <p class="lead">
+        A 2D point is a stack of two numbers <code>[x; y]</code>. Each observer has a <strong>2×2 lens matrix <code>A</code></strong>
+        (which stretches, tilts, or rotates the hidden shape) <strong>plus (<code>+</code>)</strong> their own private shift and glitch <code>ε</code>.
+      </p>
+
+      <div class="controls-row">
+        <label>
+          <input type="checkbox" id="toggle-peek" checked />
+          Peek inside the "Hidden Truth" box (turn off to see only what the observers see!)
+        </label>
+        <div id="step1-snap-pills" style="display:flex;flex-wrap:wrap;gap:0.3rem;"></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div id="step1-hidden-plot"></div>
+        <div>
+          <div id="step1-arith-box"></div>
+          <div style="font-size:0.8rem;color:#475569;margin-top:0.35rem;">
+            <strong>How 2×2 × 2×1 multiplication works:</strong> Slide across the row of <code>A</code> and down the column of <code>s</code>, multiply pairs, and add!
+          </div>
+          <div id="step1-falk-viz" class="viz-embed"></div>
+        </div>
+      </div>
+
+      <div id="step1-obs-cards" class="grid-3"></div>
+
+      <details style="margin-top:0.9rem;">
+        <summary style="cursor:pointer;font-weight:700;color:#1f4e9c;">
+          📐 Open Interactive 2D Geometry View of the Selected Observer's Lens <code>A</code>
+        </summary>
+        <div id="step1-lens-viz" class="viz-embed"></div>
+      </details>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card">
+      <h2><span class="step-badge">2</span> Slide Every Cloud to <code>(0, 0)</code> by Subtracting Its Average (<code>μ</code>)</h2>
+      <p class="lead">
+        Even a single observer working alone can add up their snapshots, divide by the number of snapshots to find their average center <code>μ</code>, and subtract it! That removes constant shifts — leaving only <em>wiggles around zero</em>.
+      </p>
+      <div class="controls-row">
+        <label>
+          <input type="checkbox" id="toggle-center" checked />
+          Subtract each observer's average <code>μ</code> (uncheck to see raw shifted clouds)
+        </label>
+      </div>
+      <div id="step2-cards" class="grid-3"></div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card">
+      <h2><span class="step-badge">3</span> Flip (<code>ᵀ</code>) &amp; Multiply (<code>×</code>): Why Glitches Vanish Between Two Different Observers!</h2>
+      <p class="lead">
+        To compare Observer <code>i</code> with Observer <code>j</code>, we <strong>flip</strong> Observer <code>j</code>'s table sideways (called <strong>transpose <code>ᵀ</code></strong>: rows become columns) and multiply <code>(1/N) · H̃ᵢ × H̃ⱼᵀ</code>. Click any of the nine 2×2 blocks below!
+      </p>
+
+      <div id="step3-cov-grid" class="cov-grid-3x3"></div>
+      <div id="step3-detail"></div>
+      <div id="step3-falk-viz" class="viz-embed"></div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="card">
+      <h2><span class="step-badge">4</span> Why 2 Observers Get Stuck (4×4 Seesaw) — and How Observer 3 Breaks the Tie</h2>
+      <p class="lead">
+        With only <strong>Alice &amp; Bob</strong>, their four 2×2 blocks form a <strong>4×4 covariance matrix</strong>. Drag the seesaw slider <code>α</code> below: you can blame Alice for less noise and Bob for more noise without changing a <em>single number</em> in their 4×4 matrix!
+      </p>
+
+      <div class="controls-row">
+        <label for="alpha-slider">
+          Two-Observer Blame Seesaw <code>α = <span id="alpha-val">1.00</span></code>:
+        </label>
+        <input type="range" id="alpha-slider" min="0.75" max="1.25" step="0.05" value="1.00" style="width:220px;" />
+        <span style="font-size:0.8rem;color:#475569;">(Watch the left matrices change while the 4×4 matrix on the right stays frozen!)</span>
+      </div>
+      <div id="step4-seesaw"></div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:1.25rem 0;" />
+
+      <h3>🎩 Enter Observer 3 (Clara) — The Three-Cornered Hat Sandwich!</h3>
+      <p class="lead">
+        With <strong>three</strong> observers, we have three clean off-diagonal blocks. Inverting the partner block ("the fulcrum") cancels the unknown hidden covariance right out of the middle:
+        <code>P_target = Σ_(target, b) × Σ_(c, b)⁻¹ × Σ_(c, target)</code>!
+      </p>
+
+      <div id="step4-inverse-box" class="callout"></div>
+
+      <div class="controls-row">
+        <span style="font-weight:700;">Who do we calibrate?</span>
+        <button class="pill-btn active" data-hat-target="0">Target: Alice (Partners Bob &amp; Clara)</button>
+        <button class="pill-btn" data-hat-target="1">Target: Bob (Partners Clara &amp; Alice)</button>
+        <button class="pill-btn" data-hat-target="2">Target: Clara (Partners Alice &amp; Bob)</button>
+      </div>
+
+      <div id="step4-hat-summary"></div>
+
+      <div class="controls-row">
+        <span style="font-weight:700;">Inspect Matrix Multiplication Step in Falk Grid:</span>
+        <button class="pill-btn secondary" data-hat-stage="1">Step A: Multiply Σ_(target, b) × Σ_(c, b)⁻¹</button>
+        <button class="pill-btn secondary active" data-hat-stage="2">Step B: Multiply Result × Σ_(c, target) → P_target!</button>
+      </div>
+      <div id="step4-hat-viz" class="viz-embed"></div>
+    </section>
+
+    <!-- STEP 5: GETTING CLOSER TO "REALITY" -->
+    <section class="card" style="border: 2px solid #1f4e9c;">
+      <h2><span class="step-badge">5</span> Getting Closer to "Reality" — Corrective Glasses &amp; Multi-Sensor Precision Fusion!</h2>
+      <p class="lead">
+        Untwisting one observer's lens with <strong>Corrective Glasses (<code>L_m</code>)</strong> puts them in the right coordinate system, <em>but still leaves their sensor static</em>.
+        Because Step 4 ALSO revealed each sensor's exact 2×2 noise matrix <code>Ψ_m</code>, we can weight each sensor by its <strong>precision <code>Ψ_m⁻¹</code></strong> — trusting Camera 1 where it's sharp (Y) and Camera 2 where it's sharp (X) — pulling the estimate right onto <strong>"reality"</strong>!
+      </p>
+
+      <!-- Real-World Scenario Selector -->
+      <div class="controls-row">
+        <span style="font-weight:700;">Choose Real-World Scenario:</span>
+        <button class="pill-btn active" data-rw-kind="drone">🚁 Drone Flight (3 Skewed Cameras)</button>
+        <button class="pill-btn" data-rw-kind="weather">🌡️ Greenhouse Climate (3 Cheap Sensors)</button>
+        <button class="pill-btn" data-rw-kind="phones">📱 Balance Spiral (3 Crooked Phones)</button>
+        <button class="pill-btn" data-rw-kind="exact12">🎯 Exact 12-Point Benchmark</button>
+      </div>
+
+      <div id="rw-story" class="callout"></div>
+
+      <!-- Sample Count & Anchor Controls -->
+      <div class="controls-row" id="rw-n-controls">
+        <label for="rw-n-slider">
+          Number of Observations <code>N = <span id="rw-n-val">60</span></code>:
+        </label>
+        <input type="range" id="rw-n-slider" min="16" max="180" step="4" value="60" style="width:180px;" />
+        <button class="pill-btn secondary" id="rw-reroll-btn">🎲 Roll Fresh Sensor Noise</button>
+        <span style="font-size:0.79rem;color:#475569;">(Drag <code>N</code> higher to watch calibration sharpen!)</span>
+      </div>
+
+      <!-- 4-Stage Ladder -->
+      <div class="ladder-steps">
+        <button class="ladder-btn" data-rw-stage="raw">
+          <div class="l-title">1. Raw Sensor Reading (<code>h_m</code>)</div>
+          <div class="l-sub">Shifted off-center, tilted by <code>A_m</code>, plus static</div>
+        </button>
+        <button class="ladder-btn" data-rw-stage="glasses">
+          <div class="l-title">2. Corrective Glasses (<code>L_m</code>)</div>
+          <div class="l-sub">Untwisted to shared map, but still carries solo static</div>
+        </button>
+        <button class="ladder-btn" data-rw-stage="solo">
+          <div class="l-title">3. Solo Denoised (<code>ŝ_{m}</code>)</div>
+          <div class="l-sub">1 sensor shrinks wild spikes using <code>Ψ_m⁻¹</code></div>
+        </button>
+        <button class="ladder-btn active" data-rw-stage="fused">
+          <div class="l-title">4. Precision-Fused (<code>ŝ_{1,2,3}</code>) ✨</div>
+          <div class="l-sub">Combines every sensor's sharpest axis → closest to "reality"!</div>
+        </button>
+      </div>
+
+      <div class="controls-row">
+        <span style="font-weight:700;">Compare Against Solo Sensor:</span>
+        <button class="pill-btn active" data-rw-focus="0">Sensor 1 (Alice)</button>
+        <button class="pill-btn" data-rw-focus="1">Sensor 2 (Bob)</button>
+        <button class="pill-btn" data-rw-focus="2">Sensor 3 (Clara)</button>
+        <span style="margin-left:0.6rem;font-weight:700;">Active in Fusion:</span>
+        <label><input type="checkbox" data-rw-mask="0" checked /> 1 (Alice)</label>
+        <label><input type="checkbox" data-rw-mask="1" checked /> 2 (Bob)</label>
+        <label><input type="checkbox" data-rw-mask="2" checked /> 3 (Clara)</label>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+        <div>
+          <div id="rw-main-plot"></div>
+          <div style="font-size:0.79rem;color:#475569;margin-top:0.35rem;">
+            <strong>Dashed black</strong> = Hidden "Reality" · <strong>Bold red</strong> = Precision-Fused Estimate · <strong>Faint colors</strong> = Individual untwisted sensors.
+          </div>
+        </div>
+        <div>
+          <div id="rw-error-meter" class="error-meter-box" style="margin-bottom:0.85rem;"></div>
+          <div id="rw-ellipse-plot"></div>
+          <div style="font-size:0.79rem;color:#475569;margin-top:0.35rem;">
+            Notice how Sensor 1's ellipse is wide horizontally while Sensor 2's is tall vertically — <strong>Precision Fusion (<code>Ψ₁⁻¹ + Ψ₂⁻¹ + Ψ₃⁻¹</code>)</strong> intersects their sharp directions into the tiny red ellipse inside all of them!
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-row" style="margin-top:0.85rem;">
+        <label>
+          <input type="checkbox" id="rw-anchor-toggle" checked />
+          📍 Pin 2 Reference Landmarks (lock shared map to physical meters / degrees; uncheck to see blind Bob-frame "reality" <code>s̃ = A₂·s</code>!)
+        </label>
+      </div>
+      <div id="rw-reality-quote-note" class="callout good"></div>
+    </section>
+
+    <footer class="footer-note">
+      Companion Visualisation for <em>"Basic Algebra for a World Observed Through Imperfect Lenses"</em> ·
+      100% offline HTML/SVG/JS · Powered by <code>matrix-mul-viz</code>
+    </footer>
+  </main>
+
+  <script src="./lib/matrix-mul-viz.js"></script>
+  <script src="./src/companion-math.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

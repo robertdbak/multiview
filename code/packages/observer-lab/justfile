@@ -1,0 +1,73 @@
+# Observer Lab — Scientific Observer Workbench & CLI
+set dotenv-load := false
+
+default:
+    @just --list
+
+# Check available engines, file readers, and GPU support
+doctor:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy")
+    PYTHONPATH=".:../multiobserver" exec "$PY" -m observer_lab.cli doctor
+
+# List built-in scientific showcase presets (OpenProblems, spectroscopy, time-series, embeddings)
+presets:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy")
+    PYTHONPATH=".:../multiobserver" exec "$PY" -m observer_lab.cli presets
+
+# Run a quick preset audit in the terminal (includes built-in held-out evaluation when available)
+demo preset="openproblems_cite_modality":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy")
+    PYTHONPATH=".:../multiobserver" exec "$PY" -m observer_lab.cli audit-preset "{{preset}}" --eval-holdout
+
+# Launch the interactive Vue 3 + ECharts Observer Lab workbench (:8770)
+ui port="8770" host="127.0.0.1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "fastapi,uvicorn,numpy" "numpy")
+    PYTHONPATH=".:../multiobserver" exec "$PY" -m observer_lab.cli ui --host "{{host}}" --port "{{port}}"
+
+# Build the Vue 3 + ECharts + WebAssembly Typst frontend bundle into observer_lab/ui_dist/
+build-ui:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd ui
+    if command -v bun >/dev/null 2>&1; then
+        exec bun run build
+    elif command -v pnpm >/dev/null 2>&1; then
+        exec pnpm run build
+    else
+        exec npm run build
+    fi
+
+# Run Google DeepMind SimpleQA Verified (1,000 prompts) with Qwen/Qwen3.5-9B + observer-llm + llm-cartography + observer-lab
+simpleqa *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "torch,transformers,numpy" "numpy")
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+        export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH=".:../multiobserver:../statedrive:../observer-llm:../llm-cartography" exec "$PY" -u examples/simpleqa_verified_benchmark.py {{flags}}
+
+# Run Observer Lab test suite
+test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "pytest,numpy" "numpy")
+    PYTHONPATH=".:../multiobserver" exec "$PY" -m pytest tests/ -q
+
+# Lint Python sources with ruff
+lint:
+    ruff check observer_lab tests

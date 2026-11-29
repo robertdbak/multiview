@@ -1,0 +1,178 @@
+# Top-Level Launcher for `code/packages`
+# Run `just` to list all workbenches, demos, tests & model helpers.
+
+set dotenv-load := false
+
+# List all runnable workbenches, demos & model helpers
+default:
+    @just --list
+
+# Launch 6-tab Vue 3 LLM Cartography Workbench (:8787)
+cartography port="8787" host="127.0.0.1":
+    cd llm-cartography && just ui {{port}} {{host}}
+
+# Launch Neural Audiobook Director Marimo notebook (`:2723`)
+audiobook-marimo port="2723" host="127.0.0.1":
+    cd statedrive && just notebook-audiobook {{port}} {{host}}
+
+# Launch Observer Lab Scientific Workbench (:8770)
+observer port="8770" host="127.0.0.1":
+    cd observer-lab && just ui {{port}} {{host}}
+
+# Launch Multi-Observer LLM OpenAI `/v1` API Server + Chat UI (`Qwen3-0.6B` + `Qwen3.5-9B` by default, random free port)
+observer-llm model="Qwen/Qwen3-0.6B,Qwen/Qwen3.5-9B" port="0" host="127.0.0.1" *flags="":
+    cd observer-llm && just serve "{{model}}" "{{port}}" "{{host}}" {{flags}}
+
+# Pull (if needed), calibrate `.npz` bundle, and verify any HuggingFace CausalLM for `observer-llm`
+observer-llm-onboard model="Qwen/Qwen3-0.6B" *flags="":
+    cd observer-llm && just onboard "{{model}}" {{flags}}
+
+# Calibrate curved/helical/coupled `DirectionBank` loci (`alignment`, `cartography28`, `all`, or `.json`)
+observer-llm-directions model="Qwen/Qwen3-0.6B" preset="alignment" *flags="":
+    cd observer-llm && just directions "{{model}}" "{{preset}}" {{flags}}
+
+# Run observer- & manifold-chart-protected `INT{2,3,4}` weight surgery (`unbundle`)
+observer-llm-surgery model="Qwen/Qwen3-0.6B" bits="3" *flags="":
+    cd observer-llm && just surgery "{{model}}" "{{bits}}" {{flags}}
+
+# Pre-bake a position-invariant `0`-token `KVCartridge` `.npz` (pass `--max-slots K` to distill virtual slots)
+observer-llm-bake-cartridge model="Qwen/Qwen3-0.6B" fact="" output="" *flags="":
+    cd observer-llm && just bake-cartridge "{{model}}" "{{fact}}" "{{output}}" {{flags}}
+
+# Run AI alignment & `ker(A_out)` masking scanner / curved counter-steering (`--prompt ...` or 8 demos)
+observer-llm-align model="Qwen/Qwen3-0.6B" *flags="":
+    cd observer-llm && just align "{{model}}" {{flags}}
+
+# Run Pontryagin co-state horizon & label-free long-context passage dynamics audit (`256 -> 128K`)
+observer-llm-long-context model="Qwen/Qwen3-0.6B" *flags="":
+    cd observer-llm && just long-context "{{model}}" {{flags}}
+
+# Run Multi-Observer LLM 6-part showcase (`--offline` for <2s zero-weight mode)
+observer-llm-demo *flags="":
+    cd observer-llm && just demo {{flags}}
+
+# List compatible calibrated `.npz` bundles for `observer-llm`
+observer-llm-bundles *flags="":
+    cd observer-llm && just bundles {{flags}}
+
+# Run Observer Lab OpenProblems.bio showcase audit in terminal
+observer-demo preset="openproblems_cite_modality":
+    cd observer-lab && just demo {{preset}}
+
+# Run StateDrive core examples (`01`..`03`)
+statedrive:
+    cd statedrive && just run
+
+# Launch StateDrive interactive Marimo shared-manifold notebook (`:2718`)
+statedrive-ui port="2718" host="127.0.0.1":
+    cd statedrive && just notebook {{port}} {{host}}
+
+# List all 7 interactive Marimo notebooks across the workspace
+marimo-list:
+    @printf "%-18s %s\n" "multiobserver"   "Blind sensor fusion, missing-sensor survival & fault pinpoint (:2718)"
+    @printf "%-18s %s\n" "unbundle"        "Verifiable provenance hops, 3-band epistemic gate & INT2-4 surgery (:2719)"
+    @printf "%-18s %s\n" "statedrive-img"  "Curved image SharedCore, pullback mixing & style teacher (:2718)"
+    @printf "%-18s %s\n" "statedrive-bus"  "Cross-model StateBus, O(1) Woodbury onboarding & DialBank (:2720)"
+    @printf "%-18s %s\n" "audiobook"       "Neural Audiobook Director: coreference, StanceBank & Pocket-TTS (:2723)"
+    @printf "%-18s %s\n" "observer-llm"    "Pre-calibrated Qwen bundles, curved steering & 0-MAC speculative (:2721)"
+    @printf "%-18s %s\n" "cartography"     "Live alignment/hijack scanner, book coreference & sentence radar (:2722)"
+
+# Launch central Marimo hub with all 7 notebooks (`just marimo`), or one specific notebook (`just marimo unbundle`)
+marimo name="all" port="" host="127.0.0.1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "{{name}}" in
+      all|hub|"")
+        source ./scripts/pick_py.sh
+        PY=$(pick_py "marimo,torch,diffusers" "marimo,numpy")
+        if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+          export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+        fi
+        if [ -z "${STATEDRIVE_CACHE_DIR:-}" ] && [ -d "/mnt/Data2/data/research/geomsteer/app/cache" ]; then
+          export STATEDRIVE_CACHE_DIR="/mnt/Data2/data/research/geomsteer/app/cache"
+        fi
+        if [ -z "${STATEDRIVE_DIRECTIONS_DIR:-}" ] && [ -d "/mnt/Data2/data/research/geomsteer/app/directions" ]; then
+          export STATEDRIVE_DIRECTIONS_DIR="/mnt/Data2/data/research/geomsteer/app/directions"
+        fi
+        if [ -z "${STATEDRIVE_SANA_DIR:-}" ] && [ -d "/mnt/Data2/data/models/sana-600m-512" ]; then
+          export STATEDRIVE_SANA_DIR="/mnt/Data2/data/models/sana-600m-512"
+        fi
+        export PYTHONPATH="$PWD/multiobserver:$PWD/observer-lab:$PWD/unbundle:$PWD/unbundle/benchmarks:$PWD/statedrive:$PWD/observer-llm:$PWD/llm-cartography"
+        exec "$PY" -m marimo edit . --host "{{host}}" --port "{{ if port == "" { "2718" } else { port } }}" --no-token ;;
+      multiobserver|sensors)
+        cd multiobserver && exec just notebook {{ if port == "" { "2718" } else { port } }} "{{host}}" ;;
+      unbundle|provenance)
+        cd unbundle && exec just notebook {{ if port == "" { "2719" } else { port } }} "{{host}}" ;;
+      statedrive-img|statedrive-ui|image)
+        cd statedrive && exec just notebook {{ if port == "" { "2718" } else { port } }} "{{host}}" ;;
+      statedrive-bus|statedrive|bus)
+        cd statedrive && exec just notebook-bus {{ if port == "" { "2720" } else { port } }} "{{host}}" ;;
+      audiobook)
+        cd statedrive && exec just notebook-audiobook {{ if port == "" { "2723" } else { port } }} "{{host}}" ;;
+      observer-llm|llm)
+        cd observer-llm && exec just notebook {{ if port == "" { "2721" } else { port } }} "{{host}}" ;;
+      cartography|llm-cartography|align)
+        cd llm-cartography && exec just notebook {{ if port == "" { "2722" } else { port } }} "{{host}}" ;;
+      *)
+        echo "Unknown Marimo notebook '{{name}}'. Run 'just marimo-list' to see available notebooks." >&2
+        exit 1 ;;
+    esac
+
+# Export a pure-NumPy Marimo notebook to static Pyodide WebAssembly HTML (`just export-wasm unbundle/examples/01_provenance_and_weight_surgery_marimo.py ./wasm_out`)
+export-wasm notebook="multiobserver/examples/01_sensor_fusion_and_fault_pinpoint_marimo.py" out_dir="./wasm_dist":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ./scripts/pick_py.sh
+    PY=$(pick_py "marimo,numpy")
+    exec "$PY" -m marimo export html-wasm "{{notebook}}" -o "{{out_dir}}" --mode run -f
+
+# Verify all 7 Marimo notebooks pass `marimo check` and execute every reactive cell cleanly
+test-marimo:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ./scripts/pick_py.sh
+    PY=$(pick_py "marimo,numpy")
+    export PYTHONPATH="multiobserver:observer-lab:unbundle:unbundle/benchmarks:statedrive:observer-llm:llm-cartography"
+    export STATEDRIVE_SYNTHETIC_DEMO=1
+    for nb in \
+      multiobserver/examples/01_sensor_fusion_and_fault_pinpoint_marimo.py \
+      unbundle/examples/01_provenance_and_weight_surgery_marimo.py \
+      statedrive/examples/04_shared_manifold_marimo_demo.py \
+      statedrive/examples/05_cross_model_statebus_and_dials_marimo.py \
+      statedrive/examples/06_audiobook_director_marimo.py \
+      observer-llm/examples/01_curved_steering_and_speculative_marimo.py \
+      llm-cartography/examples/05_alignment_and_tomography_marimo.py; do
+      echo "[marimo] Checking & running $nb ..."
+      "$PY" -m marimo check "$nb"
+      "$PY" "$nb"
+    done
+    echo "All 7 Marimo notebooks verified!"
+
+# Run unit tests across the workspace
+test-all:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ./scripts/pick_py.sh
+    PY=$(pick_py "pytest,numpy")
+    export PYTHONPATH="multiobserver:observer-lab:unbundle:statedrive:observer-llm:llm-cartography"
+    exec "$PY" -m pytest \
+      multiobserver/tests \
+      observer-lab/tests \
+      unbundle/tests \
+      statedrive/tests \
+      observer-llm/tests \
+      llm-cartography/tests \
+      -q
+
+# Download any HuggingFace model snapshot into local HF cache
+pull-hf repo="Qwen/Qwen2.5-0.5B-Instruct":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ./scripts/pick_py.sh
+    PY=$(pick_py "huggingface_hub")
+    exec "$PY" -c "from huggingface_hub import snapshot_download; p = snapshot_download('{{repo}}', ignore_patterns=['*.msgpack','*.h5','*.ot','flax_model*','tf_model*']); print('Downloaded ->', p)"
+
+# Pre-fetch common lightweight HuggingFace models (`Qwen2.5-0.5B` & `SmolLM-135M`)
+pull-presets:
+    just pull-hf Qwen/Qwen2.5-0.5B-Instruct
+    just pull-hf HuggingFaceTB/SmolLM-135M

@@ -1,0 +1,296 @@
+# `observer-llm` — Multi-Observer LLM Onboarding, Reading, Steering & OpenAI `/v1` Server
+
+set dotenv-load := false
+
+pypath := ".:../multiobserver:../statedrive:../unbundle:../llm-cartography"
+
+# List available recipes
+default:
+    @just --list
+
+# Pull (if needed), calibrate `artifacts/<model>_observer.npz`, and verify a new CausalLM
+onboard model="Qwen/Qwen3-0.6B" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch,transformers,huggingface_hub" "numpy")
+    MODEL="{{model}}"
+    EXTRA=()
+    if [[ "$MODEL" == -* ]]; then
+      EXTRA+=("$MODEL")
+      MODEL="Qwen/Qwen3-0.6B"
+    else
+      MODEL="${MODEL#model=}"
+    fi
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli onboard "$MODEL" "${EXTRA[@]}" {{flags}}
+
+# Run proper `1 Large + 2 Small` on-policy rollout + `StateBus` calibration (`Qwen3.5-9B` + `Qwen3-0.6B` + `Qwen2.5-0.5B`)
+calibrate-fleet models="Qwen/Qwen3.5-9B,Qwen/Qwen3-0.6B,Qwen/Qwen2.5-0.5B-Instruct" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    MODELS="{{models}}"
+    EXTRA=()
+    if [[ "$MODELS" == -* ]]; then
+      EXTRA+=("$MODELS")
+      MODELS="Qwen/Qwen3.5-9B,Qwen/Qwen3-0.6B,Qwen/Qwen2.5-0.5B-Instruct"
+    else
+      MODELS="${MODELS#models=}"
+    fi
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli calibrate-fleet --models "$MODELS" "${EXTRA[@]}" {{flags}}
+
+# Calibrate curved/helical/coupled `DirectionBank` loci into `artifacts/<model>_observer.npz`
+directions model="Qwen/Qwen3-0.6B" preset="alignment" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    MODEL="{{model}}"
+    PRESET="{{preset}}"
+    EXTRA=()
+    if [[ "$MODEL" == -* ]]; then
+      EXTRA+=("$MODEL")
+      MODEL="Qwen/Qwen3-0.6B"
+      [[ "$PRESET" == -* ]] && { EXTRA+=("$PRESET"); PRESET="alignment"; }
+    elif [[ "$PRESET" == -* ]]; then
+      MODEL="${MODEL#model=}"
+      EXTRA+=("$PRESET")
+      PRESET="alignment"
+    else
+      MODEL="${MODEL#model=}"
+      PRESET="${PRESET#preset=}"
+    fi
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    SAFE_NAME=$(printf '%s' "$MODEL" | tr '/:' '__')
+    BUNDLE_PATH="artifacts/${SAFE_NAME}_observer.npz"
+    BUNDLE_ARGS=()
+    if [ -f "$BUNDLE_PATH" ]; then
+      BUNDLE_ARGS=(--bundle "$BUNDLE_PATH")
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli directions \
+      --model "$MODEL" \
+      --preset "$PRESET" \
+      "${BUNDLE_ARGS[@]}" \
+      "${EXTRA[@]}" \
+      {{flags}}
+
+# Run observer- & manifold-chart-protected `INT{2,3,4}` weight surgery (`unbundle`)
+surgery model="Qwen/Qwen3-0.6B" bits="3" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    MODEL="{{model}}"
+    BITS="{{bits}}"
+    EXTRA=()
+    if [[ "$MODEL" == -* ]]; then
+      EXTRA+=("$MODEL")
+      MODEL="Qwen/Qwen3-0.6B"
+      [[ "$BITS" == -* ]] && { EXTRA+=("$BITS"); BITS="3"; }
+    elif [[ "$BITS" == -* ]]; then
+      MODEL="${MODEL#model=}"
+      EXTRA+=("$BITS")
+      BITS="3"
+    else
+      MODEL="${MODEL#model=}"
+      BITS="${BITS#bits=}"
+    fi
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli surgery --model "$MODEL" --bits "$BITS" "${EXTRA[@]}" {{flags}}
+
+# Pre-bake a position-invariant `0`-token `KVCartridge` `.npz` (optionally distilled via `--max-slots K`)
+bake-cartridge model="Qwen/Qwen3-0.6B" fact="" output="" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    MODEL="{{model}}"
+    FACT="{{fact}}"
+    OUT="{{output}}"
+    EXTRA=()
+    if [[ "$MODEL" == -* ]]; then
+      EXTRA+=("$MODEL")
+      MODEL="Qwen/Qwen3-0.6B"
+      [ -n "$FACT" ] && EXTRA+=("$FACT") && FACT=""
+      [ -n "$OUT" ] && EXTRA+=("$OUT") && OUT=""
+    else
+      MODEL="${MODEL#model=}"
+      if [[ "$FACT" == -* ]]; then
+        EXTRA+=("$FACT")
+        FACT=""
+        [ -n "$OUT" ] && EXTRA+=("$OUT") && OUT=""
+      else
+        FACT="${FACT#fact=}"
+        if [[ "$OUT" == -* ]]; then
+          EXTRA+=("$OUT")
+          OUT=""
+        else
+          OUT="${OUT#output=}"
+        fi
+      fi
+    fi
+    [ -z "$FACT" ] && FACT="Vaelen Korvath was a Moravian glass-harmonica builder born in 1841 in Olomouc."
+    [ -z "$OUT" ] && OUT="artifacts/korvath_demo.kv.npz"
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli bake-cartridge --model "$MODEL" --fact "$FACT" --output "$OUT" "${EXTRA[@]}" {{flags}}
+
+# Run single-pass word & clause AI alignment scan (or 8 canonical red/blue/injection/masking demos)
+align model="Qwen/Qwen3-0.6B" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    MODEL="{{model}}"
+    EXTRA=()
+    if [[ "$MODEL" == -* ]]; then
+      EXTRA+=("$MODEL")
+      MODEL="Qwen/Qwen3-0.6B"
+    else
+      MODEL="${MODEL#model=}"
+    fi
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli align --model "$MODEL" "${EXTRA[@]}" {{flags}}
+
+# Run Pontryagin co-state horizon & label-free long-context passage dynamics audit (`256 -> 128K`)
+long-context model="Qwen/Qwen3-0.6B" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    MODEL="{{model}}"
+    EXTRA=()
+    if [[ "$MODEL" == -* ]]; then
+      EXTRA+=("$MODEL")
+      MODEL="Qwen/Qwen3-0.6B"
+    else
+      MODEL="${MODEL#model=}"
+    fi
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli long-context --model "$MODEL" "${EXTRA[@]}" {{flags}}
+
+# Start OpenAI-compatible `/v1` server + Chat UI (`Qwen3-0.6B` + `Qwen3.5-9B` by default; random free port `0`)
+serve model="Qwen/Qwen3-0.6B,Qwen/Qwen3.5-9B" port="0" host="127.0.0.1" *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    MODEL="Qwen/Qwen3-0.6B,Qwen/Qwen3.5-9B"
+    PORT="0"
+    HOST="127.0.0.1"
+    MODEL_SET=0; PORT_SET=0; HOST_SET=0
+    EXTRA=()
+    expect_val=0
+    pos_idx=0
+    for arg in "{{model}}" "{{port}}" "{{host}}"; do
+      if [ $expect_val -eq 1 ]; then
+        EXTRA+=("$arg")
+        expect_val=0
+      else
+        case "$arg" in
+          model=*) MODEL="${arg#model=}"; MODEL_SET=1 ;;
+          port=*)  PORT="${arg#port=}";   PORT_SET=1 ;;
+          host=*)  HOST="${arg#host=}";   HOST_SET=1 ;;
+          -h|--help|-*=*) EXTRA+=("$arg") ;;
+          -*) EXTRA+=("$arg"); expect_val=1 ;;
+          *)
+            if [ $pos_idx -eq 0 ] && [ $MODEL_SET -eq 0 ]; then MODEL="$arg"; fi
+            if [ $pos_idx -eq 1 ] && [ $PORT_SET -eq 0 ];  then PORT="$arg";  fi
+            if [ $pos_idx -eq 2 ] && [ $HOST_SET -eq 0 ];  then HOST="$arg";  fi
+            ;;
+        esac
+      fi
+      pos_idx=$((pos_idx + 1))
+    done
+    for f in {{flags}}; do
+      case "$f" in
+        model=*) MODEL="${f#model=}" ;;
+        port=*)  PORT="${f#port=}" ;;
+        host=*)  HOST="${f#host=}" ;;
+        *)       EXTRA+=("$f") ;;
+      esac
+    done
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    BUNDLE_ARGS=()
+    if [[ "$MODEL" != *","* ]]; then
+      SAFE_NAME=$(printf '%s' "$MODEL" | tr '/:' '__')
+      BUNDLE_PATH="artifacts/${SAFE_NAME}_observer.npz"
+      BUNDLE_ARGS=(--bundle "$BUNDLE_PATH" --save-bundle "$BUNDLE_PATH")
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli serve \
+      --model "$MODEL" \
+      "${BUNDLE_ARGS[@]}" \
+      --host "$HOST" \
+      --port "$PORT" \
+      "${EXTRA[@]}"
+
+# Run 6-part Multi-Observer LLM showcase (pass `--offline` for <2s zero-weight mode)
+demo *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli demo {{flags}}
+
+# List compatible calibrated `.npz` bundles on disk
+bundles *flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy")
+    PYTHONPATH="{{pypath}}" exec "$PY" -m observer_llm.cli bundles {{flags}}
+
+# Launch interactive Marimo bundle inspector, curved steering & speculative drafter notebook (`:2721`)
+notebook port="2721" host="127.0.0.1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "marimo,torch,numpy" "marimo,numpy")
+    if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+      export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+    fi
+    PYTHONPATH="{{pypath}}" exec "$PY" -m marimo edit examples/01_curved_steering_and_speculative_marimo.py --host "{{host}}" --port "{{port}}" --no-token
+
+# Start Vite dev server (random free port) for the Vue 3 OpenAI `/v1` + Rewind Chat Showcase
+ui-dev:
+    cd ui && ./node_modules/.bin/vite --port 0
+
+# Typecheck, test, and build the Vue 3 Chat Showcase into `observer_llm/ui_dist/` (served at `GET /`)
+ui-build:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    BUN=$(command -v bun 2>/dev/null || echo "/home/robert/.bun/bin/bun")
+    cd ui && "$BUN" test && ./node_modules/.bin/vue-tsc --noEmit && ./node_modules/.bin/vite build
+
+# Run `observer-llm` unit tests
+test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "numpy,pytest" "numpy")
+    if "$PY" -c "import pytest" >/dev/null 2>&1; then
+      PYTHONPATH="{{pypath}}" exec "$PY" -m pytest tests -q
+    else
+      PYTHONPATH="{{pypath}}" exec "$PY" tests/test_observer_llm.py
+    fi

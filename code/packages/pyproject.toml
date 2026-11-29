@@ -1,0 +1,25 @@
+[project]
+name = "multiobserver-packages-workspace"
+version = "0.2.0"
+description = "Unified uv workspace for the Multi-Observer Algebra, Observer-Lab, Unbundle, StateDrive, Observer-LLM, and LLM Cartography ecosystem"
+authors = [{ name = "Robert Bąk", email = "robert_d_bak@pm.me" }]
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+
+[tool.uv.workspace]
+members = [
+    "multiobserver",
+    "observer-lab",
+    "unbundle",
+    "statedrive",
+    "observer-llm",
+    "llm-cartography",
+]
+
+[tool.uv.sources]
+multiobserver = { workspace = true }
+observer-lab = { workspace = true }
+unbundle = { workspace = true }
+statedrive = { workspace = true }
+observer-llm = { workspace = true }
+llm-cartography = { workspace = true }

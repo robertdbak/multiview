@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510.0" width="960" height="510.0" font-family="Inter, DejaVu Sans, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="959" height="509.0" fill="#ffffff" rx="8" stroke="#e2e8f0"/>
+<text x="18" y="24" font-size="14" font-weight="700" fill="#0f172a">Official OpenProblems.bio Held-Out Evaluation — task_label_projection</text>
+<text x="18" y="40" font-size="9.5" fill="#475569">Left: Official Leaderboard Comparison (Control-Scaled Mean Score)   |   Right: Per-Metric Scaled [0, 1] &amp; Raw Breakdown</text>
+<rect x="16" y="52.0" width="456" height="100.0" rx="6" fill="#f0fdfa" stroke="#5eead4" stroke-width="1"/>
+<text x="26" y="68.0" font-size="10.1" font-weight="700" fill="#0f172a">Aggregate: 3 Multi-Organ Atlases (578k Cells)</text>
+<text x="26" y="80.0" font-size="8.2" fill="#64748b">Official multi-dataset mean across 3 held-out splits</text>
+<rect x="338" y="56.0" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="67.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#1/17</text>
+<rect x="408" y="56.0" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="67.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">1310.7s</text>
+<text x="172" y="97.0" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#1 Observer Algebra (Mu…</text>
+<rect x="178" y="89.0" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="89.0" width="203.6" height="10" rx="2.5" fill="#0d9488"/>
+<text x="386.6" y="97.0" font-size="8.5" font-weight="700" fill="#0f766e">0.8606</text>
+<text x="172" y="112.5" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 scANVI</text>
+<rect x="178" y="104.5" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="104.5" width="203.5" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="386.5" y="112.5" font-size="8.5" font-weight="400" fill="#334155">0.8605</text>
+<text x="172" y="128.0" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 scANVI+scArches</text>
+<rect x="178" y="120.0" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="120.0" width="203.1" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="386.1" y="128.0" font-size="8.5" font-weight="400" fill="#334155">0.8587</text>
+<text x="172" y="143.5" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 Logistic Regression</text>
+<rect x="178" y="135.5" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="135.5" width="203.0" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="386.0" y="143.5" font-size="8.5" font-weight="400" fill="#334155">0.8581</text>
+<rect x="16" y="160.0" width="456" height="100.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="176.0" font-size="10.1" font-weight="700" fill="#0f172a">Label Projection: Kidney Atlas (DKD)</text>
+<text x="26" y="188.0" font-size="8.2" fill="#64748b">10 training donors -&gt; unseen held-out donor control_3</text>
+<rect x="338" y="164.0" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="175.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#5/17</text>
+<rect x="408" y="164.0" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="175.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">49.4s</text>
+<text x="172" y="205.0" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#1 XGBoost</text>
+<rect x="178" y="197.0" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="197.0" width="216.1" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="399.1" y="205.0" font-size="8.5" font-weight="400" fill="#334155">0.9476</text>
+<text x="172" y="220.5" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 Logistic Regression</text>
+<rect x="178" y="212.5" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="212.5" width="215.7" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="398.7" y="220.5" font-size="8.5" font-weight="400" fill="#334155">0.9462</text>
+<text x="172" y="236.0" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 scANVI</text>
+<rect x="178" y="228.0" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="228.0" width="215.5" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="398.5" y="236.0" font-size="8.5" font-weight="400" fill="#334155">0.9450</text>
+<text x="172" y="251.5" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#5 Observer Algebra (Mu…</text>
+<rect x="178" y="243.5" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="243.5" width="215.0" height="10" rx="2.5" fill="#0d9488"/>
+<text x="398.0" y="251.5" font-size="8.5" font-weight="700" fill="#0f766e">0.9429</text>
+<rect x="16" y="268.0" width="456" height="100.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="284.0" font-size="10.1" font-weight="700" fill="#0f172a">Label Projection: GTEx v9 (8 Organs)</text>
+<text x="26" y="296.0" font-size="8.2" fill="#64748b">197,618 train cells (15 donors, 8 organs) -&gt; held-out GTEX-16BQI (…</text>
+<rect x="338" y="272.0" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="283.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#1/17</text>
+<rect x="408" y="272.0" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="283.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">240.4s</text>
+<text x="172" y="313.0" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#1 Observer Algebra (Mu…</text>
+<rect x="178" y="305.0" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="305.0" width="203.6" height="10" rx="2.5" fill="#0d9488"/>
+<text x="386.6" y="313.0" font-size="8.5" font-weight="700" fill="#0f766e">0.7915</text>
+<text x="172" y="328.5" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 scANVI+scArches</text>
+<rect x="178" y="320.5" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="320.5" width="198.8" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="381.8" y="328.5" font-size="8.5" font-weight="400" fill="#334155">0.7731</text>
+<text x="172" y="344.0" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Logistic Regression</text>
+<rect x="178" y="336.0" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="336.0" width="198.1" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="381.1" y="344.0" font-size="8.5" font-weight="400" fill="#334155">0.7703</text>
+<text x="172" y="359.5" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#4 scANVI</text>
+<rect x="178" y="351.5" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="351.5" width="197.9" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="380.9" y="359.5" font-size="8.5" font-weight="400" fill="#334155">0.7693</text>
+<rect x="16" y="376.0" width="456" height="100.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="26" y="392.0" font-size="10.1" font-weight="700" fill="#0f172a">Label Projection: Immune Atlas (17 Organs)</text>
+<text x="26" y="404.0" font-size="8.2" fill="#64748b">325,442 train cells (11 donors, 17 organs) -&gt; held-out donor A52 (…</text>
+<rect x="338" y="380.0" width="66" height="17" rx="8.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="0.8"/>
+<text x="371" y="391.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="#115e59">#4/17</text>
+<rect x="408" y="380.0" width="56" height="17" rx="8.5" fill="#e2e8f0"/>
+<text x="436" y="391.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#334155">1020.9s</text>
+<text x="172" y="421.0" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#1 scANVI</text>
+<rect x="178" y="413.0" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="413.0" width="203.6" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="386.6" y="421.0" font-size="8.5" font-weight="400" fill="#334155">0.8673</text>
+<text x="172" y="436.5" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#2 scANVI+scArches</text>
+<rect x="178" y="428.5" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="428.5" width="201.4" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="384.4" y="436.5" font-size="8.5" font-weight="400" fill="#334155">0.8581</text>
+<text x="172" y="452.0" text-anchor="end" font-size="8.6" font-weight="400" fill="#334155">#3 Logistic Regression</text>
+<rect x="178" y="444.0" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="444.0" width="201.3" height="10" rx="2.5" fill="#94a3b8"/>
+<text x="384.3" y="452.0" font-size="8.5" font-weight="400" fill="#334155">0.8577</text>
+<text x="172" y="467.5" text-anchor="end" font-size="8.6" font-weight="700" fill="#0f766e">#4 Observer Algebra (Mu…</text>
+<rect x="178" y="459.5" width="228" height="10" rx="2.5" fill="#e2e8f0" opacity="0.55"/>
+<rect x="178" y="459.5" width="198.9" height="10" rx="2.5" fill="#0d9488"/>
+<text x="381.9" y="467.5" font-size="8.5" font-weight="700" fill="#0f766e">0.8473</text>
+<rect x="488" y="52.0" width="456" height="98.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="69.0" font-size="10.0" font-weight="700" fill="#0f172a">Label Projection: Kidney Atlas (DKD)</text>
+<text x="934" y="69.0" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.9429</text>
+<text x="640" y="88.8" text-anchor="end" font-size="8.5" fill="#334155">accuracy</text>
+<rect x="646" y="81.0" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="81.0" width="177.5" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="88.8" font-size="8.3" fill="#475569">0.94 (0.9543)</text>
+<text x="640" y="103.3" text-anchor="end" font-size="8.5" fill="#334155">f1_weighted</text>
+<rect x="646" y="95.5" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="95.5" width="178.1" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="103.3" font-size="8.3" fill="#475569">0.95 (0.9546)</text>
+<text x="640" y="117.8" text-anchor="end" font-size="8.5" fill="#334155">f1_macro</text>
+<rect x="646" y="110.0" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="110.0" width="175.9" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="117.8" font-size="8.3" fill="#475569">0.94 (0.9377)</text>
+<text x="640" y="132.3" text-anchor="end" font-size="8.5" fill="#334155">f1_micro</text>
+<rect x="646" y="124.5" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="124.5" width="177.5" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="132.3" font-size="8.3" fill="#475569">0.94 (0.9543)</text>
+<rect x="488" y="158.0" width="456" height="98.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="175.0" font-size="10.0" font-weight="700" fill="#0f172a">Label Projection: GTEx v9 (8 Organs)</text>
+<text x="934" y="175.0" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.7915</text>
+<text x="640" y="194.8" text-anchor="end" font-size="8.5" fill="#334155">accuracy</text>
+<rect x="646" y="187.0" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="187.0" width="164.9" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="194.8" font-size="8.3" fill="#475569">0.88 (0.8809)</text>
+<text x="640" y="209.3" text-anchor="end" font-size="8.5" fill="#334155">f1_weighted</text>
+<rect x="646" y="201.5" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="201.5" width="166.3" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="209.3" font-size="8.3" fill="#475569">0.88 (0.8858)</text>
+<text x="640" y="223.8" text-anchor="end" font-size="8.5" fill="#334155">f1_macro</text>
+<rect x="646" y="216.0" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="216.0" width="99.2" height="9.2" rx="2.3" fill="#0284c7"/>
+<text x="839" y="223.8" font-size="8.3" fill="#475569">0.53 (0.5310)</text>
+<text x="640" y="238.3" text-anchor="end" font-size="8.5" fill="#334155">f1_micro</text>
+<rect x="646" y="230.5" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="230.5" width="164.9" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="238.3" font-size="8.3" fill="#475569">0.88 (0.8809)</text>
+<rect x="488" y="264.0" width="456" height="98.0" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498" y="281.0" font-size="10.0" font-weight="700" fill="#0f172a">Label Projection: Immune Atlas (17 Organs)</text>
+<text x="934" y="281.0" text-anchor="end" font-size="9.2" font-weight="700" fill="#0f766e">Mean 0.8473</text>
+<text x="640" y="300.8" text-anchor="end" font-size="8.5" fill="#334155">accuracy</text>
+<rect x="646" y="293.0" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="293.0" width="164.9" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="300.8" font-size="8.3" fill="#475569">0.88 (0.8778)</text>
+<text x="640" y="315.3" text-anchor="end" font-size="8.5" fill="#334155">f1_weighted</text>
+<rect x="646" y="307.5" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="307.5" width="164.3" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="315.3" font-size="8.3" fill="#475569">0.87 (0.8739)</text>
+<text x="640" y="329.8" text-anchor="end" font-size="8.5" fill="#334155">f1_macro</text>
+<rect x="646" y="322.0" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="322.0" width="143.1" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="329.8" font-size="8.3" fill="#475569">0.76 (0.7613)</text>
+<text x="640" y="344.3" text-anchor="end" font-size="8.5" fill="#334155">f1_micro</text>
+<rect x="646" y="336.5" width="188" height="9.2" rx="2.3" fill="#e2e8f0"/>
+<rect x="646" y="336.5" width="164.9" height="9.2" rx="2.3" fill="#0d9488"/>
+<text x="839" y="344.3" font-size="8.3" fill="#475569">0.88 (0.8778)</text>
+<text x="18" y="502.0" font-size="8.5" fill="#64748b">Verified via run_official_benchmarks.py against OpenProblems.bio website/results/*/data/*.json control scalers (schema_valid = True).</text>
+</svg>

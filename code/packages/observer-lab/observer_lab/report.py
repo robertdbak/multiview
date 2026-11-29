@@ -1,0 +1,1013 @@
+"""Typst-first publication report generator (compiled client-side via WebAssembly Typst), CSV/NPZ exports, & bundles."""
+
+from __future__ import annotations
+
+import csv
+import html
+import io
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .engine import (
+    ObserverModel,
+    ObserverPrediction,
+    ObserverTranslation,
+    fit_from_recipe,
+)
+from .spec import ObserverDeck, ObserverRecipe, ObserverReport
+
+
+@dataclass
+class StudyExportManifest:
+    """Paths and generated Typst + code artifacts from ``export_study_bundle``."""
+
+    output_dir: str
+    files_written: list[str]
+    has_npz_runtime: bool
+    recipe_json: str
+    report_typst: str
+    typst_figures: dict[str, str] = field(default_factory=dict)  # virtual path -> SVG content
+    solve_script_py: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def write_table_csv(
+    path: str | Path | None,
+    columns: dict[str, np.ndarray | list[Any]],
+) -> str:
+    """Serialize named 1D/2D columns to CSV text (and optionally write to `path`)."""
+    headers: list[str] = []
+    flat_cols: list[list[Any]] = []
+    n_rows: int | None = None
+    for name, raw in columns.items():
+        arr = np.asarray(raw)
+        if arr.ndim == 1:
+            if n_rows is None:
+                n_rows = arr.shape[0]
+            headers.append(name)
+            flat_cols.append(arr.tolist())
+        elif arr.ndim == 2:
+            if n_rows is None:
+                n_rows = arr.shape[0]
+            for j in range(arr.shape[1]):
+                headers.append(name if arr.shape[1] == 1 else f"{name}_{j}")
+                flat_cols.append(arr[:, j].tolist())
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(headers)
+    for r in range(n_rows or 0):
+        row = []
+        for col in flat_cols:
+            v = col[r]
+            if isinstance(v, (float, np.floating)):
+                row.append("" if not np.isfinite(v) else f"{float(v):.6g}")
+            else:
+                row.append(str(v))
+        writer.writerow(row)
+    text = buf.getvalue()
+    if path is not None:
+        out = Path(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+    return text
+
+
+def prediction_to_columns(
+    pred: ObserverPrediction,
+    recipe: ObserverRecipe,
+    *,
+    sample_ids: Any | None = None,
+    latent: np.ndarray | None = None,
+) -> dict[str, np.ndarray]:
+    """Convert an ``ObserverPrediction`` into clean named columns for CSV/Parquet export."""
+    n = pred.mean.shape[0]
+    cols: dict[str, np.ndarray] = {}
+    if sample_ids is not None and len(sample_ids) == n:
+        cols["sample_id"] = np.asarray(sample_ids).ravel()
+    else:
+        cols["row_index"] = np.arange(n)
+
+    if recipe.resolved_task == "classification":
+        cols["predicted_class"] = pred.mean[:, 0]
+        cols["uncertainty"] = pred.raw_std[:, 0]
+        if pred.class_probs is not None:
+            labels = pred.class_labels or [f"class_{j}" for j in range(pred.class_probs.shape[1])]
+            for j, lbl in enumerate(labels):
+                cols[f"prob_{lbl}"] = pred.class_probs[:, j]
+    else:
+        t_names = recipe.target_names or [f"y_{j}" for j in range(pred.mean.shape[1])]
+        for j in range(pred.mean.shape[1]):
+            nm = t_names[j] if j < len(t_names) else f"target_{j}"
+            cols[f"pred_{nm}"] = pred.mean[:, j]
+            cols[f"std_{nm}"] = pred.raw_std[:, j]
+            cols[f"lower95_{nm}"] = pred.lower_95[:, j]
+            cols[f"upper95_{nm}"] = pred.upper_95[:, j]
+
+    cols["regime_ood"] = pred.regime_ood
+    cols["conflict_ood"] = pred.conflict_ood
+    cols["extreme_state_alert"] = pred.regime_flag.astype(int)
+    cols["observer_disagreement_alert"] = pred.conflict_flag.astype(int)
+
+    if latent is not None and latent.shape[0] == n:
+        for k in range(latent.shape[1]):
+            cols[f"latent_s{k}"] = latent[:, k]
+    return cols
+
+
+def translation_to_columns(
+    trans: ObserverTranslation,
+    *,
+    sample_ids: Any | None = None,
+) -> dict[str, np.ndarray]:
+    n = trans.predicted.shape[0]
+    cols: dict[str, np.ndarray] = {}
+    if sample_ids is not None and len(sample_ids) == n:
+        cols["sample_id"] = np.asarray(sample_ids).ravel()
+    else:
+        cols["row_index"] = np.arange(n)
+    for j, ch in enumerate(trans.channel_names):
+        cols[f"pred_{ch}"] = trans.predicted[:, j]
+        cols[f"std_{ch}"] = trans.std[:, j]
+        cols[f"lower95_{ch}"] = trans.lower_95[:, j]
+        cols[f"upper95_{ch}"] = trans.upper_95[:, j]
+    cols["regime_ood"] = trans.regime_ood
+    cols["conflict_ood"] = trans.conflict_ood
+    return cols
+
+
+def render_locked_runner_script(recipe: ObserverRecipe) -> str:
+    return f'''#!/usr/bin/env python3
+"""Auto-generated by Observer Lab for study: {recipe.study_name!r}.
+
+Reproducible Observer Algebra deployment script:
+  - Loads `observer_recipe.json` (locked observer order, units, merged clones, conformal quantiles).
+  - Runs fast single-shot fitting, solo-observer prediction, cross-observer translation, or denoising.
+"""
+
+from pathlib import Path
+import observer_lab as ol
+
+HERE = Path(__file__).resolve().parent
+RECIPE_PATH = HERE / "observer_recipe.json"
+
+
+def fit_locked(deck: ol.ObserverDeck) -> ol.ObserverModel:
+    recipe = ol.ObserverRecipe.load(RECIPE_PATH)
+    return recipe.fit(deck)
+
+
+if __name__ == "__main__":
+    recipe = ol.ObserverRecipe.load(RECIPE_PATH)
+    print(
+        f"Loaded ObserverRecipe '{{recipe.study_name}}' "
+        f"(mode={{recipe.mode}}, task={{recipe.resolved_task}}, M_eff={{recipe.m_eff}}, K={{recipe.k_shared}})"
+    )
+    print("Observers:", recipe.observer_order)
+    print("Automated adjustments:", recipe.notes)
+'''
+
+
+def _svg_observer_snr(observer_snr: dict[str, dict[str, Any]]) -> str:
+    """Clean vector SVG chart of Common Signal vs. Private Noise for direct Typst `#image(...)` embedding."""
+    items = list(observer_snr.items())
+    row_h = 30
+    w = 560
+    h = 38 + len(items) * row_h
+    left = 150
+    bar_w = 290
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
+        '<rect width="100%" height="100%" fill="#ffffff"/>',
+        '<rect x="150" y="8" width="10" height="10" rx="2" fill="#2563eb"/>',
+        '<text x="165" y="17" font-family="sans-serif" font-size="10.5" fill="#1e293b">Shared Signal (P_m)</text>',
+        '<rect x="295" y="8" width="10" height="10" rx="2" fill="#f97316"/>',
+        '<text x="310" y="17" font-family="sans-serif" font-size="10.5" fill="#1e293b">Private Noise (Psi_m)</text>',
+    ]
+    for i, (nm, info) in enumerate(items):
+        y = 30 + i * row_h
+        share = float(np.clip(info.get("common_share", 0.0), 0.0, 1.0))
+        cw = max(2.0, bar_w * share)
+        pw = max(0.0, bar_w - cw)
+        label = nm if len(nm) <= 20 else nm[:19] + "..."
+        parts.append(
+            f'<text x="{left - 8}" y="{y + 14}" text-anchor="end" font-family="sans-serif" font-size="10.5" fill="#0f172a">{html.escape(label)}</text>'
+        )
+        parts.append(f'<rect x="{left}" y="{y}" width="{cw:.1f}" height="18" rx="3" fill="#2563eb"/>')
+        if pw > 0.5:
+            parts.append(f'<rect x="{left + cw:.1f}" y="{y}" width="{pw:.1f}" height="18" rx="3" fill="#f97316" fill-opacity="0.78"/>')
+        parts.append(
+            f'<text x="{left + bar_w + 8}" y="{y + 14}" font-family="sans-serif" font-size="10" fill="#334155">'
+            f'{100.0 * share:.0f}% (SNR {float(info.get("mean_snr", 0.0)):.2f})</text>'
+        )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def _svg_pred_vs_actual(eval_preview: dict[str, Any]) -> str | None:
+    """Clean vector SVG scatter plot of held-out Predicted vs. Actual colored by OOD alerts."""
+    if not eval_preview or eval_preview.get("kind") != "regression":
+        return None
+    act = [float(x) for x in eval_preview.get("actual", [])]
+    pred = [float(x) for x in eval_preview.get("predicted", [])]
+    rflag = list(eval_preview.get("regime_flag", []))
+    cflag = list(eval_preview.get("conflict_flag", []))
+    if len(act) < 3 or len(act) != len(pred):
+        return None
+
+    lo = min(min(act), min(pred))
+    hi = max(max(act), max(pred))
+    span = max(hi - lo, 1e-6)
+    lo -= 0.05 * span
+    hi += 0.05 * span
+    span = hi - lo
+
+    w, h = 520, 260
+    ml, mr, mt, mb = 58, 22, 24, 38
+    pw, ph = w - ml - mr, h - mt - mb
+
+    def sx(v: float) -> float:
+        return ml + (v - lo) / span * pw
+
+    def sy(v: float) -> float:
+        return mt + ph - (v - lo) / span * ph
+
+    tname = str(eval_preview.get("target_name", "target"))
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
+        '<rect width="100%" height="100%" fill="#ffffff"/>',
+        f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>',
+        f'<line x1="{sx(lo):.1f}" y1="{sy(lo):.1f}" x2="{sx(hi):.1f}" y2="{sy(hi):.1f}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.2"/>',
+    ]
+    for i in range(len(act)):
+        color = "#ef4444" if (i < len(cflag) and cflag[i]) else ("#f59e0b" if (i < len(rflag) and rflag[i]) else "#2563eb")
+        parts.append(
+            f'<circle cx="{sx(act[i]):.1f}" cy="{sy(pred[i]):.1f}" r="3.2" fill="{color}" fill-opacity="0.78"/>'
+        )
+    parts.append(
+        f'<text x="{ml + pw / 2:.1f}" y="{h - 8}" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#334155">'
+        f'Held-Out Actual ({html.escape(tname)})</text>'
+    )
+    parts.append(
+        f'<text x="16" y="{mt + ph / 2:.1f}" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#334155" '
+        f'transform="rotate(-90 16 {mt + ph / 2:.1f})">Predicted</text>'
+    )
+    parts.append(
+        f'<text x="{ml + 4}" y="15" font-family="sans-serif" font-size="10" fill="#475569">'
+        f'Blue: Normal · Amber: Extreme State (Regime OOD) · Red: Observer Disagreement</text>'
+    )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def _svg_deployment_scatter(run: dict[str, Any]) -> str | None:
+    """Clean vector SVG scatter plot for Step 4 External Held-Out / Provided Data results."""
+    sc = run.get("eval_scatter")
+    if not sc or sc.get("kind") != "regression":
+        return None
+    act = [float(x) for x in sc.get("actual", [])]
+    pred = [float(x) for x in sc.get("predicted", [])]
+    rflag = list(sc.get("regime_flag", []))
+    cflag = list(sc.get("conflict_flag", []))
+    if len(act) < 3 or len(act) != len(pred):
+        return None
+
+    lo = min(min(act), min(pred))
+    hi = max(max(act), max(pred))
+    span = max(hi - lo, 1e-6)
+    lo -= 0.06 * span
+    hi += 0.06 * span
+    span = hi - lo
+
+    w, h = 540, 272
+    ml, mr, mt, mb = 60, 22, 34, 40
+    pw, ph = w - ml - mr, h - mt - mb
+
+    def sx(v: float) -> float:
+        return ml + (v - lo) / span * pw
+
+    def sy(v: float) -> float:
+        return mt + ph - (v - lo) / span * ph
+
+    ev = run.get("evaluation") or {}
+    r2_txt = f"R² = {ev['r2']:.4f}" if "r2" in ev else ""
+    mrrmse_txt = f"MRRMSE = {ev['mrrmse']:.4f}" if "mrrmse" in ev else (f"RMSE = {ev['rmse']:.4f}" if "rmse" in ev else "")
+    cov_txt = f"95% CI = {100.0 * ev['ci95_coverage']:.1f}%" if "ci95_coverage" in ev else ""
+    stat_str = " · ".join(x for x in (r2_txt, mrrmse_txt, cov_txt) if x)
+    lbl = str(sc.get("label", "target"))
+    op_label = "Cross-Observer Translation" if run.get("operation") == "translate" else "Held-Out Prediction"
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
+        '<rect width="100%" height="100%" fill="#ffffff"/>',
+        f'<text x="{ml}" y="14" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0f172a">'
+        f'{html.escape(op_label)} ({html.escape(stat_str)})</text>',
+        f'<text x="{ml}" y="27" font-family="sans-serif" font-size="9.5" fill="#475569">'
+        f'Blue: Normal · Amber: Extreme State (Regime OOD) · Red: Observer Disagreement (Glitch OOD)</text>',
+        f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>',
+        f'<line x1="{sx(lo):.1f}" y1="{sy(lo):.1f}" x2="{sx(hi):.1f}" y2="{sy(hi):.1f}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.2"/>',
+    ]
+    for i in range(len(act)):
+        is_c = i < len(cflag) and bool(cflag[i])
+        is_r = i < len(rflag) and bool(rflag[i])
+        color = "#ef4444" if is_c else ("#f59e0b" if is_r else "#2563eb")
+        rad = "4.2" if (is_c or is_r) else "3.1"
+        parts.append(
+            f'<circle cx="{sx(act[i]):.1f}" cy="{sy(pred[i]):.1f}" r="{rad}" fill="{color}" fill-opacity="0.82"/>'
+        )
+    parts.append(
+        f'<text x="{ml + pw / 2:.1f}" y="{h - 9}" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#334155">'
+        f'Held-Out Actual ({html.escape(lbl)})</text>'
+    )
+    parts.append(
+        f'<text x="16" y="{mt + ph / 2:.1f}" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#334155" '
+        f'transform="rotate(-90 16 {mt + ph / 2:.1f})">Predicted</text>'
+    )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def _svg_deployment_ood(run: dict[str, Any]) -> str | None:
+    """Vector SVG 2-axis OOD profile across provided unlabeled samples (fallback when ground truth is absent)."""
+    series = run.get("ood_series")
+    if not series:
+        rows = run.get("preview_rows") or []
+        if not rows or "regime_ood" not in rows[0]:
+            return None
+        reg = [float(r.get("regime_ood", 0.0)) for r in rows]
+        conf = [float(r.get("conflict_ood", 0.0)) for r in rows]
+        reg_thr = float(run.get("regime_threshold", 3.5))
+        conf_thr = float(run.get("conflict_threshold", 3.5))
+    else:
+        reg = [float(x) for x in series.get("regime_ood", [])]
+        conf = [float(x) for x in series.get("conflict_ood", [])]
+        reg_thr = float(series.get("regime_threshold", 3.5))
+        conf_thr = float(series.get("conflict_threshold", 3.5))
+    if len(reg) < 2:
+        return None
+
+    n = len(reg)
+    ymax = max(max(reg), max(conf), reg_thr, conf_thr, 1.0) * 1.12
+    w, h = 540, 230
+    ml, mr, mt, mb = 52, 18, 30, 34
+    pw, ph = w - ml - mr, h - mt - mb
+
+    def sx(i: int) -> float:
+        return ml + (i / max(n - 1, 1)) * pw
+
+    def sy(v: float) -> float:
+        return mt + ph - (min(max(v, 0.0), ymax) / ymax) * ph
+
+    reg_pts = " ".join(f"{sx(i):.1f},{sy(v):.1f}" for i, v in enumerate(reg))
+    conf_pts = " ".join(f"{sx(i):.1f},{sy(v):.1f}" for i, v in enumerate(conf))
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
+        '<rect width="100%" height="100%" fill="#ffffff"/>',
+        f'<text x="{ml}" y="14" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">'
+        f'2-Axis OOD Diagnostics Across Provided Samples (N = {n})</text>',
+        f'<text x="{ml}" y="25" font-family="sans-serif" font-size="9.5" fill="#475569">'
+        f'Amber: Extreme Shared State (Regime OOD) · Red: Observer Disagreement (Glitch OOD)</text>',
+        f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>',
+        f'<line x1="{ml}" y1="{sy(reg_thr):.1f}" x2="{ml + pw}" y2="{sy(reg_thr):.1f}" stroke="#f59e0b" stroke-dasharray="4 3" stroke-width="1"/>',
+        f'<polyline fill="none" stroke="#f59e0b" stroke-width="1.6" points="{reg_pts}"/>',
+        f'<polyline fill="none" stroke="#ef4444" stroke-width="1.6" points="{conf_pts}"/>',
+        f'<text x="{ml + pw / 2:.1f}" y="{h - 8}" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#334155">Provided Sample Index</text>',
+        f'<text x="15" y="{mt + ph / 2:.1f}" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#334155" '
+        f'transform="rotate(-90 15 {mt + ph / 2:.1f})">OOD Score</text>',
+        "</svg>",
+    ]
+    return "".join(parts)
+
+
+def render_typst_figures(
+    report: ObserverReport,
+    *,
+    deployment_runs: list[dict[str, Any]] | None = None,
+) -> dict[str, str]:
+    """Generate clean vector SVG figures mapped into the Typst virtual FS (`/figures/...`)."""
+    figs: dict[str, str] = {}
+    if deployment_runs:
+        focal = deployment_runs[-1]
+        dep_svg = _svg_deployment_scatter(focal) or _svg_deployment_ood(focal)
+        if dep_svg:
+            figs["figures/deployment_results.svg"] = dep_svg
+    if report.observer_snr:
+        figs["figures/observer_snr.svg"] = _svg_observer_snr(report.observer_snr)
+    sc_svg = _svg_pred_vs_actual(report.eval_preview)
+    if sc_svg:
+        figs["figures/pred_vs_actual.svg"] = sc_svg
+    return figs
+
+
+def _typ_escape(val: Any) -> str:
+    """Escape plain text cleanly for Typst content blocks `[...]`."""
+    s = str(val)
+    for ch in ("\\", "#", "$", "*", "_", "`", "@", "<", ">", "[", "]"):
+        s = s.replace(ch, "\\" + ch)
+    return s
+
+
+def render_typst_report(
+    report: ObserverReport,
+    *,
+    available_figures: list[str] | None = None,
+    deployment_runs: list[dict[str, Any]] | None = None,
+) -> str:
+    """Render a complete, self-contained academic Typst document focused on held-out / provided-data results."""
+    r = report.recipe
+    fig_set = set(available_figures or [])
+    e = _typ_escape
+    runs = list(deployment_runs or [])
+    focal = runs[-1] if runs else None
+
+    # --- SECTION 1 (FOCAL): EXTERNAL HELD-OUT / PROVIDED-DATA RESULTS ---
+    deployment_section = ""
+    if focal is not None:
+        ev = focal.get("evaluation") or {}
+        src_lbl = str(focal.get("source_label") or ("Built-in unseen held-out cohort" if focal.get("source") == "built_in_holdout" else "Uploaded dataset"))
+        op_name = str(focal.get("operation", "predict"))
+        obs_used = ", ".join(focal.get("observers_used") or focal.get("observers_denoised") or r.observer_order)
+        target_desc = str(ev.get("target_label") or focal.get("target_observer") or (", ".join(r.target_names) if r.target_names else "Shared latent state"))
+
+        metric_rows: list[str] = [
+            f"  [Dataset / Cohort], [{e(src_lbl)}],",
+            f"  [Operation & Target], [`{e(op_name)}` $arrow.r$ {e(target_desc)}],",
+            f"  [Active Observers Used], [{e(obs_used)}],",
+            f"  [Samples Scored ($N_\"new\"$)], [`{focal.get('n_rows', 0)}`],",
+        ]
+        if "r2" in ev:
+            metric_rows.append(f"  [Held-Out $R^2$], [*{ev['r2']:.4f}*],")
+        if "pearson" in ev:
+            metric_rows.append(f"  [Held-Out Pearson $r$], [*{ev['pearson']:.4f}*],")
+        if "mrrmse" in ev:
+            metric_rows.append(f"  [Held-Out MRRMSE], [*{ev['mrrmse']:.4f}*],")
+        if "rmse" in ev:
+            metric_rows.append(f"  [Held-Out RMSE], [`{ev['rmse']:.4f}`],")
+        if "mae" in ev:
+            metric_rows.append(f"  [Held-Out MAE], [`{ev['mae']:.4f}`],")
+        if "ci95_coverage" in ev:
+            metric_rows.append(f"  [Empirical 95% Interval Coverage], [*{100.0 * ev['ci95_coverage']:.1f}%*],")
+        if "accuracy" in ev:
+            metric_rows.append(f"  [Held-Out Accuracy / Macro F1], [*{100.0 * ev['accuracy']:.1f}%* / `{ev.get('macro_f1', 0.0):.4f}`],")
+        if focal.get("extreme_state_alerts") is not None:
+            metric_rows.append(
+                f"  [2-Axis OOD Alerts], [Extreme-State (Regime): `{focal.get('extreme_state_alerts', 0)}` · "
+                f"Observer Disagreement (Glitch): `{focal.get('observer_disagreement_alerts', 0)}`],"
+            )
+        if focal.get("mode") and op_name == "denoise":
+            metric_rows.append(f"  [Denoising Mode], [`{e(focal['mode'])}`],")
+
+        dep_fig_block = ""
+        if "figures/deployment_results.svg" in fig_set:
+            dep_cap = (
+                f"Results on `{e(src_lbl)}` ({e(op_name)}, active observers: {e(obs_used)}), "
+                "highlighting normal samples (blue), extreme shared states (amber), and single-observer glitches (red)."
+                if focal.get("eval_scatter")
+                else f"2-axis out-of-distribution diagnostics across provided samples in `{e(src_lbl)}`."
+            )
+            dep_fig_block = f"""
+#figure(
+  image("figures/deployment_results.svg", width: 92%),
+  caption: [{dep_cap}],
+)
+"""
+
+        # Optional comparison table across multiple Step 4 runs (e.g. All Observers vs Solo GEX vs Translate)
+        compare_block = ""
+        if len(runs) > 1:
+            cmp_rows: list[str] = []
+            for idx_r, rr in enumerate(runs, start=1):
+                rev = rr.get("evaluation") or {}
+                r_obs = ", ".join(rr.get("observers_used") or rr.get("observers_denoised") or [])
+                r_op = str(rr.get("operation", "predict"))
+                if rr.get("target_observer"):
+                    r_op = f"{r_op} -> {rr['target_observer']}"
+                r2_s = f"{rev['r2']:.4f}" if "r2" in rev else ("—" if "accuracy" not in rev else f"Acc {100.0 * rev['accuracy']:.1f}%")
+                err_s = f"{rev['mrrmse']:.4f}" if "mrrmse" in rev else (f"{rev['rmse']:.4f}" if "rmse" in rev else "—")
+                cov_s = f"{100.0 * rev['ci95_coverage']:.1f}%" if "ci95_coverage" in rev else "—"
+                ood_s = f"{rr.get('extreme_state_alerts', 0)} / {rr.get('observer_disagreement_alerts', 0)}" if rr.get("extreme_state_alerts") is not None else "—"
+                cmp_rows.append(
+                    f"  [#{idx_r}: {e(r_op)}], [{e(r_obs)}], [`{rr.get('n_rows', 0)}`], [{e(r2_s)}], [{e(err_s)}], [{e(cov_s)}], [{e(ood_s)}],"
+                )
+            compare_block = f"""
+== Comparison Across Held-Out / Deployment Runs
+
+#table(
+  columns: (1.4fr, 1.5fr, 0.55fr, 0.8fr, 0.85fr, 0.8fr, 0.9fr),
+  [*Run / Operation*], [*Active Observers*], [*N*], [*$R^2$*], [*MRRMSE / RMSE*], [*95% CI*], [*OOD (R/C)*],
+{chr(10).join(cmp_rows)}
+)
+"""
+
+        # Sample-level highlights (prioritize flagged OOD anomalies + top normal predictions)
+        p_rows = focal.get("preview_rows") or []
+        sample_block = ""
+        if p_rows and op_name in ("predict", "translate"):
+            flagged_rows = [row for row in p_rows if row.get("regime_flag") or row.get("conflict_flag")]
+            normal_rows = [row for row in p_rows if not (row.get("regime_flag") or row.get("conflict_flag"))]
+            chosen = (flagged_rows[:8] + normal_rows[:6])[:14]
+            has_act = any(("actual" in row or "ch0_actual" in row) for row in chosen)
+            s_lines: list[str] = []
+            for row in chosen:
+                sid = str(row.get("sample_id", row.get("row", "")))
+                act_v = row.get("actual", row.get("ch0_actual", "—"))
+                pred_v = row.get("pred", row.get("ch0_pred", "—"))
+                if "ch0_ci95" in row:
+                    ci_s = str(row["ch0_ci95"])
+                elif row.get("lower_95") is not None and row.get("upper_95") is not None:
+                    ci_s = f"[{row['lower_95']}, {row['upper_95']}]"
+                else:
+                    ci_s = "—"
+                flags = []
+                if row.get("conflict_flag"):
+                    flags.append("Disagreement")
+                if row.get("regime_flag"):
+                    flags.append("Extreme State")
+                status_s = ", ".join(flags) if flags else "Normal"
+                if has_act:
+                    s_lines.append(
+                        f"  [`{e(sid)}`], [{e(act_v)}], [{e(pred_v)}], [{e(ci_s)}], "
+                        f"[{e(row.get('regime_ood', '—'))} / {e(row.get('conflict_ood', '—'))}], [{e(status_s)}],"
+                    )
+                else:
+                    s_lines.append(
+                        f"  [`{e(sid)}`], [{e(pred_v)}], [{e(ci_s)}], "
+                        f"[{e(row.get('regime_ood', '—'))} / {e(row.get('conflict_ood', '—'))}], [{e(status_s)}],"
+                    )
+            if has_act:
+                sample_block = f"""
+== Flagged Samples & Representative Held-Out Predictions
+
+#table(
+  columns: (1.35fr, 0.8fr, 0.8fr, 1.3fr, 1.0fr, 1.15fr),
+  [*Sample ID*], [*Actual*], [*Predicted*], [*95% Interval*], [*OOD (Reg / Conf)*], [*Diagnostic*],
+{chr(10).join(s_lines)}
+)
+"""
+            else:
+                sample_block = f"""
+== Flagged Samples & Representative Predictions
+
+#table(
+  columns: (1.45fr, 0.9fr, 1.4fr, 1.05fr, 1.2fr),
+  [*Sample ID*], [*Predicted*], [*95% Interval*], [*OOD (Reg / Conf)*], [*Diagnostic*],
+{chr(10).join(s_lines)}
+)
+"""
+
+        deployment_section = f"""
+= Results on Held-Out / Provided Data
+
+All metrics and diagnostics below were computed strictly out-of-sample using the locked calibrated observer model (`{e(r.engine_used)}`) without retraining or target leakage.
+
+#table(
+  columns: (1.6fr, 2.4fr),
+  [*Evaluation Dimension*], [*Observed Result on Held-Out / Provided Data*],
+{chr(10).join(metric_rows)}
+)
+{dep_fig_block}{compare_block}{sample_block}
+"""
+
+    # --- SECTION 2: CALIBRATION HELD-OUT BENCHMARKS & CROSS-VALIDATION ---
+    bench_section = ""
+    if report.baseline_comparison:
+        sample_m = next(iter(report.baseline_comparison.values()))
+        mkeys = list(sample_m.keys())
+        cols_spec = ", ".join(["1.8fr"] + ["1fr"] * len(mkeys))
+        header_cells = ", ".join(["[*Model*]"] + [f"[*{e(k)}*]" for k in mkeys])
+        body_rows = "\n".join(
+            "  " + ", ".join([f"[{e(mname)}]"] + [f"[{e(vals.get(k, '—'))}]" for k in mkeys]) + ","
+            for mname, vals in report.baseline_comparison.items()
+        )
+        pred_fig_block = ""
+        if "figures/pred_vs_actual.svg" in fig_set:
+            pred_fig_block = """
+#figure(
+  image("figures/pred_vs_actual.svg", width: 88%),
+  caption: [Internal calibration holdout predictions versus ground truth, colored by two-axis OOD diagnostics (shared extreme state vs. observer disagreement).],
+)
+"""
+        bench_heading = (
+            "Internal Calibration Holdout & Solo-Observer Fallback"
+            if focal is not None
+            else "Held-Out Benchmark & Solo-Observer Fallback"
+        )
+        bench_section = f"""
+= {bench_heading}
+
+#table(
+  columns: ({cols_spec}),
+  {header_cells},
+{body_rows}
+)
+{pred_fig_block}
+"""
+
+    cv_section = ""
+    if report.cv_summary:
+        agg_rows = "\n".join(
+            f"  [{e(k)}], [{v['mean']:.4f} $plus.minus$ {v['std']:.4f}],"
+            for k, v in report.cv_summary["aggregate"].items()
+        )
+        cv_section = f"""
+= Cross-Validation ({e(report.cv_summary['strategy'])}, {report.cv_summary['n_folds']} Folds)
+
+#table(
+  columns: (1.5fr, 1.5fr),
+  [*Metric*], [*Mean $plus.minus$ SD Across Folds*],
+{agg_rows}
+)
+"""
+
+    trans_section = ""
+    if report.translation_matrix:
+        t_rows = []
+        for dst, src_map in report.translation_matrix.items():
+            all_r2 = src_map.get("all_other_observers", {}).get("r2")
+            all_rmse = src_map.get("all_other_observers", {}).get("rmse")
+            pairs = [(s, v["r2"]) for s, v in src_map.items() if s != "all_other_observers" and "r2" in v]
+            best_p = max(pairs, key=lambda x: x[1]) if pairs else None
+            t_rows.append(
+                f"  [{e(dst)}], [{f'{all_r2:.3f}' if all_r2 is not None else '—'}], "
+                f"[{f'{all_rmse:.4f}' if all_rmse is not None else '—'}], "
+                f"[{f'{e(best_p[0])} ({best_p[1]:.3f})' if best_p else '—'}],"
+            )
+        if t_rows:
+            trans_section = f"""
+= Cross-Observer Translation (Calibration Holdout)
+
+Each calibrated observer translates directly into partner observer coordinates without retraining:
+
+#table(
+  columns: (1.3fr, 1fr, 1fr, 1.5fr),
+  [*Target Observer*], [*All Others $R^2$*], [*All Others RMSE*], [*Best Single Partner ($R^2$)*],
+{chr(10).join(t_rows)}
+)
+"""
+
+    # --- SECTION 3: OBSERVER CALIBRATION (SNR + SOLO GLASSES) ---
+    snr_rows: list[str] = []
+    for nm, info in report.observer_snr.items():
+        gg = report.solo_glasses_gain.get(nm, {})
+        cut = f"{gg['solo_error_reduction_pct']:.1f}%" if "solo_error_reduction_pct" in gg else "—"
+        snr_rows.append(
+            f"  [{e(nm)}], [{info['dim']}], [{100.0 * info['common_share']:.1f}%], "
+            f"[{100.0 * info['private_share']:.1f}%], [{info['mean_snr']:.2f}], [{e(cut)}],"
+        )
+    snr_table = "\n".join(snr_rows) if snr_rows else "  [—], [0], [0%], [0%], [0], [—],"
+
+    snr_fig_block = ""
+    if "figures/observer_snr.svg" in fig_set:
+        snr_fig_block = """
+#figure(
+  image("figures/observer_snr.svg", width: 92%),
+  caption: [Shared signal ($cal(P)_m$) versus private instrument noise ($Psi_m$) decomposition per calibrated observer.],
+)
+"""
+
+    # --- SECTION 4: LATENT GEOMETRY / CAUSAL STRUCTURE / DYNAMICS ---
+    extra_sections: list[str] = []
+    if report.geometry_summary and report.geometry_summary.get("available"):
+        g = report.geometry_summary
+        extra_sections.append(
+            f"""= Latent Geometry & Hollow-Shell Test
+
+- *Verdict:* {e(g['verdict'])}
+- *Planar Radial Kurtosis:* $kappa_"rad" = {g['kappa_rad']}$ (hollow-shell threshold $< 2.0$, solid-tube null $= 2.0$).
+- *Sequential Phase Coherence:* `{g['phase_coherence']}` (mean angular step `{g['mean_step_deg']}°`).
+"""
+        )
+    if report.structure_summary:
+        st = report.structure_summary
+        edges_txt = ", ".join(f"{e(x['src_name'])} $arrow.r$ {e(x['dst_name'])}" for x in st.get("directed_edges", [])) or "None oriented (Markov equivalent skeleton)"
+        extra_sections.append(
+            f"""= Discovered Causal Structure
+
+- *Latent Factors:* {e(', '.join(st.get('nodes', [])))}
+- *Skeleton Edges:* `{len(st.get('skeleton_edges', []))}` · *Oriented Causal Arrows:* {edges_txt}
+"""
+        )
+    if report.dynamics_summary:
+        dy = report.dynamics_summary
+        eq_line = f"\n- *Weak-SINDy Equations:* {e(' | '.join(dy['equations']))}" if dy.get("equations") else ""
+        extra_sections.append(
+            f"""= State-Space Dynamics & Forecasting
+
+- *Estimator Mode:* `{e(dy.get('mode_used', 'linear'))}` · *Spectral Radius:* `{dy.get('spectral_radius', 0.0)}` · *Forecast Horizon:* `{len(dy.get('forecast_time', []))}` steps{eq_line}
+"""
+        )
+
+    # --- SECTION 5: DETERMINISTIC VALIDITY AUDIT ---
+    check_rows = "\n".join(
+        f"  [`{e(c.check_id)}`], [*{e(c.status.upper())}*], [{e(c.summary)}],"
+        for c in report.checks
+    )
+
+    # --- EXECUTIVE SUMMARY (LEAD WITH HELD-OUT / PROVIDED-DATA FINDINGS!) ---
+    mean_share_pct = 100.0 * float(report.headlines.get("mean_common_share", 0.0))
+    if focal is not None:
+        fev = focal.get("evaluation") or {}
+        fsrc = str(focal.get("source_label") or "Provided dataset")
+        fobs = ", ".join(focal.get("observers_used") or focal.get("observers_denoised") or r.observer_order)
+        perf_bits: list[str] = []
+        if "r2" in fev:
+            perf_bits.append(f"$R^2 = {fev['r2']:.4f}$")
+        if "pearson" in fev:
+            perf_bits.append(f"Pearson $r = {fev['pearson']:.4f}$")
+        if "mrrmse" in fev:
+            perf_bits.append(f"MRRMSE $= {fev['mrrmse']:.4f}$")
+        elif "rmse" in fev:
+            perf_bits.append(f"RMSE $= {fev['rmse']:.4f}$")
+        if "ci95_coverage" in fev:
+            perf_bits.append(f"95% CI coverage $= {100.0 * fev['ci95_coverage']:.1f}%$")
+        if "accuracy" in fev:
+            perf_bits.append(f"Accuracy $= {100.0 * fev['accuracy']:.1f}%$")
+        perf_clause = (
+            f"achieving {', '.join(perf_bits)}"
+            if perf_bits
+            else f"scoring `{focal.get('n_rows', 0)}` unlabeled samples via `{e(focal.get('operation', 'predict'))}`"
+        )
+        ood_clause = ""
+        if focal.get("extreme_state_alerts") is not None:
+            ood_clause = (
+                f" and flagging `{focal.get('extreme_state_alerts', 0)}` extreme-state and "
+                f"`{focal.get('observer_disagreement_alerts', 0)}` observer-disagreement anomalies"
+            )
+        exec_summary = (
+            f"*Executive Summary (Held-Out / Provided Data).* Evaluated the locked calibrated model on "
+            f"*{e(fsrc)}* ($N_\"new\" = {focal.get('n_rows', 0)}$, active observers: {e(fobs)}), "
+            f"{perf_clause}{ood_clause}. "
+            f"Model calibrated across $M_\"eff\" = {r.m_eff}$ error-orthogonal observers on $N = {report.n_samples}$ "
+            f"samples (`{e(r.engine_used)}`, shared rank $K = {r.k_shared}$, mean shared signal `{mean_share_pct:.1f}%`, "
+            f"audit status: *{e(report.overall_status)}*)."
+        )
+    else:
+        hl_bits: list[str] = []
+        if "r2" in report.headlines:
+            hl_bits.append(f"held-out $R^2 = {float(report.headlines['r2']):.4f}$")
+        if "mrrmse" in report.headlines:
+            hl_bits.append(f"MRRMSE $= {float(report.headlines['mrrmse']):.4f}$")
+        elif "rmse" in report.headlines:
+            hl_bits.append(f"RMSE $= {float(report.headlines['rmse']):.4f}$")
+        if "mean_translation_r2" in report.headlines:
+            hl_bits.append(f"mean translation $R^2 = {float(report.headlines['mean_translation_r2']):.4f}$")
+        hl_clause = f" Key held-out performance: {', '.join(hl_bits)}." if hl_bits else ""
+        exec_summary = (
+            f"*Executive Summary.* Calibrated $M_\"eff\" = {r.m_eff}$ error-orthogonal observers "
+            f"({e(', '.join(r.observer_order))}) across $N = {report.n_samples}$ co-observed samples "
+            f"($N_\"train\" = {report.n_train}$, $N_\"test\" = {report.n_test}$) using `{e(r.engine_used)}` "
+            f"on `{e(r.backend.upper())}` (shared rank $K = {r.k_shared}$, readout `{e(r.readout)}`, "
+            f"mean shared signal `{mean_share_pct:.1f}%`).{hl_clause} Overall audit status: *{e(report.overall_status)}* "
+            f"(`{report.headlines.get('checks_passed', 0)}` passed/auto-adjusted, `{report.headlines.get('checks_warned', 0)}` warnings, "
+            f"`{report.headlines.get('checks_failed', 0)}` failed)."
+        )
+
+    report_title = (
+        "Held-Out Evaluation & Observer Calibration Report"
+        if focal is not None
+        else "Observer Calibration & Scientific Audit Report"
+    )
+
+    return f"""// Self-contained Typst scientific report generated by Observer Lab
+// Compiles directly in-browser via WebAssembly Typst (zero local TeX/Typst install needed).
+
+#set document(title: "Observer Lab Report — {e(r.study_name)}", author: "Observer Lab")
+#set page(paper: "a4", margin: (x: 1.8cm, y: 1.7cm), numbering: "1 / 1")
+#set text(size: 9.5pt, lang: "en")
+#set par(justify: true, leading: 0.58em)
+#set heading(numbering: "1.")
+#set table(
+  stroke: (x, y) => if y == 0 {{ (bottom: 0.8pt + rgb("#334155")) }} else {{ (bottom: 0.35pt + rgb("#e2e8f0")) }},
+  inset: (x: 5pt, y: 4pt),
+  align: left,
+)
+#show table.cell.where(y: 0): set text(weight: "bold", fill: rgb("#0f172a"))
+#show heading.where(level: 1): it => {{ v(0.55em); it; v(0.20em) }}
+
+#align(center)[
+  #text(size: 15pt, weight: "bold")[{report_title}]
+  #v(0.15em)
+  #text(size: 10.5pt, fill: rgb("#334155"))[Study: `{e(r.study_name)}` · Mode: `{e(r.mode)}` (`{e(r.resolved_task)}`)]
+  #v(0.25em)
+  #text(size: 8.8pt, fill: rgb("#64748b"))[Generated by Observer Lab (`observer-lab`) · Algebra for Imperfect Observers]
+]
+
+#v(0.35em)
+#block(
+  fill: rgb("#f8fafc"),
+  stroke: (left: 2.5pt + rgb("#2563eb")),
+  inset: (x: 10pt, y: 7pt),
+  radius: (right: 3pt),
+  width: 100%,
+)[
+  {exec_summary}
+]
+{deployment_section}{bench_section}{cv_section}{trans_section}
+= Observer Signal vs. Private Noise Calibration
+
+Under the additive observer model $h_m = mu_m + A_m s + b_(m,g) + epsilon_m$ with pairwise orthogonal
+private errors $"Cov"(epsilon_i, epsilon_j) = 0$ ($i != j$), cross-observer covariance isolates each
+observer's shared signal $cal(P)_m$ from its private noise $Psi_m$ without external ground truth.
+
+#table(
+  columns: (1.5fr, 0.6fr, 0.9fr, 0.9fr, 0.8fr, 1.1fr),
+  [*Observer*], [*Ch*], [*Shared %*], [*Private %*], [*Mean SNR*], [*Solo Glasses Cut*],
+{snr_table}
+)
+{snr_fig_block}
+{chr(10).join(extra_sections)}
+= Deterministic Validity Audit (Checks V01–V13)
+
+#table(
+  columns: (1.5fr, 0.75fr, 3.2fr),
+  [*Check*], [*Status*], [*Finding*],
+{check_rows}
+)
+"""
+
+
+def save_training_snapshot(out_dir: str | Path, deck: ObserverDeck) -> Path:
+    """Save clean numeric training arrays in `.npz` (no pickle) so CLI `predict`/`translate`/`denoise` can reload fast."""
+    p = Path(out_dir) / "calibration_data.npz"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    buf: dict[str, Any] = {}
+    meta: dict[str, Any] = {
+        "observer_names": list(deck.observers.keys()),
+        "target_names": deck.target_names or [],
+        "channel_names": deck.channel_names,
+        "name": deck.name,
+    }
+    sparse_names: list[str] = []
+    for nm, arr in deck.observers.items():
+        if hasattr(arr, "tocsr") and hasattr(arr, "nnz"):
+            csr = arr.tocsr()
+            sparse_names.append(nm)
+            buf[f"obs_csr__{nm}__data"] = np.asarray(csr.data, dtype=np.float64)
+            buf[f"obs_csr__{nm}__indices"] = np.asarray(csr.indices, dtype=np.int64)
+            buf[f"obs_csr__{nm}__indptr"] = np.asarray(csr.indptr, dtype=np.int64)
+            buf[f"obs_csr__{nm}__shape"] = np.asarray(csr.shape, dtype=np.int64)
+        else:
+            buf[f"obs__{nm}"] = np.asarray(arr, dtype=np.float64)
+    meta["sparse_observers"] = sparse_names
+    if deck.y is not None:
+        y_arr = np.asarray(deck.y)
+        buf["target_y"] = y_arr if y_arr.dtype.kind in ("i", "u", "f", "b") else y_arr.astype(str)
+    if deck.batch_groups is not None:
+        buf["batch_groups"] = np.asarray(deck.batch_groups).astype(str)
+    if deck.env_groups is not None:
+        buf["env_groups"] = np.asarray(deck.env_groups).astype(str)
+    if deck.baseline_prior is not None:
+        buf["baseline_prior"] = np.asarray(deck.baseline_prior, dtype=np.float64)
+    if deck.timestamps is not None:
+        buf["timestamps"] = np.asarray(deck.timestamps, dtype=np.float64)
+    buf["meta_json"] = np.array(json.dumps(meta))
+    np.savez_compressed(p, **buf)
+    return p
+
+
+def load_model_from_bundle(study_dir: str | Path) -> ObserverModel:
+    """Rehydrate an ``ObserverModel`` from a saved study directory (`observer_recipe.json` + `calibration_data.npz`)."""
+    root = Path(study_dir)
+    recipe = ObserverRecipe.load(root / "observer_recipe.json")
+    snap = root / "calibration_data.npz"
+    if not snap.is_file():
+        raise FileNotFoundError(
+            f"Missing calibration_data.npz in {root}. Re-run `observer audit --out {root}` to create a deployable bundle."
+        )
+    with np.load(snap, allow_pickle=False) as z:
+        meta = json.loads(str(z["meta_json"]))
+        sp_set = set(meta.get("sparse_observers") or [])
+        observers: dict[str, Any] = {}
+        for nm in meta["observer_names"]:
+            if nm in sp_set:
+                from scipy import sparse
+
+                sh = tuple(int(x) for x in z[f"obs_csr__{nm}__shape"])
+                observers[nm] = sparse.csr_matrix(
+                    (z[f"obs_csr__{nm}__data"], z[f"obs_csr__{nm}__indices"], z[f"obs_csr__{nm}__indptr"]),
+                    shape=sh,
+                )
+            else:
+                observers[nm] = z[f"obs__{nm}"]
+        y_arr = z["target_y"] if "target_y" in z.files else None
+        bg = z["batch_groups"] if "batch_groups" in z.files else None
+        eg = z["env_groups"] if "env_groups" in z.files else None
+        bp = z["baseline_prior"] if "baseline_prior" in z.files else None
+        ts = z["timestamps"] if "timestamps" in z.files else None
+    deck = ObserverDeck(
+        observers=observers,
+        y=y_arr,
+        target_names=meta.get("target_names") or None,
+        batch_groups=bg,
+        env_groups=eg,
+        baseline_prior=bp,
+        timestamps=ts,
+        channel_names=meta.get("channel_names") or {},
+        name=meta.get("name", recipe.study_name),
+    )
+    return fit_from_recipe(recipe, deck)
+
+
+def export_study_bundle(
+    output_dir: str | Path,
+    report: ObserverReport,
+    model: ObserverModel,
+    *,
+    deck: ObserverDeck | None = None,
+    deployment_runs: list[dict[str, Any]] | None = None,
+    scored_artifacts: dict[str, tuple[str, str, bytes]] | None = None,
+) -> StudyExportManifest:
+    """Write complete Typst-first reproducible scientific study package (report.typ, SVG figures, recipe, data, runtime)."""
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    written: list[str] = []
+
+    recipe_json = report.recipe.to_json(indent=2)
+    (out / "observer_recipe.json").write_text(recipe_json + "\n", encoding="utf-8")
+    written.append(str(out / "observer_recipe.json"))
+
+    (out / "report.json").write_text(report.to_json(indent=2) + "\n", encoding="utf-8")
+    written.append(str(out / "report.json"))
+
+    if deployment_runs:
+        (out / "held_out_runs.json").write_text(json.dumps(deployment_runs, indent=2) + "\n", encoding="utf-8")
+        written.append(str(out / "held_out_runs.json"))
+        if scored_artifacts:
+            sdir = out / "scored_outputs"
+            sdir.mkdir(parents=True, exist_ok=True)
+            for idx_r, rr in enumerate(deployment_runs, start=1):
+                jid = rr.get("job_id")
+                if jid and jid in scored_artifacts:
+                    fname, _, raw_bytes = scored_artifacts[jid]
+                    sp = sdir / f"run{idx_r}_{fname}"
+                    sp.write_bytes(raw_bytes)
+                    written.append(str(sp))
+
+    figs = render_typst_figures(report, deployment_runs=deployment_runs)
+    for rel_path, svg_text in figs.items():
+        fp = out / rel_path
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(svg_text, encoding="utf-8")
+        written.append(str(fp))
+
+    report_typ = render_typst_report(report, available_figures=list(figs.keys()), deployment_runs=deployment_runs)
+    (out / "report.typ").write_text(report_typ, encoding="utf-8")
+    written.append(str(out / "report.typ"))
+
+    solve_py = render_locked_runner_script(report.recipe)
+    (out / "run_locked_observer.py").write_text(solve_py, encoding="utf-8")
+    written.append(str(out / "run_locked_observer.py"))
+
+    if deck is not None:
+        snap_p = save_training_snapshot(out, deck)
+        written.append(str(snap_p))
+        lat = model.infer_latent(deck.observers, batch_groups=deck.batch_groups)
+        lat_cols: dict[str, Any] = {}
+        if deck.sample_ids is not None:
+            lat_cols["sample_id"] = np.asarray(deck.sample_ids).ravel()
+        else:
+            lat_cols["row_index"] = np.arange(deck.n_samples)
+        for k in range(lat["latent"].shape[1]):
+            lat_cols[f"shared_s{k}"] = lat["latent"][:, k]
+        lat_cols["regime_ood"] = lat["regime_ood"]
+        lat_cols["conflict_ood"] = lat["conflict_ood"]
+        write_table_csv(out / "shared_latent.csv", lat_cols)
+        written.append(str(out / "shared_latent.csv"))
+
+    has_npz = False
+    r = report.recipe
+    if (
+        r.student_t_df is None
+        and r.readout == "linear"
+        and r.resolved_task in ("unsupervised", "regression", "classification")
+        and not r.auto_split_source
+        and not r.merged_cliques
+        and not r.scrubbed_observers
+    ):
+        exp_est = model.estimator
+        if not hasattr(exp_est, "export_bundle") and hasattr(exp_est, "to_cpu_calculus"):
+            exp_est = exp_est.to_cpu_calculus()
+        elif not hasattr(exp_est, "export_bundle") and deck is not None:
+            exp_est = fit_from_recipe(r, deck, backend_override="cpu").estimator
+        if hasattr(exp_est, "export_bundle"):
+            bdir = out / "bundle"
+            exp_est.export_bundle(bdir)
+            has_npz = True
+            written.append(str(bdir / "model.npz"))
+            written.append(str(bdir / "runtime.py"))
+
+    return StudyExportManifest(
+        output_dir=str(out),
+        files_written=written,
+        has_npz_runtime=has_npz,
+        recipe_json=recipe_json,
+        report_typst=report_typ,
+        typst_figures=figs,
+        solve_script_py=solve_py,
+    )

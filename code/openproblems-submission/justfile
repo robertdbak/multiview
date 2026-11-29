@@ -1,0 +1,39 @@
+# OpenProblems.bio Submission Package — Observer Algebra (`multiobserver`)
+set dotenv-load := false
+
+default:
+    @just --list
+
+# Execute all 6 Viash components (13 official OpenProblems benchmarks) under the sensor-physics profile ('best')
+benchmark:
+    /home/robert/final/code/.venv/bin/python run_official_benchmarks.py --profile best
+
+# Execute all 6 Viash components (13 official OpenProblems benchmarks) under the strict zero-peeking & inductive profile ('strict')
+benchmark-strict:
+    /home/robert/final/code/.venv/bin/python run_official_benchmarks.py --profile strict
+
+# Execute all 5 settings-only CLI invariance & component ablation suites (98 evaluations)
+ablations:
+    /home/robert/final/code/.venv/bin/python run_ablation_suite.py
+
+# Execute read-only cross-domain multiobserver & Minimal-Core verification benchmarks
+cross-domain:
+    /home/robert/final/code/.venv/bin/python run_cross_domain_benchmarks.py
+
+# Regenerate SVG figures, ABLATIONS.md, Typst source, and compiled PDF report from verified results JSONs
+report:
+    python3 build_report.py
+    python3 build_ablations_report.py
+    typst compile report/openproblems_observer_report.typ report/openproblems_observer_report.pdf
+
+# Compile the Typst benchmark report to PDF
+pdf:
+    typst compile report/openproblems_observer_report.typ report/openproblems_observer_report.pdf
+
+# Validate pull-based PR directories (no vendored multiobserver) & run offline Viash contract checks
+prepare:
+    /home/robert/final/code/.venv/bin/python prepare_local_submission.py
+
+# Lint all submission Python scripts with ruff
+lint:
+    ruff check build_report.py build_ablations_report.py prepare_local_submission.py run_official_benchmarks.py run_ablation_suite.py run_cross_domain_benchmarks.py task_*/src/methods/observer_algebra/script.py --select E,F,W --ignore E501,E741

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "observer-llm"
+version = "0.3.0"
+description = "Unified Multi-Observer LLM engine: internal state reading, curved harmonic manifold steering, 5-manifold alignment guard, zero-token KVCartridge grounding, O(1) hybrid checkpoint rewind, Pontryagin long-context horizon, INT3 surgery & OpenAI /v1 server"
+readme = "README.md"
+authors = [{ name = "Robert Bąk", email = "robert_d_bak@pm.me" }]
+license = { text = "Apache-2.0" }
+classifiers = ["License :: OSI Approved :: Apache Software License"]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "multiobserver>=0.3.0",
+    "statedrive>=0.2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/robertdbak/multiview"
+Repository = "https://github.com/robertdbak/multiview"
+
+[project.optional-dependencies]
+provenance = ["unbundle>=0.1.0"]
+cartography = ["llm-cartography>=0.2.0"]
+torch = ["torch>=2.2", "transformers>=4.40"]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+observer-llm = "observer_llm.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["observer_llm*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

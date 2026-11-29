@@ -1,0 +1,31 @@
+# `multiobserver` — Unified CPU & CUDA Multi-Observer Algebra
+
+set dotenv-load := false
+
+# List available commands
+default:
+    @just --list
+
+# Run full test suite (runs both pure-NumPy CPU and CUDA GPU tests when PyTorch+CUDA are available)
+test *args="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "pytest,numpy" "numpy")
+    PYTHONPATH="." exec "$PY" -m pytest tests -q {{args}}
+
+# Run pure-NumPy CPU tests only (simulating an environment without CUDA)
+test-cpu:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "pytest,numpy" "numpy")
+    CUDA_VISIBLE_DEVICES="" PYTHONPATH="." exec "$PY" -m pytest tests -q
+
+# Launch interactive Marimo sensor-fusion & fault-pinpoint notebook (`:2718`)
+notebook port="2718" host="127.0.0.1":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    source ../scripts/pick_py.sh
+    PY=$(pick_py "marimo,numpy")
+    PYTHONPATH="." exec "$PY" -m marimo edit examples/01_sensor_fusion_and_fault_pinpoint_marimo.py --host "{{host}}" --port "{{port}}" --no-token

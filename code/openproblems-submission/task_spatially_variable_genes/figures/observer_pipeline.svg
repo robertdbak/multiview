@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 206" width="920" height="206" font-family="Inter, DejaVu Sans, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="919" height="205" fill="#ffffff" rx="8" stroke="#e2e8f0"/>
+<text x="18" y="24" font-size="13.2" font-weight="700" fill="#0f172a">Observer Algebra Pipeline — task_spatially_variable_genes (Spatial Characteristic-Function Test)</text>
+<text x="18" y="40" font-size="9.4" fill="#475569">Physical tissue coordinates obsm[&#x27;spatial&#x27;] + unmodified raw layers[&#x27;counts&#x27;] -&gt; Nyquist-damped H4 harmonics -&gt; exact R^2_H4</text>
+<rect x="18" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="18" y="54" width="202" height="24" rx="6" fill="#0284c7"/>
+<rect x="18" y="72" width="202" height="6" fill="#0284c7"/>
+<text x="28" y="70" font-size="9.8" font-weight="700" fill="#ffffff">1. Raw Spatial Input</text>
+<circle cx="29" cy="92" r="2.1" fill="#0284c7"/>
+<text x="36" y="95" font-size="8.7" font-weight="400" fill="#334155">dataset.h5ad (Visium / spatial)</text>
+<circle cx="29" cy="110" r="2.1" fill="#0284c7"/>
+<text x="36" y="113" font-size="8.7" font-weight="400" fill="#334155">obsm[&#x27;spatial&#x27;] (spot coords)</text>
+<circle cx="29" cy="128" r="2.1" fill="#0284c7"/>
+<text x="36" y="131" font-size="8.7" font-weight="400" fill="#334155">Unmodified layers[&#x27;counts&#x27;]</text>
+<circle cx="29" cy="146" r="2.1" fill="#0284c7"/>
+<text x="36" y="149" font-size="8.7" font-weight="400" fill="#334155">Drops layers[&#x27;normalized&#x27;]</text>
+<circle cx="29" cy="164" r="2.1" fill="#0284c7"/>
+<text x="36" y="167" font-size="8.7" font-weight="400" fill="#334155">Zero count pre-processing</text>
+<line x1="224" y1="119.0" x2="240" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="244,119.0 237,115.0 237,123.0" fill="#64748b"/>
+<rect x="245" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="245" y="54" width="202" height="24" rx="6" fill="#4f46e5"/>
+<rect x="245" y="72" width="202" height="6" fill="#4f46e5"/>
+<text x="255" y="70" font-size="9.8" font-weight="700" fill="#ffffff">2. Isotropic Spatial Frame</text>
+<circle cx="256" cy="92" r="2.1" fill="#4f46e5"/>
+<text x="263" y="95" font-size="8.7" font-weight="400" fill="#334155">Scalar RMS unit scale on xy</text>
+<circle cx="256" cy="110" r="2.1" fill="#4f46e5"/>
+<text x="263" y="113" font-size="8.7" font-weight="400" fill="#334155">KD-tree local lattice step</text>
+<circle cx="256" cy="128" r="2.1" fill="#4f46e5"/>
+<text x="263" y="131" font-size="8.7" font-weight="400" fill="#334155">Epistemic cov Sigma_step</text>
+<circle cx="256" cy="146" r="2.1" fill="#4f46e5"/>
+<text x="263" y="149" font-size="8.7" font-weight="400" fill="#334155">Nyquist damping exp(-w^T Σ w/2)</text>
+<circle cx="256" cy="164" r="2.1" fill="#4f46e5"/>
+<text x="263" y="167" font-size="8.7" font-weight="400" fill="#334155">Axis + interaction wavevectors</text>
+<line x1="451" y1="119.0" x2="467" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="471,119.0 464,115.0 464,123.0" fill="#64748b"/>
+<rect x="472" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="472" y="54" width="202" height="24" rx="6" fill="#0d9488"/>
+<rect x="472" y="72" width="202" height="6" fill="#0d9488"/>
+<text x="482" y="70" font-size="9.8" font-weight="700" fill="#ffffff">3. MacKay H4 Evidence</text>
+<circle cx="483" cy="92" r="2.1" fill="#0d9488"/>
+<text x="490" y="95" font-size="8.7" font-weight="400" fill="#334155">fit_harmonic_eb_readout</text>
+<circle cx="483" cy="110" r="2.1" fill="#0d9488"/>
+<text x="490" y="113" font-size="8.7" font-weight="400" fill="#334155">Adaptive H &gt;= 1 stepping via</text>
+<circle cx="483" cy="128" r="2.1" fill="#0d9488"/>
+<text x="490" y="131" font-size="8.7" font-weight="400" fill="#334155">exact Gaussian log-evidence</text>
+<circle cx="483" cy="146" r="2.1" fill="#0d9488"/>
+<text x="490" y="149" font-size="8.7" font-weight="400" fill="#334155">SVD orthonormal basis Q_phi</text>
+<circle cx="483" cy="164" r="2.1" fill="#0d9488"/>
+<text x="490" y="167" font-size="8.7" font-weight="400" fill="#334155">Single closed-form GEMM</text>
+<line x1="678" y1="119.0" x2="694" y2="119.0" stroke="#64748b" stroke-width="1.6"/>
+<polygon points="698,119.0 691,115.0 691,123.0" fill="#64748b"/>
+<rect x="699" y="54" width="202" height="130" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="699" y="54" width="202" height="24" rx="6" fill="#059669"/>
+<rect x="699" y="72" width="202" height="6" fill="#059669"/>
+<text x="709" y="70" font-size="9.8" font-weight="700" fill="#ffffff">4. Ranked Gene Scores</text>
+<circle cx="710" cy="92" r="2.1" fill="#059669"/>
+<text x="717" y="95" font-size="8.7" font-weight="400" fill="#334155">var[&#x27;pred_spatial_var_score&#x27;]</text>
+<circle cx="710" cy="110" r="2.1" fill="#059669"/>
+<text x="717" y="113" font-size="8.7" font-weight="400" fill="#334155">||Q_phi^T dy_g||^2 / ||dy_g||^2</text>
+<circle cx="710" cy="128" r="2.1" fill="#059669"/>
+<text x="717" y="131" font-size="8.7" font-weight="400" fill="#334155">Scale-invariant in [0, 1]</text>
+<circle cx="710" cy="146" r="2.1" fill="#059669"/>
+<text x="717" y="149" font-size="8.7" font-weight="700" fill="#0f766e">#1/15 (0.9884) Breast</text>
+<circle cx="710" cy="164" r="2.1" fill="#059669"/>
+<text x="717" y="167" font-size="8.7" font-weight="700" fill="#0f766e">#1/15 Visium Mean (0.9842)</text>
+<text x="18" y="198" font-size="8.4" fill="#64748b">Viash contract: __merge__: /src/api/comp_method.yaml  |  Container: openproblems/base_python:1  |  Backend: multiobserver device=&apos;auto&apos;</text>
+</svg>

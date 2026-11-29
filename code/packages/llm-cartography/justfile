@@ -1,0 +1,129 @@
+# LLM Cartography (`llm-cartography`) Task Runner
+# Auto-discovers a working GPU/NumPy `.venv` Python (even if `python3` on PATH lacks packages),
+# or bootstraps `./.venv` automatically on a fresh machine.
+
+set dotenv-load := false
+
+_prelude := '''
+set -euo pipefail
+source ../scripts/pick_py.sh
+if [ -z "${HF_HOME:-}" ] && [ -d "/mnt/Data2/second_home/.cache/huggingface" ]; then
+  export HF_HOME="/mnt/Data2/second_home/.cache/huggingface"
+fi
+'''
+
+# List available recipes
+default:
+    @just --list
+
+# Alias for `ui`: launch the 7-tab Vue 3 Interactive Workbench (:8787)
+run port="8787" host="127.0.0.1": (ui port host)
+
+# Launch the 7-tab Vue 3 Interactive Workbench (auto-selects GPU Python & multiobserver when available)
+ui port="8787" host="127.0.0.1":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    echo "[llm-cartography] Using Python: $PY"
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" -m llm_cartography.cli ui --host "{{host}}" --port "{{port}}"
+
+# Launch the Workbench with a live GPU/CPU model preloaded on startup
+ui-live model="Qwen2.5-0.5B" port="8787" host="127.0.0.1":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    echo "[llm-cartography] Using Python: $PY"
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" -m llm_cartography.cli ui --host "{{host}}" --port "{{port}}" --model "{{model}}"
+
+# Inspect NumPy, CUDA, multiobserver, Transformers, Matplotlib, prebuilt lenses & cached models
+doctor:
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    echo "[llm-cartography] Using Python: $PY"
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" -m llm_cartography.cli doctor
+
+# Create/update local .venv with visualization and HuggingFace/PyTorch extras
+install:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if command -v uv >/dev/null 2>&1; then
+      [ -x .venv/bin/python ] || uv venv .venv
+      uv pip install --python .venv/bin/python -e ".[viz,transformers]"
+    else
+      [ -x .venv/bin/python ] || /usr/bin/python3 -m venv .venv
+      .venv/bin/pip install -e ".[viz,transformers]"
+    fi
+
+# Download any preset alias or HuggingFace Hub model (e.g. `just pull Qwen/Qwen2.5-1.5B-Instruct`)
+pull model="Qwen/Qwen2.5-0.5B-Instruct":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,huggingface_hub" "numpy")
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" -m llm_cartography.cli pull "{{model}}"
+
+# Download the lightweight default small-LLM presets from HuggingFace Hub
+pull-presets:
+    just pull Qwen/Qwen2.5-0.5B-Instruct
+    just pull HuggingFaceTB/SmolLM-135M
+
+# Render 28-space tomogram & 256->128K dashboard PNGs offline (no GPU needed)
+plot-atlas model="Qwen3.5-9B" out_dir="./figures":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,matplotlib" "numpy")
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" -m llm_cartography.cli plot-atlas --model "{{model}}" --out-dir "{{out_dir}}"
+
+# Run a live all-layer 28-concept scan on any local/HF model (+ PNG & HTML report)
+scan model="Qwen2.5-0.5B" out_dir="./cartography_out":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,torch,transformers,matplotlib" "numpy,matplotlib")
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" -m llm_cartography.cli scan --model "{{model}}" --out-dir "{{out_dir}}" --plot --html "{{out_dir}}/scan_report.html"
+
+# Compute exact Pontryagin Adjoint Co-State horizon P_l(T, s) on a text file
+horizon file model="Qwen2.5-0.5B" out_png="./horizon.png":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,torch,transformers,matplotlib" "numpy,matplotlib")
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" -m llm_cartography.cli horizon --model "{{model}}" --file "{{file}}" --plot "{{out_png}}"
+
+# Run label-free ManifoldGuard, Sink+Entropy, Koopman & Solo-TCH audit on a text file
+audit file model="Qwen2.5-0.5B" out_png="./audit.png":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,torch,transformers,matplotlib" "numpy,matplotlib")
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" -m llm_cartography.cli audit --model "{{model}}" --file "{{file}}" --plot "{{out_png}}"
+
+# Start Vite HMR dev server for frontend/ (proxies /api -> 127.0.0.1:8787)
+ui-dev:
+    cd frontend && bun run dev
+
+# Rebuild the Vue 3 production bundle into llm_cartography/ui/
+ui-build:
+    cd frontend && bun run build
+
+# Run all 4 standalone Python examples (`examples/01..04`, zero GPU/PyTorch required!)
+examples model="SmolLM-135M":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    echo "[llm-cartography] Running examples with Python: $PY (model={{model}})"
+    PYTHONPATH=".:../multiobserver:../statedrive" "$PY" examples/01_explore_atlas_and_3d_shapes.py
+    PYTHONPATH=".:../multiobserver:../statedrive" "$PY" examples/02_alignment_deception_and_attack_defense.py --model "{{model}}"
+    PYTHONPATH=".:../multiobserver:../statedrive" "$PY" examples/03_custom_concept_probe_and_book_entities.py --model "{{model}}"
+    PYTHONPATH=".:../multiobserver:../statedrive" "$PY" examples/04_long_context_pontryagin_and_guard.py --model "{{model}}"
+
+# Run the full unit, CLI, visualization & HTTP server test suite
+test:
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,matplotlib" "numpy")
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" tests/test_llm_cartography.py
+
+# Launch interactive Marimo alignment scanner, book coreference & sentence radar notebook (`:2722`)
+notebook port="2722" host="127.0.0.1":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "marimo,torch,transformers" "marimo,numpy")
+    PYTHONPATH=".:../multiobserver:../statedrive" exec "$PY" -m marimo edit examples/05_alignment_and_tomography_marimo.py --host "{{host}}" --port "{{port}}" --no-token

@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="Inter, DejaVu Sans, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="959" height="559" fill="#ffffff" rx="8" stroke="#e2e8f0"/>
+<text x="18" y="25" font-size="14.2" font-weight="700" fill="#0f172a">Settings-Only Invariance &amp; Component Ablation Grid Across OpenProblems.bio</text>
+<text x="18" y="41" font-size="9.6" fill="#475569">Zero code changes and zero project.toml edits — evaluating CLI settings on official held-out control-scaled mean_score</text>
+<rect x="18" y="54" width="452" height="236" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="30" y="72" font-size="10.8" font-weight="700" fill="#0f172a">A. Observer Partition Invariance (--n_panels M in {2, 3, 4, 5, 6})</text>
+<text x="30" y="85" font-size="8.5" fill="#64748b">Held-out official mean_score vs. number of disjoint raw count panels M</text>
+<rect x="62" y="98" width="260" height="166" fill="#ffffff" stroke="#e2e8f0"/>
+<line x1="62" y1="230.8" x2="322" y2="230.8" stroke="#f1f5f9"/>
+<text x="57" y="233.8" text-anchor="end" font-size="8.0" fill="#64748b">0.2</text>
+<line x1="62" y1="197.6" x2="322" y2="197.6" stroke="#f1f5f9"/>
+<text x="57" y="200.6" text-anchor="end" font-size="8.0" fill="#64748b">0.4</text>
+<line x1="62" y1="164.4" x2="322" y2="164.4" stroke="#f1f5f9"/>
+<text x="57" y="167.4" text-anchor="end" font-size="8.0" fill="#64748b">0.6</text>
+<line x1="62" y1="131.2" x2="322" y2="131.2" stroke="#f1f5f9"/>
+<text x="57" y="134.2" text-anchor="end" font-size="8.0" fill="#64748b">0.8</text>
+<line x1="62" y1="98.0" x2="322" y2="98.0" stroke="#f1f5f9"/>
+<text x="57" y="101.0" text-anchor="end" font-size="8.0" fill="#64748b">1.0</text>
+<line x1="80.0" y1="98" x2="80.0" y2="264" stroke="#f8fafc"/>
+<text x="80.0" y="277" text-anchor="middle" font-size="8.3" fill="#334155">M=2</text>
+<line x1="136.0" y1="98" x2="136.0" y2="264" stroke="#f8fafc"/>
+<text x="136.0" y="277" text-anchor="middle" font-size="8.3" fill="#334155">M=3</text>
+<line x1="192.0" y1="98" x2="192.0" y2="264" stroke="#f8fafc"/>
+<text x="192.0" y="277" text-anchor="middle" font-size="8.3" fill="#334155">M=4</text>
+<line x1="248.0" y1="98" x2="248.0" y2="264" stroke="#f8fafc"/>
+<text x="248.0" y="277" text-anchor="middle" font-size="8.3" fill="#334155">M=5</text>
+<line x1="304.0" y1="98" x2="304.0" y2="264" stroke="#f8fafc"/>
+<text x="304.0" y="277" text-anchor="middle" font-size="8.3" fill="#334155">M=6</text>
+<polyline points="80.0,107.8 136.0,107.5 192.0,107.6 248.0,107.7 304.0,108.1" fill="none" stroke="#0d9488" stroke-width="1.9"/>
+<circle cx="80.0" cy="107.8" r="2.8" fill="#0d9488"/>
+<circle cx="136.0" cy="107.5" r="2.8" fill="#0d9488"/>
+<circle cx="192.0" cy="107.6" r="2.8" fill="#0d9488"/>
+<circle cx="248.0" cy="107.7" r="2.8" fill="#0d9488"/>
+<circle cx="304.0" cy="108.1" r="2.8" fill="#0d9488"/>
+<line x1="332" y1="103" x2="344" y2="103" stroke="#0d9488" stroke-width="2.2"/>
+<text x="348" y="106" font-size="8.0" fill="#334155">Kidney DKD (LP) (Δ=0.004)</text>
+<polyline points="80.0,123.8 136.0,123.3 192.0,124.0 248.0,123.8 304.0,124.1" fill="none" stroke="#0284c7" stroke-width="1.9"/>
+<circle cx="80.0" cy="123.8" r="2.8" fill="#0284c7"/>
+<circle cx="136.0" cy="123.3" r="2.8" fill="#0284c7"/>
+<circle cx="192.0" cy="124.0" r="2.8" fill="#0284c7"/>
+<circle cx="248.0" cy="123.8" r="2.8" fill="#0284c7"/>
+<circle cx="304.0" cy="124.1" r="2.8" fill="#0284c7"/>
+<line x1="332" y1="125" x2="344" y2="125" stroke="#0284c7" stroke-width="2.2"/>
+<text x="348" y="128" font-size="8.0" fill="#334155">Immune 17-Organ (LP) (Δ=0.005)</text>
+<polyline points="80.0,132.5 136.0,132.6 192.0,133.9 248.0,132.5 304.0,132.2" fill="none" stroke="#4f46e5" stroke-width="1.9"/>
+<circle cx="80.0" cy="132.5" r="2.8" fill="#4f46e5"/>
+<circle cx="136.0" cy="132.6" r="2.8" fill="#4f46e5"/>
+<circle cx="192.0" cy="133.9" r="2.8" fill="#4f46e5"/>
+<circle cx="248.0" cy="132.5" r="2.8" fill="#4f46e5"/>
+<circle cx="304.0" cy="132.2" r="2.8" fill="#4f46e5"/>
+<line x1="332" y1="147" x2="344" y2="147" stroke="#4f46e5" stroke-width="2.2"/>
+<text x="348" y="150" font-size="8.0" fill="#334155">GTEx 8-Organ (LP) (Δ=0.011)</text>
+<polyline points="80.0,159.3 136.0,158.7 192.0,159.3 248.0,157.7 304.0,158.3" fill="none" stroke="#d97706" stroke-width="1.9"/>
+<circle cx="80.0" cy="159.3" r="2.8" fill="#d97706"/>
+<circle cx="136.0" cy="158.7" r="2.8" fill="#d97706"/>
+<circle cx="192.0" cy="159.3" r="2.8" fill="#d97706"/>
+<circle cx="248.0" cy="157.7" r="2.8" fill="#d97706"/>
+<circle cx="304.0" cy="158.3" r="2.8" fill="#d97706"/>
+<line x1="332" y1="169" x2="344" y2="169" stroke="#d97706" stroke-width="2.2"/>
+<text x="348" y="172" font-size="8.0" fill="#334155">CITE GEX-&gt;ADT (Δ=0.010)</text>
+<polyline points="80.0,187.3 136.0,184.8 192.0,184.3 248.0,185.0 304.0,185.0" fill="none" stroke="#7c3aed" stroke-width="1.9"/>
+<circle cx="80.0" cy="187.3" r="2.8" fill="#7c3aed"/>
+<circle cx="136.0" cy="184.8" r="2.8" fill="#7c3aed"/>
+<circle cx="192.0" cy="184.3" r="2.8" fill="#7c3aed"/>
+<circle cx="248.0" cy="185.0" r="2.8" fill="#7c3aed"/>
+<circle cx="304.0" cy="185.0" r="2.8" fill="#7c3aed"/>
+<line x1="332" y1="191" x2="344" y2="191" stroke="#7c3aed" stroke-width="2.2"/>
+<text x="348" y="194" font-size="8.0" fill="#334155">DKD Batch (scib) (Δ=0.018)</text>
+<polyline points="80.0,206.4 136.0,206.7 192.0,206.7 248.0,206.3 304.0,206.3" fill="none" stroke="#dc2626" stroke-width="1.9"/>
+<circle cx="80.0" cy="206.4" r="2.8" fill="#dc2626"/>
+<circle cx="136.0" cy="206.7" r="2.8" fill="#dc2626"/>
+<circle cx="192.0" cy="206.7" r="2.8" fill="#dc2626"/>
+<circle cx="248.0" cy="206.3" r="2.8" fill="#dc2626"/>
+<circle cx="304.0" cy="206.3" r="2.8" fill="#dc2626"/>
+<line x1="332" y1="213" x2="344" y2="213" stroke="#dc2626" stroke-width="2.2"/>
+<text x="348" y="216" font-size="8.0" fill="#334155">CITE ADT-&gt;GEX (Δ=0.002)</text>
+<polyline points="80.0,223.4 136.0,223.5 192.0,223.6 248.0,223.6 304.0,223.6" fill="none" stroke="#475569" stroke-width="1.9"/>
+<circle cx="80.0" cy="223.4" r="2.8" fill="#475569"/>
+<circle cx="136.0" cy="223.5" r="2.8" fill="#475569"/>
+<circle cx="192.0" cy="223.6" r="2.8" fill="#475569"/>
+<circle cx="248.0" cy="223.6" r="2.8" fill="#475569"/>
+<circle cx="304.0" cy="223.6" r="2.8" fill="#475569"/>
+<line x1="332" y1="235" x2="344" y2="235" stroke="#475569" stroke-width="2.2"/>
+<text x="348" y="238" font-size="8.0" fill="#334155">Multiome ATAC-&gt;GEX (Δ=0.001)</text>
+<rect x="490" y="54" width="452" height="236" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="502" y="72" font-size="10.8" font-weight="700" fill="#0f172a">B. Algebraic H4 Lifting (auto_h4) vs. Linear Readout (H=0 / H=1)</text>
+<text x="502" y="85" font-size="8.5" fill="#64748b">Teal = MacKay Auto-H4 characteristic-function lifting   |   Slate = Linear EIV / H=1</text>
+<text x="616" y="109.0" text-anchor="end" font-size="8.3" fill="#334155">CITE GEX-&gt;ADT</text>
+<rect x="622" y="98.0" width="149.7" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="622" y="106.5" width="144.2" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="776.7" y="109.5" font-size="8.0" font-weight="600" fill="#0f766e">0.634 vs 0.611 (+0.023)</text>
+<text x="616" y="132.0" text-anchor="end" font-size="8.3" fill="#334155">CITE ADT-&gt;GEX</text>
+<rect x="622" y="121.0" width="81.5" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="622" y="129.5" width="80.1" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="708.5" y="132.5" font-size="8.0" font-weight="600" fill="#0f766e">0.345 vs 0.340 (+0.006)</text>
+<text x="616" y="155.0" text-anchor="end" font-size="8.3" fill="#334155">Multiome GEX-&gt;ATAC</text>
+<rect x="622" y="144.0" width="28.3" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="622" y="152.5" width="28.4" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="655.4" y="155.5" font-size="8.0" font-weight="600" fill="#0f766e">0.120 vs 0.120 (-0.000)</text>
+<text x="616" y="178.0" text-anchor="end" font-size="8.3" fill="#334155">Multiome ATAC-&gt;GEX</text>
+<rect x="622" y="167.0" width="57.6" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="622" y="175.5" width="56.3" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="684.6" y="178.5" font-size="8.0" font-weight="600" fill="#0f766e">0.244 vs 0.239 (+0.005)</text>
+<text x="616" y="201.0" text-anchor="end" font-size="8.3" fill="#334155">OP3 Drug Perturb</text>
+<rect x="622" y="190.0" width="93.2" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="622" y="198.5" width="86.2" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="720.2" y="201.5" font-size="8.0" font-weight="600" fill="#0f766e">0.395 vs 0.365 (+0.030)</text>
+<text x="616" y="224.0" text-anchor="end" font-size="8.3" fill="#334155">CRISPRi Perturb</text>
+<rect x="622" y="213.0" width="35.8" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="622" y="221.5" width="34.6" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="662.8" y="224.5" font-size="8.0" font-weight="600" fill="#0f766e">0.152 vs 0.146 (+0.005)</text>
+<text x="616" y="247.0" text-anchor="end" font-size="8.3" fill="#334155">Visium Breast SVG</text>
+<rect x="622" y="236.0" width="133.2" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="622" y="244.5" width="131.3" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="760.2" y="247.5" font-size="8.0" font-weight="600" fill="#0f766e">0.565 vs 0.556 (+0.008)</text>
+<text x="616" y="270.0" text-anchor="end" font-size="8.3" fill="#334155">Visium Brain SVG</text>
+<rect x="622" y="259.0" width="223.1" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="622" y="267.5" width="219.9" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="850.1" y="270.5" font-size="8.0" font-weight="600" fill="#0f766e">0.945 vs 0.932 (+0.014)</text>
+<rect x="18" y="304" width="452" height="232" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="30" y="322" font-size="10.8" font-weight="700" fill="#0f172a">C. Laird-Ware Donor Shift (groups=batch) &amp; Class Prior Mode</text>
+<text x="30" y="335" font-size="8.5" fill="#64748b">Default Two-Level / Empirical Prior (teal) vs. Ablated --no_batch / Balanced Prior (slate)</text>
+<text x="162" y="359.0" text-anchor="end" font-size="8.2" fill="#334155">CITE GEX-&gt;ADT (batch)</text>
+<rect x="168" y="348.0" width="137.0" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="168" y="356.5" width="136.4" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="310.0" y="359.5" font-size="8.0" font-weight="600" fill="#334155">0.634 vs 0.631 (+0.003)</text>
+<text x="162" y="384.0" text-anchor="end" font-size="8.2" fill="#334155">CITE ADT-&gt;GEX (batch)</text>
+<rect x="168" y="373.0" width="74.6" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="168" y="381.5" width="75.0" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="248.0" y="384.5" font-size="8.0" font-weight="600" fill="#334155">0.345 vs 0.347 (-0.002)</text>
+<text x="162" y="409.0" text-anchor="end" font-size="8.2" fill="#334155">Multiome GEX-&gt;ATAC (batch)</text>
+<rect x="168" y="398.0" width="25.9" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="168" y="406.5" width="26.0" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="199.0" y="409.5" font-size="8.0" font-weight="600" fill="#334155">0.120 vs 0.120 (-0.000)</text>
+<text x="162" y="434.0" text-anchor="end" font-size="8.2" fill="#334155">Multiome ATAC-&gt;GEX (batch)</text>
+<rect x="168" y="423.0" width="52.7" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="168" y="431.5" width="52.9" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="225.9" y="434.5" font-size="8.0" font-weight="600" fill="#334155">0.244 vs 0.245 (-0.001)</text>
+<text x="162" y="459.0" text-anchor="end" font-size="8.2" fill="#334155">DKD Kidney (emp vs bal)</text>
+<rect x="168" y="448.0" width="203.7" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="168" y="456.5" width="203.0" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="376.7" y="459.5" font-size="8.0" font-weight="600" fill="#334155">0.943 vs 0.940 (+0.003)</text>
+<text x="162" y="484.0" text-anchor="end" font-size="8.2" fill="#334155">GTEx 8-Organ (emp vs bal)</text>
+<rect x="168" y="473.0" width="171.0" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="168" y="481.5" width="167.8" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="344.0" y="484.5" font-size="8.0" font-weight="600" fill="#334155">0.791 vs 0.777 (+0.014)</text>
+<text x="162" y="509.0" text-anchor="end" font-size="8.2" fill="#334155">ICA 17-Organ (emp vs bal)</text>
+<rect x="168" y="498.0" width="183.0" height="7.5" rx="2" fill="#0d9488"/>
+<rect x="168" y="506.5" width="174.3" height="7.5" rx="2" fill="#94a3b8"/>
+<text x="356.0" y="509.5" font-size="8.0" font-weight="600" fill="#334155">0.847 vs 0.807 (+0.041)</text>
+<rect x="490" y="304" width="452" height="232" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="502" y="322" font-size="10.8" font-weight="700" fill="#0f172a">D. Perturbation: Inductive (R=0) vs. Pseudolabel Rounds &amp; Student-t</text>
+<text x="502" y="335" font-size="8.5" fill="#64748b">OP3 Drug (teal) &amp; CRISPRi Essential (indigo) across CLI flags</text>
+<text x="596" y="357.0" text-anchor="end" font-size="8.2" fill="#334155">R=0 (Inductive)</text>
+<rect x="602" y="346.0" width="76.0" height="7.2" rx="2" fill="#0d9488"/>
+<rect x="602" y="354.2" width="33.2" height="7.2" rx="2" fill="#4f46e5"/>
+<text x="683.0" y="357.2" font-size="7.9" fill="#334155">OP3 0.322 | CRISPRi 0.141</text>
+<text x="596" y="379.8" text-anchor="end" font-size="8.2" fill="#334155">R=1 Round</text>
+<rect x="602" y="368.8" width="84.0" height="7.2" rx="2" fill="#0d9488"/>
+<rect x="602" y="377.0" width="37.8" height="7.2" rx="2" fill="#4f46e5"/>
+<text x="691.0" y="380.0" font-size="7.9" fill="#334155">OP3 0.356 | CRISPRi 0.160</text>
+<text x="596" y="402.6" text-anchor="end" font-size="8.2" fill="#334155">R=3 Rounds</text>
+<rect x="602" y="391.6" width="87.9" height="7.2" rx="2" fill="#0d9488"/>
+<rect x="602" y="399.8" width="36.9" height="7.2" rx="2" fill="#4f46e5"/>
+<text x="694.9" y="402.8" font-size="7.9" fill="#334155">OP3 0.372 | CRISPRi 0.157</text>
+<text x="596" y="425.4" text-anchor="end" font-size="8.2" fill="#334155">R=5 (Default)</text>
+<rect x="602" y="414.4" width="93.2" height="7.2" rx="2" fill="#0d9488"/>
+<rect x="602" y="422.6" width="35.8" height="7.2" rx="2" fill="#4f46e5"/>
+<text x="700.2" y="425.6" font-size="7.9" fill="#334155">OP3 0.395 | CRISPRi 0.152</text>
+<text x="596" y="448.2" text-anchor="end" font-size="8.2" fill="#334155">R=8 Rounds</text>
+<rect x="602" y="437.2" width="95.7" height="7.2" rx="2" fill="#0d9488"/>
+<rect x="602" y="445.4" width="34.3" height="7.2" rx="2" fill="#4f46e5"/>
+<text x="702.7" y="448.4" font-size="7.9" fill="#334155">OP3 0.405 | CRISPRi 0.145</text>
+<text x="596" y="471.0" text-anchor="end" font-size="8.2" fill="#334155">joint=False</text>
+<rect x="602" y="460.0" width="77.1" height="7.2" rx="2" fill="#0d9488"/>
+<rect x="602" y="468.2" width="32.7" height="7.2" rx="2" fill="#4f46e5"/>
+<text x="684.1" y="471.2" font-size="7.9" fill="#334155">OP3 0.327 | CRISPRi 0.139</text>
+<text x="596" y="493.8" text-anchor="end" font-size="8.2" fill="#334155">Student-t (df=4)</text>
+<rect x="602" y="482.8" width="76.9" height="7.2" rx="2" fill="#0d9488"/>
+<rect x="602" y="491.0" width="27.7" height="7.2" rx="2" fill="#4f46e5"/>
+<text x="683.9" y="494.0" font-size="7.9" fill="#334155">OP3 0.326 | CRISPRi 0.117</text>
+<text x="596" y="516.6" text-anchor="end" font-size="8.2" fill="#334155">Student-t (df=8)</text>
+<rect x="602" y="505.6" width="76.9" height="7.2" rx="2" fill="#0d9488"/>
+<rect x="602" y="513.8" width="28.8" height="7.2" rx="2" fill="#4f46e5"/>
+<text x="683.9" y="516.8" font-size="7.9" fill="#334155">OP3 0.326 | CRISPRi 0.122</text>
+<text x="18" y="552" font-size="8.4" fill="#64748b">Generated by build_ablations_report.py from results/openproblems_ablations.json (all runs executed via standalone Viash CLI flags).</text>
+</svg>

@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "statedrive"
+version = "0.2.0"
+description = "State algebra for LLM & voice steering, emotion cloning, affect-vs-speech decomposition, cross-model state transfer, and driving, built on multiobserver and unbundle"
+readme = "README.md"
+authors = [{ name = "Robert Bąk", email = "robert_d_bak@pm.me" }]
+license = { text = "Apache-2.0" }
+classifiers = ["License :: OSI Approved :: Apache Software License"]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "multiobserver>=0.3.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/robertdbak/multiview"
+Repository = "https://github.com/robertdbak/multiview"
+
+[project.optional-dependencies]
+harmonic = ["multiobserver>=0.3.0"]
+cuda = ["torch>=2.2"]
+unbundle = ["unbundle>=0.1.0"]
+torch = ["torch>=2.2", "scipy>=1.10", "pillow>=10.0"]
+transformers = ["torch>=2.2", "scipy>=1.10", "pillow>=10.0", "transformers>=4.40"]
+all = [
+    "unbundle>=0.1.0",
+    "torch>=2.2",
+    "scipy>=1.10",
+    "pillow>=10.0",
+]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+include = ["statedrive*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
