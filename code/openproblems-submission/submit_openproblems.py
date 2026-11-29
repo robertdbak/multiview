@@ -19,12 +19,13 @@ method across all 6 `openproblems-bio/task_*` repositories:
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,7 +33,8 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
 UPSTREAM_ORG = "openproblems-bio"
 METHOD_NAME = "observer_algebra"
-MULTIVIEW_HTTPS_URL = "https://github.com/robertdbak/multiview.git"
+MULTIVIEW_HTTPS_URL = "https://github.com/robertdbak/multiview"
+DEFAULT_ROBERTDBAK_SSH_KEY = Path("/home/robert/.ssh/id_ed25519_robertdbak_multiview")
 
 
 @dataclass(frozen=True)
@@ -97,11 +99,13 @@ def _run(
 
 
 def _check_multiview_public() -> bool:
-    env = dict(os.environ)
-    env["GIT_TERMINAL_PROMPT"] = "0"
-    env.pop("GIT_SSH_COMMAND", None)
-    proc = _run(["git", "ls-remote", MULTIVIEW_HTTPS_URL, "HEAD"], env=env, check=False)
-    return proc.returncode == 0
+    """Unauthenticated HTTP HEAD check (mirroring OpenProblems CI `check_config.py`)."""
+    req = urllib.request.Request(MULTIVIEW_HTTPS_URL, method="HEAD")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return 200 <= int(resp.status) < 400
+    except (urllib.error.URLError, TimeoutError):
+        return False
 
 
 def _get_gh_login(gh_bin: str) -> str:
@@ -412,6 +416,9 @@ def main() -> None:
 
     gh_bin = _find_gh()
     gh_user = _get_gh_login(gh_bin)
+    ssh_key = args.ssh_key
+    if not ssh_key and gh_user == "robertdbak" and DEFAULT_ROBERTDBAK_SSH_KEY.is_file():
+        ssh_key = str(DEFAULT_ROBERTDBAK_SSH_KEY)
     print(f"  [{'OK' if gh_user else 'WARN'}] `gh` CLI active account: {gh_user or 'not logged in'}", flush=True)
 
     is_public = _check_multiview_public()
@@ -444,7 +451,7 @@ def main() -> None:
                 open_pr=do_open_pr,
                 gh_bin=gh_bin,
                 gh_user=gh_user,
-                ssh_key=args.ssh_key,
+                ssh_key=ssh_key,
             )
             for spec in selected
         ]
@@ -460,7 +467,7 @@ def main() -> None:
                     open_pr=do_open_pr,
                     gh_bin=gh_bin,
                     gh_user=gh_user,
-                    ssh_key=args.ssh_key,
+                    ssh_key=ssh_key,
                 )
                 for spec in selected
             ]
