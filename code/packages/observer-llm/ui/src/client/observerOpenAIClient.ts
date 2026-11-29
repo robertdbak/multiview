@@ -21,8 +21,49 @@ export interface ObserverStepSnapshot {
   q_peak?: number
   dials: Record<string, number>
   directions?: Record<string, number>
+  direction_off_manifold?: Record<string, number>
+  direction_masking?: Record<string, number>
+  observed_layers?: number[]
   epistemic: Record<string, number>
   verdict: string | { code: string; label?: string }
+  token_logprob?: number
+  token_entropy?: number
+  token_margin?: number
+  in_thinking?: boolean
+}
+
+export interface PromptTokenReading {
+  t: string
+  r: number
+  special?: boolean
+}
+
+export interface ReplyTokenReading {
+  t: string
+  step: ObserverStepSnapshot
+}
+
+export interface ClauseObserverReading {
+  text: string
+  char_span: [number, number]
+  snapshot: ObserverStepSnapshot
+}
+
+export interface PromptObserverReport {
+  model?: string
+  text: string
+  peak_token: string
+  peak_unfamiliarity: number
+  snapshot: ObserverStepSnapshot
+  token_readings: PromptTokenReading[]
+  clauses: ClauseObserverReading[]
+  reply_token_readings?: ReplyTokenReading[]
+}
+
+export interface AnnotatedTokenPiece {
+  index: number
+  text: string
+  step: ObserverStepSnapshot | null
 }
 
 export interface ObserverRewindEvent {
@@ -219,7 +260,18 @@ export interface ObserverLongContextEvent {
   long_context: LongContextReport
 }
 
+export interface ObserverPrefillEvent {
+  type: 'prefill'
+  q_peak?: number
+  peak_token?: string
+  prompt_tokens?: number
+  cache_hit_tokens?: number
+  snapshot?: ObserverStepSnapshot | null
+  prompt_token_readings?: PromptTokenReading[]
+}
+
 export type ObserverStreamEvent =
+  | ObserverPrefillEvent
   | ObserverRewindEvent
   | ObserverCheckpointEvent
   | ObserverMetadataEvent
@@ -232,11 +284,15 @@ export interface ObserverSummary {
   final?: ObserverStepSnapshot | null
   mean_dials?: Record<string, number>
   mean_directions?: Record<string, number>
+  max_direction_masking?: Record<string, number>
   max_conflict_z?: number
   active_dials: Record<string, number>
   steps: number
   cache_hit_tokens?: number
   checkpoint_id?: string | null
+  q_peak?: number
+  peak_token?: string
+  prompt_token_readings?: PromptTokenReading[]
   grounding?: Record<string, unknown> | null
   alignment?: Record<string, unknown> | null
   long_context?: LongContextReport | null
@@ -273,6 +329,8 @@ export interface ObserverChatRequest {
   }
   supports_rewind?: boolean
   stream_observer?: boolean
+  stream_prefill?: boolean
+  include_logit_metrics?: boolean
   checkpoint_id?: string
   previous_response_id?: string
   metadata?: Record<string, unknown>
@@ -283,11 +341,13 @@ export interface StreamCallbacks {
   onStreamId?: (streamId: string) => void
   onTextUpdate?: (fullText: string, delta: string, segments: TextSegment[]) => void
   onObserverStep?: (step: ObserverStepSnapshot) => void
+  onAnnotatedToken?: (piece: AnnotatedTokenPiece, allPieces: AnnotatedTokenPiece[]) => void
   onObserverEvent?: (ev: ObserverStreamEvent, currentText: string, segments: TextSegment[]) => void
   onComplete?: (result: {
     streamId: string
     text: string
     segments: TextSegment[]
+    annotatedTokens: AnnotatedTokenPiece[]
     checkpointId: string | null
     observer: ObserverSummary | null
     usage: UsageDetails | null
@@ -449,6 +509,24 @@ export class ObserverOpenAIClient {
     return await res.json()
   }
 
+  async readObserver(options: {
+    prompt?: string
+    reply?: string
+    messages?: ChatMessage[]
+    model?: string
+  }): Promise<PromptObserverReport> {
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/observer/read`, {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify(options),
+    })
+    if (!res.ok) {
+      const errBody = await res.text()
+      throw new Error(`POST /v1/observer/read failed (${res.status}): ${errBody}`)
+    }
+    return await res.json()
+  }
+
   async streamChatCompletion(
     req: ObserverChatRequest,
     callbacks: StreamCallbacks = {},
@@ -456,6 +534,7 @@ export class ObserverOpenAIClient {
     streamId: string
     text: string
     segments: TextSegment[]
+    annotatedTokens: AnnotatedTokenPiece[]
     checkpointId: string | null
     observer: ObserverSummary | null
     usage: UsageDetails | null
@@ -487,6 +566,7 @@ export class ObserverOpenAIClient {
     let sseBuffer = ''
     let fullText = ''
     const segments: TextSegment[] = []
+    const annotatedTokens: AnnotatedTokenPiece[] = []
     let streamId = ''
     let checkpointId: string | null = null
     let observerSummary: ObserverSummary | null = null
@@ -495,6 +575,24 @@ export class ObserverOpenAIClient {
     let announcedId = false
 
     const snapshotSegments = (): TextSegment[] => segments.map((s) => ({ ...s }))
+    const snapshotAnnotated = (): AnnotatedTokenPiece[] => annotatedTokens.map((t) => ({ ...t }))
+
+    const retractAnnotatedChars = (retractChars: number) => {
+      let rem = Math.max(0, retractChars)
+      while (rem > 0 && annotatedTokens.length > 0) {
+        const tail = annotatedTokens[annotatedTokens.length - 1]!
+        if (tail.text.length <= rem) {
+          rem -= tail.text.length
+          annotatedTokens.pop()
+        } else {
+          tail.text = tail.text.slice(0, tail.text.length - rem)
+          rem = 0
+        }
+      }
+      for (let i = 0; i < annotatedTokens.length; i++) {
+        annotatedTokens[i]!.index = i
+      }
+    }
 
     const appendLiveDelta = (deltaText: string) => {
       const last = segments[segments.length - 1]
@@ -574,6 +672,13 @@ export class ObserverOpenAIClient {
           if (typeof delta === 'string' && delta.length > 0) {
             fullText += delta
             appendLiveDelta(delta)
+            const piece: AnnotatedTokenPiece = {
+              index: annotatedTokens.length,
+              text: delta,
+              step: chunk.observer_step ?? null,
+            }
+            annotatedTokens.push(piece)
+            callbacks.onAnnotatedToken?.(piece, snapshotAnnotated())
             callbacks.onTextUpdate?.(fullText, delta, snapshotSegments())
           }
 
@@ -586,6 +691,7 @@ export class ObserverOpenAIClient {
                 oev.retracted_text = fullText.slice(cutIdx)
                 fullText = fullText.slice(0, cutIdx)
                 markRetractedChars(rc, oev.reason, oev.retract_tokens)
+                retractAnnotatedChars(rc)
               }
               if (oev.checkpoint_id) {
                 checkpointId = oev.checkpoint_id
@@ -613,10 +719,12 @@ export class ObserverOpenAIClient {
     }
 
     const finalSegments = snapshotSegments()
+    const finalAnnotated = snapshotAnnotated()
     const finalOut = {
       streamId,
       text: fullText,
       segments: finalSegments,
+      annotatedTokens: finalAnnotated,
       checkpointId,
       observer: observerSummary,
       usage,

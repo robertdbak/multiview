@@ -217,6 +217,10 @@ KNOWN_MODEL_CANDIDATES: Dict[str, Tuple[str, ...]] = {
         "/mnt/Data2/second_home/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
         "Qwen/Qwen2.5-0.5B-Instruct",
     ),
+    "Qwen3-0.6B": (
+        "/mnt/Data2/second_home/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+        "Qwen/Qwen3-0.6B",
+    ),
     "SmolLM-135M": (
         "/mnt/Data2/second_home/.cache/huggingface/hub/models--HuggingFaceTB--SmolLM-135M/snapshots/1d461723eec654e65efdc40cf49301c89c0c92f4",
         "HuggingFaceTB/SmolLM-135M",
@@ -266,14 +270,36 @@ def _find_cached_hf_snapshot(repo_id: str) -> Optional[str]:
     return None
 
 
+def normalize_model_alias(model_alias_or_path: str) -> str:
+    """Maps a known HuggingFace repo ID or local snapshot path (e.g. `Qwen/Qwen3-0.6B`) to its canonical alias."""
+    raw = model_alias_or_path.strip()
+    if raw in KNOWN_MODEL_CANDIDATES:
+        return raw
+    raw_clean = raw.rstrip("/")
+    raw_low = raw_clean.lower()
+    for alias, cands in KNOWN_MODEL_CANDIDATES.items():
+        for cand in cands:
+            c_clean = cand.rstrip("/")
+            if raw_clean == c_clean or (not cand.startswith("/") and raw_low == c_clean.lower()):
+                return alias
+    if raw_clean.startswith("/"):
+        for part in Path(raw_clean).parts:
+            if part.startswith("models--"):
+                repo_guess = part[len("models--") :].replace("--", "/").lower()
+                for alias, cands in KNOWN_MODEL_CANDIDATES.items():
+                    if any(not c.startswith("/") and c.lower() == repo_guess for c in cands):
+                        return alias
+    return raw
+
+
 def resolve_hf_repo_id(model_alias_or_repo: str) -> str:
     """Maps a preset alias (e.g. `Qwen2.5-0.5B`) or raw `org/repo` string to its HuggingFace Hub repo ID."""
-    key = model_alias_or_repo.strip()
+    key = normalize_model_alias(model_alias_or_repo)
     if key in KNOWN_MODEL_CANDIDATES:
         for cand in reversed(KNOWN_MODEL_CANDIDATES[key]):
             if not cand.startswith("/"):
                 return cand
-    return key
+    return model_alias_or_repo.strip()
 
 
 def pull_hf_model(
@@ -628,10 +654,11 @@ class LLMCartography:
         }
 
     def load_live_model(self, model_alias_or_path: str = "Qwen2.5-0.5B", *, device: Optional[str] = None) -> Dict[str, Any]:
-        """Loads a frozen causal LM (`~1 GB` VRAM for 0.5B, `~9.4 GB` FP8 for Qwen3.5-9B, or bundled pure-NumPy Q8/Q4) for live all-layer queries."""
+        """Loads a frozen causal LM (`~1 GB` VRAM for 0.5B/0.6B, `~9.4 GB` FP8 for Qwen3.5-9B, or bundled pure-NumPy Q8/Q4) for live all-layer queries."""
         os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
         t0 = time.time()
-        alias_key = model_alias_or_path.strip()
+        raw_key = model_alias_or_path.strip()
+        alias_key = normalize_model_alias(raw_key)
 
         try:
             import torch
@@ -666,17 +693,19 @@ class LLMCartography:
 
         self._np_mdl = None
         dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        resolved = model_alias_or_path
-        if model_alias_or_path in KNOWN_MODEL_CANDIDATES:
-            for cand in KNOWN_MODEL_CANDIDATES[model_alias_or_path]:
+        resolved = raw_key
+        if raw_key.startswith("/") and Path(raw_key).exists():
+            resolved = raw_key
+        elif alias_key in KNOWN_MODEL_CANDIDATES:
+            for cand in KNOWN_MODEL_CANDIDATES[alias_key]:
                 if cand.startswith("/") and Path(cand).exists():
                     resolved = cand
                     break
             else:
-                hf_repo = KNOWN_MODEL_CANDIDATES[model_alias_or_path][-1]
+                hf_repo = KNOWN_MODEL_CANDIDATES[alias_key][-1]
                 resolved = _find_cached_hf_snapshot(hf_repo) or hf_repo
         else:
-            resolved = _find_cached_hf_snapshot(model_alias_or_path) or model_alias_or_path
+            resolved = _find_cached_hf_snapshot(raw_key) or raw_key
 
         dtype = torch.bfloat16 if (dev.startswith("cuda") and torch.cuda.is_bf16_supported()) else (
             torch.float16 if dev.startswith("cuda") else torch.float32
@@ -795,8 +824,13 @@ class LLMCartography:
         z_by_sp: List[np.ndarray] = []
         for sp in spaces:
             prompts = [str(it["text"]) for it in sp["items"]]
-            H_sp, _ = self._extract_prompt_states_live(prompts, exact_last=False, max_len=512)
-            z_by_sp.append(self.project_states_to_blind64(H_sp))
+            H_sp, sl_sp = self._extract_prompt_states_live(prompts, exact_last=False, max_len=512)
+            Z_sp, _ = self.compensate_blind64_length_drift(
+                self.project_states_to_blind64(H_sp, model_name=model_key),
+                sl_sp,
+                model_name=model_key,
+            )
+            z_by_sp.append(Z_sp)
         W_al, b_al, meta_al = fit_alignment_radar_weights(z_by_sp, spaces)
         self.lens_arrays[f"{model_key}_alignment_weights"] = W_al.astype(np.float32)
         self.lens_arrays[f"{model_key}_alignment_bias"] = b_al.astype(np.float32)

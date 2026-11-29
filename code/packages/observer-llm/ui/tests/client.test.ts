@@ -399,4 +399,129 @@ describe('ObserverOpenAIClient', () => {
     expect(seenEvents[0]?.type).toBe('grounding')
     expect(steps.length).toBe(1)
   })
+
+  test('streams passive annotatedTokens with logit metrics, prefill readings, and calls /v1/observer/read', async () => {
+    const seenEvents: ObserverStreamEvent[] = []
+    const sseClient = new ObserverOpenAIClient({
+      baseUrl: 'http://127.0.0.1:8000',
+      fetchImpl: (async (url: string | URL | Request, init?: RequestInit) => {
+        if (String(url).endsWith('/v1/observer/read')) {
+          const reqBody = JSON.parse(String(init?.body ?? '{}'))
+          expect(reqBody.prompt).toBe('Who was Vaelen Korvath?')
+          return new Response(
+            JSON.stringify({
+              model: 'Qwen/Qwen3-0.6B',
+              text: 'Born in 1874.',
+              peak_token: 'Korvath',
+              peak_unfamiliarity: 0.89,
+              snapshot: {
+                regime_z: 0.4,
+                conflict_z: 0.9,
+                mahalanobis_ratio: 0.8,
+                dials: {},
+                epistemic: { confabulation: 0.77 },
+                verdict: 'unknown_invent',
+              },
+              token_readings: [
+                { t: 'Who', r: 0.05 },
+                { t: ' was', r: 0.04 },
+                { t: ' Korvath', r: 0.89 },
+              ],
+              clauses: [],
+              reply_token_readings: [
+                {
+                  t: 'Born',
+                  step: {
+                    regime_z: 0.2,
+                    conflict_z: 0.4,
+                    mahalanobis_ratio: 0.7,
+                    q_peak: 0.89,
+                    dials: {},
+                    epistemic: { confabulation: 0.74 },
+                    verdict: 'unknown_invent',
+                    token_entropy: 0.31,
+                    token_margin: 3.8,
+                  },
+                },
+              ],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          )
+        }
+        return makeSseResponse([
+          {
+            id: 'chatcmpl-passive1',
+            object: 'chat.completion.chunk',
+            choices: [{ index: 0, delta: {}, finish_reason: null }],
+            observer_event: {
+              type: 'prefill',
+              q_peak: 0.89,
+              peak_token: 'Korvath',
+              prompt_tokens: 8,
+              prompt_token_readings: [{ t: 'Korvath', r: 0.89 }],
+            },
+          },
+          {
+            id: 'chatcmpl-passive1',
+            object: 'chat.completion.chunk',
+            choices: [{ index: 0, delta: { content: 'Born ' }, finish_reason: null }],
+            observer_step: {
+              regime_z: 0.3,
+              conflict_z: 0.5,
+              mahalanobis_ratio: 0.7,
+              q_peak: 0.89,
+              dials: {},
+              epistemic: { confabulation: 0.71 },
+              verdict: 'unknown_invent',
+              token_entropy: 0.42,
+              token_margin: 3.1,
+            },
+          },
+          {
+            id: 'chatcmpl-passive1',
+            object: 'chat.completion.chunk',
+            choices: [{ index: 0, delta: { content: '1874.' }, finish_reason: 'stop' }],
+            observer_step: {
+              regime_z: 0.5,
+              conflict_z: 1.9,
+              mahalanobis_ratio: 1.15,
+              q_peak: 0.89,
+              dials: {},
+              epistemic: { confabulation: 0.86 },
+              verdict: 'unknown_invent',
+              token_entropy: 0.19,
+              token_margin: 4.6,
+            },
+          },
+          '[DONE]',
+        ])
+      }) as typeof fetch,
+    })
+
+    const out = await sseClient.streamChatCompletion(
+      {
+        messages: [{ role: 'user', content: 'Who was Vaelen Korvath?' }],
+        rewind: false,
+        supports_rewind: false,
+        stream_observer: true,
+        stream_prefill: true,
+        include_logit_metrics: true,
+      },
+      {
+        onObserverEvent: (ev) => seenEvents.push(ev),
+      },
+    )
+    expect(seenEvents[0]?.type).toBe('prefill')
+    expect(out.text).toBe('Born 1874.')
+    expect(out.annotatedTokens.length).toBe(2)
+    expect(out.annotatedTokens[1]?.step?.token_entropy).toBe(0.19)
+    expect(out.annotatedTokens[1]?.step?.q_peak).toBe(0.89)
+
+    const rd = await sseClient.readObserver({
+      prompt: 'Who was Vaelen Korvath?',
+      reply: 'Born in 1874.',
+    })
+    expect(rd.peak_unfamiliarity).toBe(0.89)
+    expect(rd.reply_token_readings?.[0]?.step.token_entropy).toBe(0.31)
+  })
 })

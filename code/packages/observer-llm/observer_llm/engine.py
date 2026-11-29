@@ -99,9 +99,10 @@ class PromptObserverReport:
     peak_unfamiliarity: float
     snapshot: ObserverSnapshot
     clauses: List[ClauseObserverReading] = field(default_factory=list)
+    reply_token_readings: List[Dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        out: Dict[str, Any] = {
             "text": self.text,
             "peak_token": self.peak_token,
             "peak_unfamiliarity": float(self.peak_unfamiliarity),
@@ -109,6 +110,9 @@ class PromptObserverReport:
             "token_readings": list(self.token_readings),
             "clauses": [c.to_dict() for c in self.clauses],
         }
+        if self.reply_token_readings:
+            out["reply_token_readings"] = list(self.reply_token_readings)
+        return out
 
 
 @dataclass
@@ -133,6 +137,9 @@ class GenerationEvent:
     token_logprob: Optional[float] = None
     token_entropy: Optional[float] = None
     token_margin: Optional[float] = None
+    q_peak: Optional[float] = None
+    peak_token: Optional[str] = None
+    prompt_token_readings: Optional[List[Dict[str, Any]]] = None
 
 
 class MultiObserverLLMEngine:
@@ -604,7 +611,7 @@ class MultiObserverLLMEngine:
         plug = TorchSteerPlug(self.runner.model, one_shot=True)
         inp_t = torch.tensor([full_ids], device=self.runner.dev, dtype=torch.long)
         with torch.no_grad(), plug.capture(read_layers) as buf:
-            _ = self.runner.model(input_ids=inp_t, use_cache=False)
+            out_fw = self.runner.model(input_ids=inp_t, use_cache=False)
         seq_states = buf.merged()  # {layer: (T, D)}
 
         q_slice = slice(q_start, q_end)
@@ -701,6 +708,34 @@ class MultiObserverLLMEngine:
                     )
                 )
 
+        reply_token_readings: List[Dict[str, Any]] = []
+        if rids:
+            pred_start = max(len(pids) - 1, 0)
+            pred_end = pred_start + len(rids)
+            cpu_reader = self.bundle.compile_gpu_reader("cpu")
+            rep_snaps = cpu_reader.read_batch(
+                {lyr: torch.as_tensor(seq_states[lyr][pred_start:pred_end]) for lyr in read_layers}
+            )
+            fw_logits = getattr(out_fw, "logits", None)
+            with torch.no_grad():
+                for j_r, (tid_r, snap_r) in enumerate(zip(rids, rep_snaps)):
+                    piece_r = self.runner.tok.decode([tid_r], skip_special_tokens=False)
+                    step_d = snap_r.to_dict()
+                    step_d["q_peak"] = round(float(peak["r"]), 3)
+                    if fw_logits is not None and pred_start + j_r < int(fw_logits.shape[1]):
+                        lg_1d = fw_logits[0, pred_start + j_r].float()
+                        log_p = torch.log_softmax(lg_1d, dim=-1)
+                        probs_l = log_p.exp()
+                        ent_r = float(-(probs_l * log_p).sum().item())
+                        lp_r = float(log_p[int(tid_r)].item())
+                        k_top = min(2, int(lg_1d.shape[-1]))
+                        top2 = torch.topk(lg_1d, k=k_top).values
+                        margin_r = float((top2[0] - top2[1]).item()) if top2.numel() >= 2 else 0.0
+                        step_d["token_logprob"] = round(lp_r, 4)
+                        step_d["token_entropy"] = round(ent_r, 4)
+                        step_d["token_margin"] = round(margin_r, 4)
+                    reply_token_readings.append({"t": piece_r, "step": step_d})
+
         return PromptObserverReport(
             text=target_text,
             token_readings=tok_items,
@@ -708,6 +743,7 @@ class MultiObserverLLMEngine:
             peak_unfamiliarity=round(float(peak["r"]), 3),
             snapshot=snap,
             clauses=clause_readings,
+            reply_token_readings=reply_token_readings,
         )
 
     def stream_chat(
@@ -1149,6 +1185,7 @@ class MultiObserverLLMEngine:
                 q_peak = 0.0
                 peak_token = ""
                 has_q_token_scan = False
+                prompt_tok_readings: Optional[List[Dict[str, Any]]] = None
                 spliced_cart_digest = ""
                 prefix_done = 0
 
@@ -1208,9 +1245,20 @@ class MultiObserverLLMEngine:
                                     self.runner.tok.decode([tid])
                                     for tid in pids[prefix_done : prefix_done + len(t_reads)]
                                 ]
-                                q_peak, peak_token, has_q_token_scan = self._windowed_prompt_q_peak(
-                                    format_prompt_tokens(p_toks, t_reads)
+                                all_p_items = format_prompt_tokens(p_toks, t_reads)
+                                q_peak, peak_token, has_q_token_scan = self._windowed_prompt_q_peak(all_p_items)
+                                u_ids = (
+                                    list(self.runner.tok.encode(user_query, add_special_tokens=False))
+                                    if user_query
+                                    else []
                                 )
+                                seg_ids = pids[prefix_done : prefix_done + len(t_reads)]
+                                if u_ids and len(u_ids) <= len(seg_ids) and seg_ids[-len(u_ids) :] == u_ids:
+                                    prompt_tok_readings = format_prompt_tokens(
+                                        p_toks[-len(u_ids) :], t_reads[-len(u_ids) :]
+                                    )
+                                else:
+                                    prompt_tok_readings = [it for it in all_p_items if not it.get("special", False)]
 
                         if save_checkpoint:
                             prompt_ckpt = snapshot_cache(
@@ -1528,6 +1576,9 @@ class MultiObserverLLMEngine:
                                 checkpoint_id=turn_start_ckpt.checkpoint_id if turn_start_ckpt is not None else None,
                                 cache_hit_tokens=int(cache_hit_tokens),
                                 prompt_tokens=len(pids),
+                                q_peak=round(float(q_peak), 3),
+                                peak_token=peak_token or None,
+                                prompt_token_readings=prompt_tok_readings,
                             )
                             if alignment_receipt is not None:
                                 yield GenerationEvent(
@@ -1887,6 +1938,7 @@ class MultiObserverLLMEngine:
                             token_logprob=tok_lp,
                             token_entropy=tok_ent,
                             token_margin=tok_margin,
+                            q_peak=round(float(q_peak), 3) if has_q_token_scan else None,
                         )
 
                         # Refresh rolling clause checkpoint on sentence/clause boundaries or multi-token windows
@@ -2075,6 +2127,7 @@ class MultiObserverLLMEngine:
                                     token_logprob=tok_lp_j,
                                     token_entropy=tok_ent_j,
                                     token_margin=tok_margin_j,
+                                    q_peak=round(float(q_peak), 3) if has_q_token_scan else None,
                                 )
 
                         if hit_eos or len(emitted_ids) >= target_total_new:

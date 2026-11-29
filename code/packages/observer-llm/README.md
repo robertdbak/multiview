@@ -166,6 +166,7 @@ print(resp.observer)  # prefill/final snapshots + alignment, grounding, rewind &
 
 ### Exposed Endpoints
 - `GET  /` — Interactive Vue 3 Chat, Alignment X-Ray (`🛡️`), Context Horizon (`🧭`) & Live Stream Control UI
+- `GET  /annotate` — Passive Visual Annotation View (`0` rewinds, `0` interventions: inline epistemic uncertainty, confident confabulation, logit entropy, observer conflict & alignment highlights)
 - `GET  /health` — Readiness probe, mounted models & extra bundles
 - `GET  /v1/models` & `GET /v1/models/{model_id}` — OpenAI model cards + `observer_metadata`
 - `POST /v1/chat/completions` — Sync JSON & streaming SSE (`supports_rewind`, `stream_observer`, `alignment`, `grounding`, `long_context`, `previous_response_id` / `checkpoint_id`)

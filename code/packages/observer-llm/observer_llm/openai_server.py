@@ -193,6 +193,9 @@ def _summarize_observer(
     cache_hit_tokens: int = 0,
     rewinds: Optional[Sequence[Mapping[str, Any]]] = None,
     metadata: Optional[Mapping[str, Any]] = None,
+    q_peak: Optional[float] = None,
+    peak_token: Optional[str] = None,
+    prompt_token_readings: Optional[Sequence[Mapping[str, Any]]] = None,
 ) -> Optional[Dict[str, Any]]:
     if (
         prefill_snap is None
@@ -261,6 +264,12 @@ def _summarize_observer(
         out_sum["rewinds"] = [dict(r) for r in rewinds]
     if metadata:
         out_sum["metadata"] = dict(metadata)
+    if q_peak is not None:
+        out_sum["q_peak"] = round(float(q_peak), 3)
+    if peak_token:
+        out_sum["peak_token"] = str(peak_token)
+    if prompt_token_readings:
+        out_sum["prompt_token_readings"] = [dict(x) for x in prompt_token_readings]
     return out_sum
 
 
@@ -1108,6 +1117,8 @@ class ObserverOpenAIServer:
 
         include_observer = bool(payload.get("include_observer", True))
         stream_observer = bool(payload.get("stream_observer", False))
+        stream_prefill = bool(payload.get("stream_prefill", False))
+        include_logit_metrics = bool(payload.get("include_logit_metrics", False))
         supports_rewind = bool(payload.get("supports_rewind", False))
         speculative = bool(payload.get("speculative", True))
         draft_k = max(0, min(8, int(payload.get("draft_k", 5) if payload.get("draft_k") is not None else 5)))
@@ -1140,6 +1151,8 @@ class ObserverOpenAIServer:
             "enabled_directions": enabled_directions,
             "include_observer": include_observer,
             "stream_observer": stream_observer,
+            "stream_prefill": stream_prefill,
+            "include_logit_metrics": include_logit_metrics,
             "supports_rewind": supports_rewind,
             "speculative": speculative,
             "draft_k": draft_k,
@@ -1193,6 +1206,8 @@ class ObserverOpenAIServer:
             extra_kw["control"] = control
         if params.get("metadata") is not None and _accepts("metadata"):
             extra_kw["metadata"] = params["metadata"]
+        if (params.get("include_logit_metrics") or params.get("stream_observer")) and _accepts("compute_logit_metrics"):
+            extra_kw["compute_logit_metrics"] = True
 
         return lambda: eng.stream_chat(
             messages,
@@ -1488,6 +1503,9 @@ class ObserverOpenAIServer:
             # Streaming SSE (`stream: true`)
             await self._start_sse(writer)
             prefill_snap = None
+            prefill_q_peak: Optional[float] = None
+            prefill_peak_token: Optional[str] = None
+            prefill_tok_readings: Optional[List[Dict[str, Any]]] = None
             tok_snaps = []
             prompt_tokens = 0
             completion_tokens = 0
@@ -1582,6 +1600,22 @@ class ObserverOpenAIServer:
                             active_dials = dict(ev.active_dials)
                             ckpt_id_out = ev.checkpoint_id or ckpt_id_out
                             cache_hit_tokens = int(ev.cache_hit_tokens or cache_hit_tokens)
+                            if getattr(ev, "q_peak", None) is not None:
+                                prefill_q_peak = float(ev.q_peak)
+                            if getattr(ev, "peak_token", None):
+                                prefill_peak_token = str(ev.peak_token)
+                            if getattr(ev, "prompt_token_readings", None):
+                                prefill_tok_readings = list(ev.prompt_token_readings)
+                            if params.get("stream_prefill"):
+                                await _emit_observer_chunk(
+                                    "prefill",
+                                    snapshot=ev.snapshot.to_dict() if ev.snapshot is not None else None,
+                                    q_peak=prefill_q_peak,
+                                    peak_token=prefill_peak_token,
+                                    prompt_tokens=int(prompt_tokens),
+                                    cache_hit_tokens=int(cache_hit_tokens),
+                                    prompt_token_readings=prefill_tok_readings,
+                                )
                         elif ev.kind == "alignment":
                             alignment_out = ev.alignment
                             if (params["stream_observer"] or alignment_cfg is not None) and alignment_out is not None:
@@ -1654,6 +1688,20 @@ class ObserverOpenAIServer:
                                 if (params["stream_observer"] and ev.snapshot is not None)
                                 else None
                             )
+                            if snap_dict is not None:
+                                ev_qp = getattr(ev, "q_peak", None)
+                                if ev_qp is not None:
+                                    snap_dict["q_peak"] = round(float(ev_qp), 3)
+                                elif prefill_q_peak is not None:
+                                    snap_dict["q_peak"] = round(float(prefill_q_peak), 3)
+                                if getattr(ev, "token_logprob", None) is not None:
+                                    snap_dict["token_logprob"] = round(float(ev.token_logprob), 4)
+                                if getattr(ev, "token_entropy", None) is not None:
+                                    snap_dict["token_entropy"] = round(float(ev.token_entropy), 4)
+                                if getattr(ev, "token_margin", None) is not None:
+                                    snap_dict["token_margin"] = round(float(ev.token_margin), 4)
+                                if getattr(ev, "in_thinking", False):
+                                    snap_dict["in_thinking"] = True
                             if await _flush_committed_items(commit_buf.push(ev.text_delta, snap_dict)):
                                 break
                         elif ev.kind == "done":
@@ -1711,6 +1759,9 @@ class ObserverOpenAIServer:
                         cache_hit_tokens=cache_hit_tokens,
                         rewinds=rewinds_out,
                         metadata=meta_out,
+                        q_peak=prefill_q_peak,
+                        peak_token=prefill_peak_token,
+                        prompt_token_readings=prefill_tok_readings,
                     )
                 await self._send_sse(writer, final_chunk)
 
@@ -2191,7 +2242,12 @@ class ObserverOpenAIServer:
             if method == "GET" and not path.startswith("/v1/"):
                 ui_root = (Path(__file__).resolve().parent / "ui_dist").resolve()
                 if ui_root.is_dir():
-                    rel_p = "index.html" if path in ("/", "/chat", "/ui") else path.lstrip("/")
+                    norm_ui_path = path.rstrip("/") or "/"
+                    rel_p = (
+                        "index.html"
+                        if norm_ui_path in ("/", "/chat", "/ui", "/annotate", "/xray")
+                        else path.lstrip("/")
+                    )
                     cand_file = (ui_root / rel_p).resolve()
                     if str(cand_file).startswith(str(ui_root)) and cand_file.is_file():
                         raw_asset = cand_file.read_bytes()

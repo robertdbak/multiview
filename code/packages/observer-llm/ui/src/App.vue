@@ -34,6 +34,7 @@ import {
   type TextSegment,
   type UsageDetails,
 } from './client/observerOpenAIClient'
+import PassiveAnnotationView from './components/PassiveAnnotationView.vue'
 
 interface UiTurn {
   id: string
@@ -856,6 +857,40 @@ function sparklinePoints(steps: ObserverStepSnapshot[], key: 'conflict' | 'confa
     .join(' ')
 }
 
+function detectInitialView(): 'intervene' | 'annotate' {
+  if (typeof window === 'undefined') return 'intervene'
+  const path = window.location.pathname.replace(/\/+$/, '')
+  const params = new URLSearchParams(window.location.search)
+  if (path === '/annotate' || path === '/xray' || params.get('view') === 'annotate') {
+    return 'annotate'
+  }
+  return 'intervene'
+}
+
+const activeView = ref<'intervene' | 'annotate'>(detectInitialView())
+
+function switchView(next: 'intervene' | 'annotate') {
+  activeView.value = next
+  if (typeof window !== 'undefined' && window.history?.replaceState) {
+    const targetPath = next === 'annotate' ? '/annotate' : '/'
+    if (window.location.pathname !== targetPath) {
+      window.history.replaceState(null, '', targetPath)
+    }
+  }
+}
+
+function handleCompareInRewind(prompt: string) {
+  switchView('intervene')
+  void sendPrompt(prompt)
+}
+
+function handleOpenHorizonFromAnnotate(report: LongContextReport | null, seedText: string) {
+  if (seedText && !lcText.value.trim()) {
+    lcText.value = seedText
+  }
+  openLongContextDrawer(report)
+}
+
 onMounted(() => {
   refreshModelsAndCheckpoints()
 })
@@ -870,7 +905,22 @@ onMounted(() => {
         <div class="brand">
           <span class="brand-dot" />
           <strong>Observer LLM</strong>
-          <NTag size="small" type="info" :bordered="false">OpenAI /v1 + Rewind & Live Control</NTag>
+          <div class="view-switcher">
+            <button
+              type="button"
+              :class="['view-tab', { active: activeView === 'intervene' }]"
+              @click="switchView('intervene')"
+            >
+              ⚡ Intervene &amp; Rewind
+            </button>
+            <button
+              type="button"
+              :class="['view-tab', { active: activeView === 'annotate' }]"
+              @click="switchView('annotate')"
+            >
+              🔬 Annotate Only
+            </button>
+          </div>
         </div>
 
         <NSpace align="center" :size="10">
@@ -880,7 +930,7 @@ onMounted(() => {
             size="small"
             style="min-width: 220px"
           />
-          <NTooltip v-if="activeParentId">
+          <NTooltip v-if="activeView === 'intervene' && activeParentId">
             <template #trigger>
               <NTag size="small" type="success" closable @close="activeParentId = null">
                 Chain: {{ activeParentId.slice(0, 16) }}
@@ -899,12 +949,25 @@ onMounted(() => {
               Checkpoints ({{ (checkpointBytes / 1048576).toFixed(1) }} MB)
             </NButton>
           </NBadge>
-          <NButton size="small" quaternary @click="resetConversation">New Chat</NButton>
+          <NButton v-if="activeView === 'intervene'" size="small" quaternary @click="resetConversation">
+            New Chat
+          </NButton>
         </NSpace>
       </header>
 
-      <!-- Main Split Workspace -->
-      <div class="workspace">
+      <!-- View 2: Passive Visual Annotation View (no stop, no rewind, no steering) -->
+      <PassiveAnnotationView
+        v-show="activeView === 'annotate'"
+        :client="client"
+        :selected-model="selectedModel"
+        @compare-in-rewind="handleCompareInRewind"
+        @open-alignment-xray="openAlignmentDrawer"
+        @open-horizon="handleOpenHorizonFromAnnotate"
+        @models-updated="refreshModelsAndCheckpoints"
+      />
+
+      <!-- View 1: Main Intervene & Rewind Split Workspace -->
+      <div v-show="activeView === 'intervene'" class="workspace">
         <!-- Left: Chat Stream + Composer -->
         <section class="chat-pane">
           <div ref="scrollEl" class="messages-scroll">
@@ -1690,6 +1753,34 @@ onMounted(() => {
   border-radius: 50%;
   background: #63e2b7;
   box-shadow: 0 0 8px #63e2b7;
+}
+.view-switcher {
+  display: inline-flex;
+  background: #101015;
+  border: 1px solid #2a2a35;
+  border-radius: 6px;
+  padding: 2px;
+  margin-left: 4px;
+  gap: 2px;
+}
+.view-tab {
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.view-tab:hover {
+  color: #e5e7eb;
+}
+.view-tab.active {
+  background: #232634;
+  color: #63e2b7;
+  font-weight: 600;
 }
 .workspace {
   display: grid;

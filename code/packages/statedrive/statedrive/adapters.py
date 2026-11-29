@@ -97,6 +97,7 @@ class TTSAdapter(ModelAdapter):
     sample_rate_fn: Optional[Callable[[Any], int]] = None
     get_voice_state_fn: Optional[Callable[[Any, str], Any]] = None
     generate_audio_fn: Optional[Callable[..., Any]] = None
+    generate_audio_stream_fn: Optional[Callable[..., Any]] = None
 
     def sample_rate(self, model: Any) -> int:
         if self.sample_rate_fn is None:
@@ -119,6 +120,68 @@ class TTSAdapter(ModelAdapter):
         if isinstance(w, torch.Tensor):
             return w.detach().float().cpu().numpy().reshape(-1)
         return np.asarray(w, dtype=np.float32).reshape(-1)
+
+    def generate_audio_stream(
+        self,
+        model: Any,
+        voice_state: Any,
+        text: str,
+        edit_fn: Any = None,
+        device: str = "cuda",
+        **gen: Any,
+    ):
+        """Yield 1D `np.float32` PCM chunks as they decode, optionally steered via `edit_fn`."""
+        import threading
+
+        def _to_np(chunk: Any) -> np.ndarray:
+            if isinstance(chunk, tuple):
+                chunk = chunk[0]
+            if isinstance(chunk, torch.Tensor):
+                return chunk.detach().float().cpu().numpy().reshape(-1)
+            return np.asarray(chunk, dtype=np.float32).reshape(-1)
+
+        if self.generate_audio_stream_fn is None:
+            if edit_fn is not None:
+                with self.make_plug(model, device=device).steer(edit_fn):
+                    yield self.generate_audio(model, voice_state, text, **gen)
+            else:
+                yield self.generate_audio(model, voice_state, text, **gen)
+            return
+
+        stop = gen.get("stop")
+        own_stop = stop is None
+        if own_stop:
+            stop = threading.Event()
+            gen = {**gen, "stop": stop}
+
+        def _iter_chunks():
+            it = self.generate_audio_stream_fn(model, voice_state, text, **gen)
+            exhausted = False
+            try:
+                with torch.no_grad():
+                    for ch in it:
+                        arr = _to_np(ch)
+                        if arr.size > 0:
+                            yield arr
+                    exhausted = True
+            finally:
+                if own_stop and stop is not None:
+                    stop.set()
+                if not exhausted and stop is not None and stop.is_set():
+                    try:
+                        for _ in it:
+                            pass
+                    except Exception:
+                        pass
+                close = getattr(it, "close", None)
+                if callable(close):
+                    close()
+
+        if edit_fn is not None:
+            with self.make_plug(model, device=device).steer(edit_fn):
+                yield from _iter_chunks()
+        else:
+            yield from _iter_chunks()
 
 
 @dataclass
@@ -239,6 +302,7 @@ PocketTTSAdapter = register_adapter(
         sample_rate_fn=lambda m: getattr(m, "sample_rate", 24000),
         get_voice_state_fn=lambda m, v: m.get_state_for_audio_prompt(v),
         generate_audio_fn=lambda m, vs, text: m.generate_audio(vs, text),
+        generate_audio_stream_fn=lambda m, vs, text, **kw: m.generate_audio_stream(vs, text, **kw),
         strength_scale=2.5,
         default_floor=True,
     )

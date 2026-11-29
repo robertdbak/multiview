@@ -56,7 +56,7 @@ from llm_cartography._mw_backend import (
     to_numpy,
 )
 from llm_cartography.cli import main as cli_main
-from llm_cartography.engine import _extract_clean_passage_and_mentions
+from llm_cartography.engine import _extract_clean_passage_and_mentions, normalize_model_alias
 from llm_cartography.server import create_server
 
 
@@ -200,8 +200,14 @@ def test_long_context_operator_calculus_primitives() -> None:
 
 
 def test_long_context_length_drift_compensation() -> None:
+    assert normalize_model_alias("Qwen/Qwen3-0.6B") == "Qwen3-0.6B"
+    assert normalize_model_alias("Qwen/Qwen2.5-0.5B-Instruct") == "Qwen2.5-0.5B"
+    assert normalize_model_alias("HuggingFaceTB/SmolLM-135M") == "SmolLM-135M"
+    assert normalize_model_alias("Qwen/Qwen3.5-9B") == "Qwen3.5-9B"
+
     carto = LLMCartography.load_default()
-    for m_key in ("Qwen2.5-0.5B", "LFM3-1.7B", "Qwen3.5-9B", "SmolLM-135M"):
+    for m_key in ("Qwen2.5-0.5B", "Qwen3-0.6B", "LFM3-1.7B", "Qwen3.5-9B", "SmolLM-135M"):
+        assert f"{m_key}_W_proj" in carto.lens_arrays
         assert f"{m_key}_U_sink_scrub" in carto.lens_arrays
         assert f"{m_key}_drift_T_grid" not in carto.lens_arrays
         assert f"{m_key}_drift_delta_by_T" not in carto.lens_arrays

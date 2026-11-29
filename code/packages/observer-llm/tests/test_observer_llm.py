@@ -2420,6 +2420,101 @@ def test_rolling_checkpoint_cleanup_and_cpu_offload_no_oom() -> None:
     eng.close()
 
 
+def test_passive_annotation_telemetry_and_annotate_route() -> None:
+    """Verify passive annotation mode (`rewind=False`, `stream_prefill=True`, `include_logit_metrics=True`),
+    `/v1/observer/read` per-token reply readings, and `GET /annotate` static UI routing.
+    """
+    import asyncio
+    import json
+
+    from observer_llm import ObserverOpenAIServer
+    from observer_llm.demo import _build_offline_micro_engine
+
+    eng = _build_offline_micro_engine(seed=77)
+    srv = ObserverOpenAIServer(eng)
+
+    def _mk_http(method: str, path: str, body: dict | None = None) -> bytes:
+        raw_b = json.dumps(body).encode("utf-8") if body is not None else b""
+        hdr = (
+            f"{method} {path} HTTP/1.1\r\n"
+            f"Host: localhost\r\n"
+            f"Content-Type: application/json\r\n"
+            f"Content-Length: {len(raw_b)}\r\n\r\n"
+        ).encode("latin-1")
+        return hdr + raw_b
+
+    async def _check_passive() -> None:
+        # 1. `GET /annotate` serves pre-built `ui_dist/index.html` cleanly when present
+        raw_ui = await srv.handle_raw_http(_mk_http("GET", "/annotate"))
+        head_ui, body_ui = raw_ui.split(b"\r\n\r\n", 1)
+        if (Path(__file__).resolve().parents[1] / "observer_llm" / "ui_dist" / "index.html").is_file():
+            assert b"200 OK" in head_ui and b"<html" in body_ui.lower()
+
+        # 2. Streaming passive chat emits `prefill` event + per-token `observer_step` with logit metrics & 0 rewinds
+        raw_sse = await srv.handle_raw_http(
+            _mk_http(
+                "POST",
+                "/v1/chat/completions",
+                {
+                    "model": "micro-demo-4L",
+                    "stream": True,
+                    "max_tokens": 6,
+                    "rewind": False,
+                    "supports_rewind": False,
+                    "stream_observer": True,
+                    "stream_prefill": True,
+                    "include_logit_metrics": True,
+                    "messages": [{"role": "user", "content": "Who was Vaelen Korvath?"}],
+                },
+            )
+        )
+        sse_text = raw_sse.split(b"\r\n\r\n", 1)[1].decode("utf-8")
+        frames = [
+            json.loads(line[5:].strip())
+            for line in sse_text.splitlines()
+            if line.startswith("data:") and line[5:].strip() != "[DONE]"
+        ]
+        prefill_evs = [
+            f["observer_event"]
+            for f in frames
+            if f.get("observer_event", {}).get("type") == "prefill"
+        ]
+        assert len(prefill_evs) == 1
+        assert "q_peak" in prefill_evs[0]
+        rewind_evs = [
+            f["observer_event"]
+            for f in frames
+            if f.get("observer_event", {}).get("type") == "rewind"
+        ]
+        assert rewind_evs == []
+        tok_steps = [f["observer_step"] for f in frames if "observer_step" in f]
+        assert len(tok_steps) >= 1
+        assert "token_entropy" in tok_steps[0]
+        assert "token_logprob" in tok_steps[0]
+        assert "token_margin" in tok_steps[0]
+
+        # 3. `POST /v1/observer/read` with `reply` returns per-token `reply_token_readings` with logit & observer telemetry
+        raw_rd = await srv.handle_raw_http(
+            _mk_http(
+                "POST",
+                "/v1/observer/read",
+                {
+                    "model": "micro-demo-4L",
+                    "prompt": "Who was Vaelen Korvath?",
+                    "reply": "Vaelen Korvath was born in 1874 in Brno.",
+                },
+            )
+        )
+        rd_json = json.loads(raw_rd.split(b"\r\n\r\n", 1)[1])
+        assert "reply_token_readings" in rd_json
+        assert len(rd_json["reply_token_readings"]) >= 3
+        first_rt = rd_json["reply_token_readings"][0]
+        assert "t" in first_rt and "token_entropy" in first_rt["step"] and "epistemic" in first_rt["step"]
+
+    asyncio.run(_check_passive())
+    eng.close()
+
+
 if __name__ == "__main__":
     test_project_off_deduplication()
     test_multi_observer_bundle_identities_and_roundtrip()
@@ -2440,4 +2535,5 @@ if __name__ == "__main__":
     test_live_pytorch_alignment_scanner_buried_injection_and_midstream_rewind()
     test_eq1_external_glasses_and_statebus_in_openai_server()
     test_rolling_checkpoint_cleanup_and_cpu_offload_no_oom()
+    test_passive_annotation_telemetry_and_annotate_route()
     print("UNIT_TESTS_PASSED")
