@@ -15,6 +15,9 @@ $$
 cross-observer covariance separates shared signal from observer-private noise $\Psi_m$ and group/donor drift $b_{m,g}$ **in closed form, without ground-truth labels or neural-network SGD**.
 
 ---
+## HuggingFace demo spaces
+[Image generation internal axis steering](https://huggingface.co/spaces/robertdbak/statedrive-demo)
+
 
 ## Repository Map
 
