@@ -61,6 +61,26 @@ def _use_cuda(device: str = "auto") -> bool:
         return False
 
 
+def _svd(x: np.ndarray, *, full_matrices: bool = False, compute_uv: bool = True, use_cuda: bool = False):
+    """`np.linalg.svd` via LAPACK `dgesdd` with `gesvd` fallback."""
+    del use_cuda
+    try:
+        return np.linalg.svd(x, full_matrices=full_matrices, compute_uv=compute_uv)
+    except np.linalg.LinAlgError:
+        from scipy import linalg as sp_la
+        return sp_la.svd(x, full_matrices=full_matrices, compute_uv=compute_uv, lapack_driver="gesvd")
+
+
+def _qr(x: np.ndarray, *, use_cuda: bool = False):
+    """`np.linalg.qr(mode="reduced")` with an optional CUDA float64 path (returns NumPy either way)."""
+    if not use_cuda:
+        return np.linalg.qr(x, mode="reduced")
+    import torch
+
+    q, r = torch.linalg.qr(torch.as_tensor(np.ascontiguousarray(x, dtype=np.float64), device="cuda"), mode="reduced")
+    return q.cpu().numpy(), r.cpu().numpy()
+
+
 def _chatterjee_col_prep(mat: np.ndarray, *, use_cuda: bool = False) -> tuple[Any, Any, Any, Any]:
     """Precompute `(ord, r_orig, den, xi_self)` for `(N, D)` on CUDA (`torch.inference_mode`) or CPU NumPy."""
     n, d = mat.shape
@@ -156,7 +176,49 @@ def _matched_functional_xi_cached(
     return float(np.median(best_per_col)), n_act
 
 
-def _split_half_linear_r2(za: np.ndarray, zb: np.ndarray, seed: int = 0) -> float:
+def _split_half_linear_r2_cuda(za: np.ndarray, zb: np.ndarray, i1: np.ndarray, i2: np.ndarray) -> float:
+    """CUDA float64 twin of `_split_half_linear_r2`'s NumPy path (same math, same split)."""
+    import torch
+
+    za_t = torch.as_tensor(np.asarray(za), device="cuda", dtype=torch.float64)
+    zb_t = torch.as_tensor(np.asarray(zb), device="cuda", dtype=torch.float64)
+    j1 = torch.as_tensor(i1, device="cuda", dtype=torch.long)
+    j2 = torch.as_tensor(i2, device="cuda", dtype=torch.long)
+
+    def _dir_r2(x_tr, y_tr, x_te, y_te) -> float:
+        mx, my = x_tr.mean(dim=0, keepdim=True), y_tr.mean(dim=0, keepdim=True)
+        xc_tr, yc_tr = x_tr - mx, y_tr - my
+        xc_te, yc_te = x_te - mx, y_te - my
+        denom = float((yc_te * yc_te).sum())
+        if denom <= 1e-12:
+            return 0.0
+        n_tr, d_x = xc_tr.shape
+        if d_x <= n_tr:
+            gram = xc_tr.T @ xc_tr
+            vals, vecs = torch.linalg.eigh(0.5 * (gram + gram.T))
+            top = float(vals[-1]) if vals.numel() else 0.0
+            if top <= 1e-24:
+                return 0.0
+            lam = max(1e-10, _LINEAR_IDENTITY_TOL * top)
+            w = (vecs / (vals.clamp(min=0.0) + lam)[None, :]) @ (vecs.T @ (xc_tr.T @ yc_tr))
+            pred_te = xc_te @ w
+        else:
+            k_tr = xc_tr @ xc_tr.T
+            vals, vecs = torch.linalg.eigh(0.5 * (k_tr + k_tr.T))
+            top = float(vals[-1]) if vals.numel() else 0.0
+            if top <= 1e-24:
+                return 0.0
+            lam = max(1e-10, _LINEAR_IDENTITY_TOL * top)
+            alpha = (vecs / (vals.clamp(min=0.0) + lam)[None, :]) @ (vecs.T @ yc_tr)
+            pred_te = (xc_te @ xc_tr.T) @ alpha
+        return float(1.0 - ((yc_te - pred_te) ** 2).sum() / denom)
+
+    return 0.5 * (
+        _dir_r2(za_t[j1], zb_t[j1], za_t[j2], zb_t[j2]) + _dir_r2(za_t[j2], zb_t[j2], za_t[j1], zb_t[j1])
+    )
+
+
+def _split_half_linear_r2(za: np.ndarray, zb: np.ndarray, seed: int = 0, *, use_cuda: bool = False) -> float:
     """Out-of-sample split-half SVD-ridge linear R^2 from `za` -> `zb` (handles arbitrary D >> N)."""
     n = za.shape[0]
     if n < 12:
@@ -164,6 +226,8 @@ def _split_half_linear_r2(za: np.ndarray, zb: np.ndarray, seed: int = 0) -> floa
     perm = np.random.default_rng(seed).permutation(n)
     h = n // 2
     i1, i2 = perm[:h], perm[h:]
+    if use_cuda:
+        return _split_half_linear_r2_cuda(za, zb, i1, i2)
 
     def _dir_r2(x_tr: np.ndarray, y_tr: np.ndarray, x_te: np.ndarray, y_te: np.ndarray) -> float:
         mx, my = x_tr.mean(axis=0, keepdims=True), y_tr.mean(axis=0, keepdims=True)
@@ -441,8 +505,8 @@ def inspect_raw_data_hygiene(
                     r2_split = gram_r2
                 else:
                     r2_split = max(
-                        _split_half_linear_r2(za_act, zb_act, seed=0),
-                        _split_half_linear_r2(zb_act, za_act, seed=0),
+                        _split_half_linear_r2(za_act, zb_act, seed=0, use_cuda=use_cuda),
+                        _split_half_linear_r2(zb_act, za_act, seed=0, use_cuda=use_cuda),
                     )
                 r2_max = max(r2_split, gram_r2)
                 is_exact_linear = (1.0 - r2_max) <= _LINEAR_IDENTITY_TOL
@@ -763,7 +827,7 @@ def _lift_for_alignment(x: np.ndarray) -> np.ndarray:
     return xf
 
 
-def _split_half_cross_corr(a0: np.ndarray, b0: np.ndarray, seed: int = 0) -> float:
+def _split_half_cross_corr(a0: np.ndarray, b0: np.ndarray, seed: int = 0, *, use_cuda: bool = False) -> float:
     n = a0.shape[0]
     if n < 6:
         return 0.0
@@ -777,8 +841,8 @@ def _split_half_cross_corr(a0: np.ndarray, b0: np.ndarray, seed: int = 0) -> flo
         sb = np.where(xb_tr.std(axis=0, keepdims=True) > 1e-12, xb_tr.std(axis=0, keepdims=True), 1.0)
         za_tr, zb_tr = (xa_tr - ma) / sa, (xb_tr - mb) / sb
         za_te, zb_te = (xa_te - ma) / sa, (xb_te - mb) / sb
-        ua, sva, vta = np.linalg.svd(za_tr, full_matrices=False)
-        ub, svb, vtb = np.linalg.svd(zb_tr, full_matrices=False)
+        ua, sva, vta = _svd(za_tr, use_cuda=use_cuda)
+        ub, svb, vtb = _svd(zb_tr, use_cuda=use_cuda)
         if sva.size == 0 or svb.size == 0 or sva[0] <= 1e-12 or svb[0] <= 1e-12:
             return 0.0
         s2a, s2b = sva * sva, svb * svb
@@ -786,7 +850,7 @@ def _split_half_cross_corr(a0: np.ndarray, b0: np.ndarray, seed: int = 0) -> flo
         lb = max(1e-8, 0.10 * float(np.median(s2b[s2b > 1e-12])))
         wa_s = sva / np.sqrt(s2a + la)
         wb_s = svb / np.sqrt(s2b + lb)
-        uc, _, vtc = np.linalg.svd((ua * wa_s[None, :]).T @ (ub * wb_s[None, :]), full_matrices=False)
+        uc, _, vtc = _svd((ua * wa_s[None, :]).T @ (ub * wb_s[None, :]), use_cuda=use_cuda)
         dir_a = vta.T @ ((wa_s / np.maximum(sva, 1e-12)) * uc[:, 0])
         dir_b = vtb.T @ ((wb_s / np.maximum(svb, 1e-12)) * vtc[0, :])
         pa = za_te @ dir_a
@@ -800,7 +864,7 @@ def _split_half_cross_corr(a0: np.ndarray, b0: np.ndarray, seed: int = 0) -> flo
     return max(0.0, 0.5 * (_orient(a0[ia], b0[ia], a0[ib], b0[ib]) + _orient(a0[ib], b0[ib], a0[ia], b0[ia])))
 
 
-def _top_canonical_corr(a: Any, b: Any, *, seed: int = 0) -> float:
+def _top_canonical_corr(a: Any, b: Any, *, seed: int = 0, use_cuda: bool = False) -> float:
     a_d = dense_probe_2d(a, max_rows=int(a.shape[0]), max_cols=512) if is_sparse_matrix(a) else a
     b_d = dense_probe_2d(b, max_rows=int(b.shape[0]), max_cols=512) if is_sparse_matrix(b) else b
     common_fin = np.isfinite(a_d).all(axis=1) & np.isfinite(b_d).all(axis=1)
@@ -810,14 +874,14 @@ def _top_canonical_corr(a: Any, b: Any, *, seed: int = 0) -> float:
         a_use, b_use = a_d, b_d
     al, bl = _lift_for_alignment(a_use), _lift_for_alignment(b_use)
     if (al.shape[1] + bl.shape[1]) > max(4, int(0.20 * al.shape[0])):
-        return _split_half_cross_corr(al, bl, seed=seed)
+        return _split_half_cross_corr(al, bl, seed=seed, use_cuda=use_cuda)
     a0 = al - al.mean(axis=0, keepdims=True)
     b0 = bl - bl.mean(axis=0, keepdims=True)
-    qa, _ = np.linalg.qr(a0, mode="reduced")
-    qb, _ = np.linalg.qr(b0, mode="reduced")
+    qa, _ = _qr(a0, use_cuda=use_cuda)
+    qb, _ = _qr(b0, use_cuda=use_cuda)
     if qa.size == 0 or qb.size == 0:
         return 0.0
-    svals = np.linalg.svd(qa.T @ qb, compute_uv=False)
+    svals = _svd(qa.T @ qb, compute_uv=False, use_cuda=use_cuda)
     return float(np.clip(svals[0], 0.0, 1.0)) if svals.size else 0.0
 
 
@@ -845,8 +909,10 @@ def run_v01_alignment(
     *,
     seed: int = 42,
     holdout_groups: Any | None = None,
+    device: str = "auto",
 ) -> ValidityCheck:
     """V01: Verify row-to-row co-observation alignment against a deranged-row permutation null."""
+    use_cuda = _use_cuda(device)
     names = list(observers.keys())
     n_rows = next(iter(observers.values())).shape[0]
     if len(names) < 2:
@@ -868,9 +934,9 @@ def run_v01_alignment(
     for i in range(len(names)):
         for j in range(i + 1, len(names)):
             xi, xj = observers[names[i]], observers[names[j]]
-            aligned_corrs.append(_top_canonical_corr(xi, xj, seed=seed))
+            aligned_corrs.append(_top_canonical_corr(xi, xj, seed=seed, use_cuda=use_cuda))
             perm = _deranged_perm(n_rows, rng, holdout_groups=holdout_groups)
-            shuffled_corrs.append(_top_canonical_corr(xi, xj[perm], seed=seed))
+            shuffled_corrs.append(_top_canonical_corr(xi, xj[perm], seed=seed, use_cuda=use_cuda))
 
     margins = np.asarray(aligned_corrs, dtype=np.float64) - np.asarray(shuffled_corrs, dtype=np.float64)
     best_idx = int(np.argmax(margins))
@@ -1210,7 +1276,7 @@ def run_v04_sink_scrub(
         mode = ospec.scrub_sink if ospec is not None else False
         has_nan = bool(np.isnan(arr).any())
         probe_tr = _diag_fill(dense_probe_2d(arr[train_idx], max_rows=2048, max_cols=512))
-        svals = np.linalg.svd(probe_tr, compute_uv=False)
+        svals = _svd(probe_tr, compute_uv=False, use_cuda=_use_cuda(spec.backend))
         energy = float(np.sum(svals**2))
         top_frac = float((svals[0] ** 2) / energy) if (energy > 0 and svals.size > 0) else 0.0
         sink_fractions[name] = round(top_frac, 4)

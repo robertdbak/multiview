@@ -13,6 +13,7 @@ import BookEntityTab from './components/tabs/BookEntityTab.vue'
 import SentenceRadarTab from './components/tabs/SentenceRadarTab.vue'
 import LongContextTab from './components/tabs/LongContextTab.vue'
 import AlignmentSafetyTab from './components/tabs/AlignmentSafetyTab.vue'
+import LiveTelemetryTab from './components/tabs/LiveTelemetryTab.vue'
 
 const TABS = [
   { id: 'tomogram', label: '1. All-Layer Tomogram', component: TomogramTab },
@@ -22,6 +23,7 @@ const TABS = [
   { id: 'book', label: '5. Book Coreference Microscope', component: BookEntityTab },
   { id: 'radar', label: '6. Sentence Epistemic Radar', component: SentenceRadarTab },
   { id: 'longctx', label: '7. Long-Context & Pontryagin Horizon (256 → 128K)', component: LongContextTab },
+  { id: 'telemetry', label: '8. Live Generation & Space Discovery', component: LiveTelemetryTab },
 ]
 
 const activeTab = ref('tomogram')

@@ -1347,6 +1347,7 @@ class ModelLayerViews:
     mu_layers: Dict[int, np.ndarray]
     A_layers: Dict[int, np.ndarray]
     dyn_basis: Dict[int, np.ndarray] = field(default_factory=dict)
+    sink_basis: Dict[int, np.ndarray] = field(default_factory=dict)
     B_layers: Dict[int, np.ndarray] = field(default_factory=dict)
     diag_var_layers: Dict[int, np.ndarray] = field(default_factory=dict)
     end_layers: List[int] = field(default_factory=list)
@@ -1405,6 +1406,25 @@ class ModelLayerViews:
             self._wls_cache[il] = (key, _woodbury_wls_filter(A_l, B_l, d_l))
         return self._wls_cache[il][1]
 
+    def scrub_layer_rows(
+        self,
+        layer: int,
+        rows: Union[np.ndarray, torch.Tensor],
+    ) -> Union[np.ndarray, torch.Tensor]:
+        """Project `rows` `(..., D_l)` off the calibrated spatial/positional `sink_basis[layer]` if present."""
+        il = int(layer)
+        sb = self.sink_basis.get(il)
+        if sb is None or len(sb) == 0:
+            return rows
+        if isinstance(rows, torch.Tensor):
+            sb_t = torch.as_tensor(sb, dtype=torch.float32, device=rows.device)
+            rf = rows.float()
+            out = rf - (rf @ sb_t.T) @ sb_t
+            return out.to(rows.dtype)
+        arr = np.asarray(rows, dtype=np.float64)
+        sb64 = np.asarray(sb, dtype=np.float64)
+        return arr - (arr @ sb64.T) @ sb64
+
     def read_shared_wls(
         self,
         layer: int,
@@ -1412,6 +1432,7 @@ class ModelLayerViews:
         baseline_row: Optional[np.ndarray] = None,
         *,
         clip_sinks: bool = True,
+        scrub_sinks: bool = True,
     ) -> np.ndarray:
         il = int(layer)
         x = rows.detach().float().cpu().numpy() if isinstance(rows, torch.Tensor) else np.asarray(rows, dtype=np.float64)
@@ -1428,14 +1449,19 @@ class ModelLayerViews:
             scale = np.minimum(1.0, cap / np.maximum(norms, 1e-8))
             x = x * scale[:, None]
         origin = self.mu_layers[il] if baseline_row is None else np.asarray(baseline_row, dtype=np.float64)
+        xc = x - origin
+        if scrub_sinks and il in self.sink_basis and len(self.sink_basis[il]):
+            xc = project_off(xc, self.sink_basis[il])
         W = self.wls_filter(il)
-        return (x - origin) @ W.T
+        return xc @ W.T
 
-    def core_to_layer_map(self, layer: int, *, use_nullspace: bool = True) -> np.ndarray:
+    def core_to_layer_map(self, layer: int, *, use_nullspace: bool = True, scrub_sinks: bool = True) -> np.ndarray:
         il = int(layer)
         C = self.A_layers[il].T.astype(np.float64)
         if use_nullspace and il in self.dyn_basis and len(self.dyn_basis[il]):
             C = project_off(C, self.dyn_basis[il])
+        if scrub_sinks and il in self.sink_basis and len(self.sink_basis[il]):
+            C = project_off(C, self.sink_basis[il])
         return C
 
     def content_layer_subspaces(self, core: SharedCore) -> Dict[int, np.ndarray]:
@@ -1904,6 +1930,7 @@ class ModelLayerViews:
                 "mu_layers": {int(l): torch.as_tensor(np.asarray(v, dtype=np.float64)) for l, v in self.mu_layers.items()},
                 "A_layers": {int(l): torch.as_tensor(np.asarray(v, dtype=np.float64)) for l, v in self.A_layers.items()},
                 "dyn_basis": {int(l): torch.as_tensor(np.asarray(v, dtype=np.float64)) for l, v in self.dyn_basis.items()},
+                "sink_basis": {int(l): torch.as_tensor(np.asarray(v, dtype=np.float64)) for l, v in self.sink_basis.items()},
                 "B_layers": {int(l): torch.as_tensor(np.asarray(v, dtype=np.float64)) for l, v in self.B_layers.items()},
                 "diag_var_layers": {int(l): torch.as_tensor(np.asarray(v, dtype=np.float64)) for l, v in self.diag_var_layers.items()},
                 "r2_by_layer": {int(l): float(v) for l, v in self.r2_by_layer.items()},
@@ -2025,6 +2052,7 @@ class ModelLayerViews:
             mu_layers={int(l): _np64(v) for l, v in blob["mu_layers"].items()},
             A_layers={int(l): _np64(v) for l, v in blob["A_layers"].items()},
             dyn_basis={int(l): _np64(v) for l, v in blob.get("dyn_basis", {}).items()},
+            sink_basis={int(l): _np64(v) for l, v in blob.get("sink_basis", {}).items()},
             B_layers={int(l): _np64(v) for l, v in blob.get("B_layers", {}).items()},
             diag_var_layers={int(l): _np64(v) for l, v in blob.get("diag_var_layers", {}).items()},
             end_layers=[int(l) for l in blob.get("end_layers", [])],
@@ -3449,6 +3477,8 @@ class ChartPlan:
     total_steps: Optional[int] = None
     apply_camera_scale: bool = True
     apply_camera_tail: bool = True
+    spatial_mask: Optional[Any] = None
+    direct_layer_deltas: Optional[Mapping[int, Any]] = None
 
 
 def _calibrate_du_norm(
@@ -3849,7 +3879,34 @@ def compile_chart_plan(
         elif m_name in dial_amb_filters:
             wls_meters[m_name] = (dial_amb_filters[m_name], 1.0)
 
-    steered_set = {il for ls_tup in chart_groups for il in ls_tup}
+    direct_map_t: Dict[int, torch.Tensor] = {}
+    if plan.direct_layer_deltas:
+        for k_l, v_d in plan.direct_layer_deltas.items():
+            il_d = int(k_l)
+            arr_d = v_d.detach().float().cpu().numpy() if isinstance(v_d, torch.Tensor) else np.asarray(v_d, dtype=np.float64)
+            arr_2d = np.atleast_2d(arr_d).astype(np.float64)
+            if il_d in cam_dev.dyn_basis and len(cam_dev.dyn_basis[il_d]):
+                arr_2d = project_off(arr_2d, cam_dev.dyn_basis[il_d])
+            if il_d in cam_dev.sink_basis and len(cam_dev.sink_basis[il_d]):
+                arr_2d = project_off(arr_2d, cam_dev.sink_basis[il_d])
+            if il_d in content_subs and len(content_subs[il_d]):
+                arr_2d = project_off(arr_2d, content_subs[il_d])
+            direct_map_t[il_d] = torch.as_tensor(arr_2d, dtype=torch.float32, device=dev)
+
+    static_mask_t: Optional[torch.Tensor] = None
+    live_mask_fn: Optional[Callable[[int, int, torch.Tensor], Any]] = None
+    if plan.spatial_mask is not None:
+        if callable(plan.spatial_mask):
+            live_mask_fn = plan.spatial_mask
+        else:
+            m_arr = (
+                plan.spatial_mask.detach().float().cpu().numpy()
+                if isinstance(plan.spatial_mask, torch.Tensor)
+                else np.asarray(plan.spatial_mask, dtype=np.float32)
+            )
+            static_mask_t = torch.as_tensor(m_arr.reshape(-1, 1), dtype=torch.float32, device=dev).clamp(0.0, 1.0)
+
+    steered_set = {il for ls_tup in chart_groups for il in ls_tup} | set(direct_map_t.keys())
     corridor_set = {int(c[0]) for c in corridors}
     guard_res_set = (
         {int(l) for l in plan.guard.off_manifold_max.keys()}
@@ -3862,7 +3919,8 @@ def compile_chart_plan(
         else set()
     )
     read_set = ({crl} if plan.read_mode == "chart" else ({rl} if rl in cam_dev.A_layers else set())) if plan.read else set()
-    active_layers = sorted(steered_set | corridor_set | guard_res_set | cguard_set | read_set | ({crl} if chart_groups else set()))
+    mask_read_set = {crl} if (live_mask_fn is not None and bool(getattr(live_mask_fn, "needs_read_layer", False))) else set()
+    active_layers = sorted(steered_set | corridor_set | guard_res_set | cguard_set | read_set | mask_read_set | ({crl} if chart_groups else set()))
 
     history: Dict[int, Dict[str, float]] = {}
     state: Dict[str, Any] = {
@@ -4032,10 +4090,27 @@ def compile_chart_plan(
         state["step"] = None
         state["rows_n"] = 0
         state["encoded_step"] = None
+        state["mask_step"] = None
+        state["mask_vec"] = None
         if from_step is not None:
             cutoff = int(from_step)
             for k_s in [s for s in list(history.keys()) if int(s) >= cutoff]:
                 del history[k_s]
+
+    def _resolve_spatial_gate(istep: int, il: int, rows: torch.Tensor) -> Optional[torch.Tensor]:
+        target_n = int(rows.shape[0])
+        if static_mask_t is not None:
+            return _match_rows(static_mask_t, target_n).to(rows.device)
+        if live_mask_fn is not None:
+            if state.get("mask_step") != istep or state.get("mask_vec") is None:
+                raw_m = live_mask_fn(istep, il, rows)
+                if raw_m is None:
+                    return None
+                m_t = raw_m.float() if isinstance(raw_m, torch.Tensor) else torch.as_tensor(np.asarray(raw_m, dtype=np.float32), device=dev)
+                state["mask_vec"] = m_t.reshape(-1, 1).clamp(0.0, 1.0).to(dev)
+                state["mask_step"] = istep
+            return _match_rows(state["mask_vec"], target_n).to(rows.device)
+        return None
 
     @torch.no_grad()
     def edit_fn(step: int, layer: int, rows: torch.Tensor) -> torch.Tensor:
@@ -4043,6 +4118,8 @@ def compile_chart_plan(
         istep = int(step)
         if il == crl and chart_groups:
             _compute_step_ds(istep, rows, source_layer=crl)
+        if il == crl and live_mask_fn is not None and bool(getattr(live_mask_fn, "needs_read_layer", False)):
+            _ = _resolve_spatial_gate(istep, il, rows)
 
         if il not in steered_set and il not in corridor_set and il not in guard_res_set:
             _record_read(istep, il, rows)
@@ -4055,12 +4132,15 @@ def compile_chart_plan(
                 _compute_step_ds(istep, rows, source_layer=il)
 
         out = rows
+        gate_t = _resolve_spatial_gate(istep, il, rows) if (static_mask_t is not None or live_mask_fn is not None) else None
         ds_groups = state["ds_groups"]
         if state["step"] == istep and (int(state["rows_n"]) == rows.shape[0] or state.get("encoded_step") == istep) and il in c2l:
             for ls_tup, (ds, grp_floor, grp_band) in ds_groups.items():
                 if il in ls_tup:
                     ds_use = _match_rows(ds, int(rows.shape[0]))
                     dh_grp = (ds_use.to(dev) @ c2l[il]).to(rows.device)
+                    if gate_t is not None:
+                        dh_grp = dh_grp * gate_t
                     out = apply_layer_displacement(
                         out,
                         dh_grp,
@@ -4072,6 +4152,23 @@ def compile_chart_plan(
                         pull=float(plan.pull),
                         sink_mult=float(cam_dev.sink_mult),
                     )
+        if il in direct_map_t and istep >= int(plan.start):
+            p_mult = float(plan_sched(istep)) if plan_sched is not None else 1.0
+            if abs(p_mult) > 1e-9:
+                dh_dir = (_match_rows(direct_map_t[il], int(rows.shape[0])) * (p_mult * s_mult)).to(rows.device)
+                if gate_t is not None:
+                    dh_dir = dh_dir * gate_t
+                out = apply_layer_displacement(
+                    out,
+                    dh_dir,
+                    feedback_regime=fb_regime,
+                    norm_regime=norm_regime,
+                    layer_baseline=layer_bases_t.get(il),
+                    floor=bool(plan.floor),
+                    band=float(plan.band),
+                    pull=float(plan.pull),
+                    sink_mult=float(cam_dev.sink_mult),
+                )
         out = _apply_corridors_and_guard(il, out)
         _record_read(istep, il, out)
         return out
@@ -4544,7 +4641,18 @@ def teach_image_direction(
         _NEUTRAL_TEACH_CACHE[cache_key] = (n0, pils0)
 
     n1, pils1 = _capture_pass(tgt_clean, want_pil=(perceiver is not None))
-    l_stats = fit_states(n0, n1, layers=cap_layers, settle=0, k_ot=1)
+    if views.sink_basis:
+        n0_use = {
+            l: [views.scrub_layer_rows(l, a) for a in seq] if l in views.sink_basis else seq
+            for l, seq in n0.items()
+        }
+        n1_use = {
+            l: [views.scrub_layer_rows(l, a) for a in seq] if l in views.sink_basis else seq
+            for l, seq in n1.items()
+        }
+    else:
+        n0_use, n1_use = n0, n1
+    l_stats = fit_states(n0_use, n1_use, layers=cap_layers, settle=0, k_ot=1)
 
     dial_du = None
     if perceiver is not None and pils0 and pils1:

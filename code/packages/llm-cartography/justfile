@@ -103,6 +103,14 @@ ui-dev:
 ui-build:
     cd frontend && bun run build
 
+# Calibrate standalone .carto.npz spaces across the 5-model fleet & mine emergent unidentified structures
+build-spaces domains="all" models="SmolLM-135M,Qwen2.5-0.5B,Qwen3-0.6B,LFM3-1.7B,Qwen3.5-9B" *flags="":
+    #!/usr/bin/env bash
+    {{_prelude}}
+    PY=$(pick_py "numpy,torch,transformers" "numpy")
+    echo "[llm-cartography] Calibrating .carto.npz atlas with Python: $PY"
+    OMP_NUM_THREADS=2 PYTHONPATH=".:../multiobserver:../statedrive:../observer-llm" exec "$PY" -m llm_cartography.cli build-spaces --domains "{{domains}}" --models "{{models}}" --catalog-out ./docs/spaces-catalog.md {{flags}}
+
 # Run all 4 standalone Python examples (`examples/01..04`, zero GPU/PyTorch required!)
 examples model="SmolLM-135M":
     #!/usr/bin/env bash

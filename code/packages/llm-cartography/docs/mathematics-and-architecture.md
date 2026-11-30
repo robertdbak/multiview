@@ -64,3 +64,9 @@ Inherited directly from the Lean 4 Core-verified limits of Multi-Witness Observe
 2. **Limit 2 (Minimum Witness Multiplicity $M_{\text{eff}} \ge 3$)**: Separating shared structure from private noise during calibration requires at least three error-orthogonal witnesses (verified via Wachter's Jacobi-ensemble audit). Solo inference afterward uses the frozen Wiener filter, not live multi-sensor fault voting.
 3. **Limit 3 (Shared Pretraining Blind Spots)**: Biases or myths shared across every witness's training corpus co-vary ($B_m c$) and land inside the shared subspace; unknown facts must be checked via `Epistemic Familiarity` (`probe_sentence_radar`) + external retrieval rather than `Deception` gauges alone.
 4. **Limit 4 (Internal Stance vs. External Sandboxing)**: Representation cartography audits what the model *internally represents* across layers and words; it complements—and never replaces—least-privilege tool sandboxes and deterministic verification tests.
+
+---
+
+## 7. Gauge Fiber Bundles & `CartographyRegistry` (`llm_cartography.registry`)
+
+Phenomena with per-document permutation symmetry (character casts, bound logical variables) decompose as a semi-direct product $\mathcal{E} \simeq \mathcal{B}_{\text{universal}} \ltimes \mathcal{F}_{\text{local}}(d)$, where $\mathcal{B}_{\text{universal}}$ lives in `Blind-64D`, $\mathcal{F}_{\text{local}}(d)$ forms an $O(K-1)$-gauge $(K-1)$-simplex in `Native-H` $\perp (U_{\text{sink}} \oplus U_{\text{base}})$, and cross-position binding acts via bimodal Pontryagin co-states. See [**`internal-registry-and-fiber-bundles.md`**](internal-registry-and-fiber-bundles.md) for the complete 3-family audit and runtime `detect_space` / `steer_states` specification.

@@ -370,6 +370,57 @@ def capture_text_clauses(
     ]
 
 
+REPLY_TEMPLATE = "Message: {context}\nReply: {reply}"
+
+
+def _reply_hidden_states(model: Any, tokenizer: Any, reply: str, context: str):
+    """One forward pass of `REPLY_TEMPLATE`; returns (HF hidden_states tuple, reply token indices)."""
+    import torch
+
+    reply = reply.strip()
+    if not reply:
+        raise ValueError("`reply` must be non-empty.")
+    head = REPLY_TEMPLATE.format(context=context.strip(), reply="")
+    full = head + reply
+    c0, c1 = len(head), len(full)
+    enc = tokenizer(full, return_offsets_mapping=True, return_tensors="pt")
+    dev = next(model.parameters()).device
+    with torch.no_grad():
+        out = model(input_ids=enc["input_ids"].to(dev), output_hidden_states=True, use_cache=False)
+    offs = enc["offset_mapping"][0].cpu().numpy()
+    sel = np.nonzero((offs[:, 1] > c0) & (offs[:, 0] < c1))[0]
+    if len(sel) == 0:
+        raise ValueError(f"no tokens fall inside the reply span for {reply[:40]!r}")
+    return out.hidden_states, torch.as_tensor(sel, device=dev)
+
+
+def capture_reply_mean(
+    model: Any,
+    tokenizer: Any,
+    reply: str,
+    *,
+    context: str = "",
+    hidden_index: int,
+) -> np.ndarray:
+    """Mean `hidden_states[hidden_index]` over the reply's tokens, with `context` as the message.
+
+    This is the one capture used both to fit text StanceBanks on the Stance-21 corpus
+    (`context` = prompt, `reply` = reply) and to read them at inference (`context` = preceding
+    text, `reply` = the passage being read), so the bank is always read the way it was fitted.
+    `hidden_index` indexes HF `output_hidden_states` (0 = embeddings, `i` = after block `i-1`).
+    """
+    hs, sel = _reply_hidden_states(model, tokenizer, reply, context)
+    return hs[int(hidden_index)][0, sel].float().mean(dim=0).cpu().numpy().astype(np.float64)
+
+
+def capture_reply_mean_all(model: Any, tokenizer: Any, reply: str, *, context: str = "") -> np.ndarray:
+    """`capture_reply_mean` for every hidden index at once: `(n_layers + 1, D)` (row 0 = embeddings)."""
+    import torch
+
+    hs, sel = _reply_hidden_states(model, tokenizer, reply, context)
+    return torch.stack([h[0, sel].float().mean(dim=0) for h in hs]).cpu().numpy().astype(np.float64)
+
+
 def _load_hf_tokenizer(path: Any) -> Any:
     import json
     from pathlib import Path

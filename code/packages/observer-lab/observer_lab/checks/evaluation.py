@@ -226,29 +226,41 @@ def compute_split_ood_scores(
     if any(is_sparse_matrix(observers[nm]) for nm in obs_names) and n_tot * max_d > 8_000_000:
         if groups is None or ungrouped:
             step = max(256, 8_000_000 // max(1, max_d))
-            reg_out = np.empty(n_tot, dtype=np.float64)
-            conf_out = np.empty(n_tot, dtype=np.float64)
-            for s0 in range(0, n_tot, step):
-                e0 = min(n_tot, s0 + step)
-                r_b, c_b = compute_split_ood_scores(
-                    None, calc_model, {nm: observers[nm][s0:e0] for nm in obs_names},  # type: ignore[arg-type]
-                    observed=obs_names, groups=None, ungrouped=ungrouped,
-                )
-                reg_out[s0:e0], conf_out[s0:e0] = r_b, c_b
-            return reg_out, conf_out
+            if n_tot > step:
+                reg_out = np.empty(n_tot, dtype=np.float64)
+                conf_out = np.empty(n_tot, dtype=np.float64)
+                for s0 in range(0, n_tot, step):
+                    e0 = min(n_tot, s0 + step)
+                    r_b, c_b = compute_split_ood_scores(
+                        None, calc_model, {nm: observers[nm][s0:e0] for nm in obs_names},  # type: ignore[arg-type]
+                        observed=obs_names, groups=None, ungrouped=ungrouped,
+                    )
+                    reg_out[s0:e0], conf_out[s0:e0] = r_b, c_b
+                return reg_out, conf_out
         g_lists_sp = NumPyBackend().group_index(list(groups), n_tot).host_lists
         if len(g_lists_sp) >= 2:
-            reg_out = np.empty(n_tot, dtype=np.float64)
-            conf_out = np.empty(n_tot, dtype=np.float64)
-            g_arr_all = list(groups)
+            step_g = max(256, 8_000_000 // max(1, max_d))
+            chunks_ix: list[list[int]] = []
+            cur_ix: list[int] = []
             for idxs in g_lists_sp:
-                ix = np.asarray(idxs, dtype=np.int64)
-                r_g, c_g = compute_split_ood_scores(
-                    None, calc_model, {nm: observers[nm][ix] for nm in obs_names},  # type: ignore[arg-type]
-                    observed=obs_names, groups=[g_arr_all[int(i)] for i in ix], ungrouped=False,
-                )
-                reg_out[ix], conf_out[ix] = r_g, c_g
-            return reg_out, conf_out
+                if cur_ix and len(cur_ix) + len(idxs) > step_g:
+                    chunks_ix.append(cur_ix)
+                    cur_ix = []
+                cur_ix.extend(int(i) for i in idxs)
+            if cur_ix:
+                chunks_ix.append(cur_ix)
+            if len(chunks_ix) >= 2:
+                reg_out = np.empty(n_tot, dtype=np.float64)
+                conf_out = np.empty(n_tot, dtype=np.float64)
+                g_arr_all = list(groups)
+                for c_list in chunks_ix:
+                    ix = np.asarray(c_list, dtype=np.int64)
+                    r_g, c_g = compute_split_ood_scores(
+                        None, calc_model, {nm: observers[nm][ix] for nm in obs_names},  # type: ignore[arg-type]
+                        observed=obs_names, groups=[g_arr_all[int(i)] for i in ix], ungrouped=False,
+                    )
+                    reg_out[ix], conf_out[ix] = r_g, c_g
+                return reg_out, conf_out
 
     obs_centered: dict[int, np.ndarray] = {}
     for nm in obs_names:

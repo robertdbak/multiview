@@ -40,10 +40,34 @@ from .long_context import (
     solo_layer_tch_curve,
     summarize_pontryagin_density,
 )
+from .neurons import (
+    NEURON_ATTRIBUTION_REFERENCES,
+    classify_single_neuron_role,
+    compute_geva_value_vocab_readout,
+    find_gurnee_universal_neuron_twins,
+    summarize_voita_neuron_taxonomy,
+)
 from .pontryagin import (
     PontryaginManifoldFlow,
     PontryaginTransverseAtlas,
     TransversalityAudit,
+)
+from .registry import (
+    CartographyRegistry,
+    ModelLayerCard,
+    SpaceCard,
+    model_family,
+    validate_witness_triad,
+)
+from .space_io import (
+    FORMAT_VERSION,
+    VALID_GROUNDING_STATUSES,
+    discover_space_files,
+    load_space_carto_npz,
+    load_space_manifest_only,
+    load_space_model_payload,
+    load_space_shared_payload,
+    save_space_carto_npz,
 )
 from .tomography import (
     FastDualZCA,
@@ -79,13 +103,19 @@ __version__ = "0.2.0"
 
 __all__ = [
     "ALIGNMENT_GAUGE_SPECS",
+    "CartographyRegistry",
     "Eq1ExternalGlassesBank",
     "FastDualZCA",
     "LLMCartography",
+    "ModelLayerCard",
+    "NEURON_ATTRIBUTION_REFERENCES",
     "ObserverPrescription",
     "PontryaginManifoldFlow",
     "PontryaginTransverseAtlas",
+    "SpaceCard",
     "TransversalityAudit",
+    "model_family",
+    "validate_witness_triad",
     "align_multiobserver_views",
     "align_witness_to_shared_frame",
     "auroc_batched",
@@ -103,10 +133,13 @@ __all__ = [
     "build_book_demo_passages",
     "build_custom_concept_presets",
     "canonical_real_skew_schur",
+    "classify_single_neuron_role",
     "compose_linear_blind_lens",
+    "compute_geva_value_vocab_readout",
     "dual_ridge_predict",
     "evaluate_manifold_vs_linear_steering",
     "export_standalone_html_report",
+    "find_gurnee_universal_neuron_twins",
     "fit_alignment_radar_weights",
     "fit_sink_entropy_law",
     "fit_sink_scrubber_subspace",
@@ -127,4 +160,5 @@ __all__ = [
     "standardize_cols",
     "summarize_alignment_verdict",
     "summarize_pontryagin_density",
+    "summarize_voita_neuron_taxonomy",
 ]

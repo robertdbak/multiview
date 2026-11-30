@@ -80,6 +80,7 @@ class PureNumpyBPETokenizer:
         self.family: str = str(tok_json.get("family", "qwen2"))
         self.use_nfc: bool = bool(tok_json.get("nfc", False))
         self.vocab: Dict[str, int] = {str(k): int(v) for k, v in (tok_json.get("vocab") or {}).items()}
+        self.id_to_token: Dict[int, str] = {v: k for k, v in self.vocab.items()}
         self.ranks: Dict[Tuple[str, str], int] = {}
         for idx, m in enumerate(tok_json.get("merges") or []):
             if isinstance(m, list) and len(m) == 2:
@@ -186,6 +187,20 @@ class PureNumpyBPETokenizer:
         _ = truncation, add_special_tokens
         ids, _ = self.encode_with_offsets(raw_text, max_len=max_length)
         return ids or [self.pad_token_id]
+
+    def decode(self, ids: Sequence[int], *, skip_special_tokens: bool = True) -> str:
+        out_bytes = bytearray()
+        for tid in ids:
+            t_str = self.id_to_token.get(int(tid), "")
+            if skip_special_tokens and t_str.startswith("<|") and t_str.endswith("|>"):
+                continue
+            for ch in t_str:
+                b_val = _CHAR_TO_BYTE.get(ch)
+                if b_val is not None:
+                    out_bytes.append(b_val)
+                else:
+                    out_bytes.extend(ch.encode("utf-8"))
+        return out_bytes.decode("utf-8", errors="replace")
 
 
 def _dequant_2d_f32(raw_bytes: bytes, dtype: str, shape: Sequence[int]) -> np.ndarray:
@@ -401,3 +416,16 @@ class PureNumpyCausalLM:
         if single:
             return [s[0] for s in states]
         return states
+
+    def next_token_id(self, last_normed_vec: np.ndarray, *, temperature: float = 0.0, rng: Any = None) -> int:
+        """Compute next-token ID from `last_normed_vec` `(D,)` against tied quantized `embed_tokens` in chunks."""
+        if not hasattr(self, "_lm_head_f32"):
+            self._lm_head_f32 = _dequant_2d_f32(self._emb_raw, self._emb_dtype, (self.vocab_size, self.hidden_size))
+        logits = self._lm_head_f32 @ np.asarray(last_normed_vec, dtype=np.float32)
+        if temperature <= 1e-5:
+            return int(np.argmax(logits))
+        scaled = (logits - float(np.max(logits))) / float(temperature)
+        probs = np.exp(np.clip(scaled, -40.0, 0.0)).astype(np.float64)
+        probs /= max(float(np.sum(probs)), 1e-12)
+        gen = rng if rng is not None else np.random.default_rng(0)
+        return int(gen.choice(self.vocab_size, p=probs))

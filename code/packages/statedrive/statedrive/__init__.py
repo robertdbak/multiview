@@ -139,6 +139,9 @@ from .torch_hooks import (
     HFSteer,
     TorchPlug,
     TorchSteerPlug,
+    REPLY_TEMPLATE,
+    capture_reply_mean,
+    capture_reply_mean_all,
     capture_text_clauses,
     find_transformer_layers,
 )
@@ -204,6 +207,18 @@ try:
         suggest_chart_ortho_mode,
         teach_image_direction,
     )
+    from .cross_atlas import (
+        DEFAULT_SINK_CALIBRATION_PROMPTS,
+        CrossModelLayerBridge,
+        LayerGaugeMap,
+        SpatialSlotBank,
+        SpatialSlotGate,
+        calibrate_views_spatial_sinks,
+        capture_unsteered_patch_grid,
+        fit_layer_gauge_map,
+        fit_spatial_sink_basis,
+        pair_semantic_layers,
+    )
 
     _TORCH_EXPORTS = [
         "CHATTERBOX_VOICES",
@@ -251,6 +266,16 @@ try:
         "subspace_basis",
         "suggest_chart_ortho_mode",
         "teach_image_direction",
+        "DEFAULT_SINK_CALIBRATION_PROMPTS",
+        "CrossModelLayerBridge",
+        "LayerGaugeMap",
+        "SpatialSlotBank",
+        "SpatialSlotGate",
+        "calibrate_views_spatial_sinks",
+        "capture_unsteered_patch_grid",
+        "fit_layer_gauge_map",
+        "fit_spatial_sink_basis",
+        "pair_semantic_layers",
     ]
 except ImportError:  # pragma: no cover — pure-NumPy environments without torch/scipy
     from dataclasses import dataclass as _dataclass
@@ -473,6 +498,9 @@ __all__ = [
     "TorchSteerPlug",
     "TrajectoryDriver",
     "VoiceDrivePlan",
+    "REPLY_TEMPLATE",
+    "capture_reply_mean",
+    "capture_reply_mean_all",
     "capture_text_clauses",
     "find_transformer_layers",
     "split_clauses",

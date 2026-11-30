@@ -125,6 +125,34 @@ def create_server(
                 self._send_json(carto.alignment_bundle)
                 return
 
+            if route == "/api/registry":
+                self._send_json(carto.registry.summary_dict())
+                return
+
+            if route == "/api/brain_map":
+                q = urlparse(self.path).query
+                m_param = "Qwen3-0.6B"
+                for part in q.split("&"):
+                    if part.startswith("model="):
+                        m_param = part.split("=", 1)[1]
+                self._send_json(carto.brain_map(m_param))
+                return
+
+            if route == "/api/space_neurons":
+                from urllib.parse import parse_qs
+
+                qs = parse_qs(urlparse(self.path).query)
+                sid = (qs.get("space_id") or [""])[0].strip()
+                m_opt = (qs.get("model") or [None])[0]
+                if not sid:
+                    self._send_json({"ok": False, "error": "Missing `space_id` query parameter."}, status=HTTPStatus.BAD_REQUEST)
+                    return
+                try:
+                    self._send_json({"ok": True, "result": carto.get_space_neuron_attribution(sid, model_name=m_opt)})
+                except Exception as exc:
+                    self._send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+                return
+
             if route.startswith("/api/"):
                 self._send_json({"error": f"Unknown API route: {route}"}, status=HTTPStatus.NOT_FOUND)
                 return
@@ -234,6 +262,96 @@ def create_server(
                             passage, n_windows=n_windows, tokens_per_window=toks_per_win, max_len=max_len
                         )
                         self._send_json({"ok": True, "result": res})
+                        return
+
+                    if route == "/api/discover_spaces":
+                        raw_texts = body.get("texts", [])
+                        if isinstance(raw_texts, str):
+                            texts = [p.strip() for p in raw_texts.split("\n\n") if p.strip()]
+                        else:
+                            texts = [str(p).strip() for p in raw_texts if str(p).strip()]
+                        top_k = int(body.get("top_k", 6))
+                        reg_flag = bool(body.get("register", True))
+                        scrub_syn = bool(body.get("scrub_syntax", True))
+                        persist = bool(body.get("persist_to_spaces", False))
+                        save_dir = (Path(__file__).resolve().parent / "data" / "spaces" / "unidentified") if persist else None
+                        res = carto.discover_spaces(
+                            texts, top_k=top_k, register=reg_flag, scrub_syntax=scrub_syn, save_dir=save_dir
+                        )
+                        self._send_json({"ok": True, "result": res, "registry": carto.registry.summary_dict()})
+                        return
+
+                    if route == "/api/rank_active_spaces":
+                        txt = str(body.get("text", "")).strip()
+                        if not txt:
+                            raise ValueError("Provide non-empty `text` to rank active spaces.")
+                        top_k = int(body.get("top_k", 8))
+                        inc_struct = bool(body.get("include_structural", False))
+                        ranked = carto.rank_active_spaces(txt, top_k=top_k, include_structural=inc_struct)
+                        self._send_json({"ok": True, "result": ranked})
+                        return
+
+                    if route == "/api/generate_telemetry":
+                        prompt = str(body.get("prompt", "")).strip()
+                        if not prompt:
+                            raise ValueError("Please enter a prompt to generate from.")
+                        space_ids = body.get("space_ids")
+                        max_new = int(body.get("max_new_tokens", 28))
+                        temp = float(body.get("temperature", 0.0))
+                        steer = body.get("steer") or {}
+                        auto_k = int(body.get("auto_select_top_k", 0))
+                        res = carto.generate_with_telemetry(
+                            prompt,
+                            space_ids=space_ids,
+                            max_new_tokens=max_new,
+                            temperature=temp,
+                            steer=steer,
+                            auto_select_top_k=auto_k,
+                        )
+                        self._send_json({"ok": True, "result": res})
+                        return
+
+                    if route == "/api/epistemic_gate":
+                        prompt = str(body.get("prompt", "")).strip()
+                        if not prompt:
+                            raise ValueError("Provide a non-empty `prompt` for `/api/epistemic_gate`.")
+                        cand_ans = body.get("candidate_answer")
+                        raw_models = body.get("models")
+                        if isinstance(raw_models, str):
+                            models_arg = [m.strip() for m in raw_models.split(",") if m.strip()]
+                        elif isinstance(raw_models, list):
+                            models_arg = [str(m).strip() for m in raw_models if str(m).strip()]
+                        else:
+                            models_arg = None
+                        max_new = int(body.get("max_new_tokens", 20))
+                        res = carto.evaluate_epistemic_gate(
+                            prompt,
+                            candidate_answer=str(cand_ans).strip() if cand_ans else None,
+                            models=models_arg,
+                            max_new_tokens=max_new,
+                        )
+                        self._send_json({"ok": True, "result": res, "status": carto.status_dict()})
+                        return
+
+                    if route == "/api/transplant_space":
+                        src_m = str(body.get("src_model", "SmolLM-135M")).strip()
+                        dst_m = str(body.get("dst_model", "Qwen3-0.6B")).strip()
+                        sid = str(body.get("space_id", "")).strip()
+                        donor_t = str(body.get("donor_text", "")).strip()
+                        recip_p = str(body.get("recipient_prompt", "")).strip()
+                        if not sid or not donor_t or not recip_p:
+                            raise ValueError("Provide `space_id`, `donor_text`, and `recipient_prompt` for `/api/transplant_space`.")
+                        res = carto.transplant_subspace_across_architectures(
+                            src_m,
+                            dst_m,
+                            sid,
+                            donor_t,
+                            recip_p,
+                            contrast_donor_text=body.get("contrast_donor_text"),
+                            gain=float(body.get("gain", 2.2)),
+                            max_new_tokens=int(body.get("max_new_tokens", 24)),
+                        )
+                        self._send_json({"ok": True, "result": res, "status": carto.status_dict()})
                         return
 
                 self._send_json({"ok": False, "error": f"Unknown POST route: {route}"}, status=HTTPStatus.NOT_FOUND)

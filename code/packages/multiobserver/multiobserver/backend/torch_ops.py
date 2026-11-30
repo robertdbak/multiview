@@ -479,6 +479,8 @@ class TorchBackend(ArrayBackend):
         return torch.linalg.solve_triangular(a, b, upper=upper)
 
     def pinv(self, a: Any, rcond: float = 1e-12) -> torch.Tensor:
+        if a.is_cuda and not a.requires_grad and a.dtype == torch.float64 and a.ndim == 2 and min(a.shape) >= 512:
+            return torch.linalg.pinv(a.cpu(), rcond=rcond).to(a.device)
         return torch.linalg.pinv(a, rcond=rcond)
 
     def eigh(self, a: Any) -> tuple[torch.Tensor, torch.Tensor]:
@@ -486,6 +488,24 @@ class TorchBackend(ArrayBackend):
         return res[0], res[1]
 
     def svd(self, a: Any) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        if a.is_cuda and not a.requires_grad and a.dtype == torch.float64 and a.ndim == 2 and min(a.shape) >= 32:
+            a_cpu = a.cpu()
+            try:
+                u_c, s_c, vt_c = torch.linalg.svd(a_cpu, full_matrices=False)
+            except RuntimeError:
+                m, n = a_cpu.shape
+                if m >= n:
+                    evals, v = torch.linalg.eigh(a_cpu.T @ a_cpu)
+                    s_c = torch.sqrt(evals.clamp_min(0.0)).flip(0)
+                    v_desc = v.flip(1)
+                    vt_c = v_desc.T.contiguous()
+                    u_c = a_cpu @ (v_desc / s_c.clamp_min(1e-30).unsqueeze(0))
+                else:
+                    evals, u = torch.linalg.eigh(a_cpu @ a_cpu.T)
+                    s_c = torch.sqrt(evals.clamp_min(0.0)).flip(0)
+                    u_c = u.flip(1).contiguous()
+                    vt_c = (u_c / s_c.clamp_min(1e-30).unsqueeze(0)).T @ a_cpu
+            return u_c.to(a.device), s_c.to(a.device), vt_c.to(a.device)
         res = torch.linalg.svd(a, full_matrices=False)
         return res[0], res[1], res[2]
 

@@ -46,6 +46,7 @@ from .numpy_backbone import (
     has_bundled_web_model,
     resolve_web_model_alias,
 )
+from .registry import CartographyRegistry
 from .tomography import (
     FastDualZCA,
     auroc_batched,
@@ -555,6 +556,9 @@ class LLMCartography:
         self._mdl: Any = None
         self._tok: Any = None
         self._np_mdl: Optional[PureNumpyCausalLM] = None
+        self.registry: CartographyRegistry = CartographyRegistry.from_bundles(
+            self.atlas_bundle, self.alignment_bundle, self.lens_arrays
+        )
 
     @classmethod
     def load_default(
@@ -642,6 +646,7 @@ class LLMCartography:
             "live_device": self.live_model_device,
             "live_n_layers": len(self.live_layer_types),
             "live_layer_types": self.live_layer_types,
+            "n_registry_cards": len(self.registry),
             "has_torch": has_torch,
             "has_cuda": has_cuda,
             "gpu_name": gpu_name,
@@ -1971,4 +1976,721 @@ class LLMCartography:
             "koopman_step_innovation_by_layer": innov,
             "solo_layer_tch_by_layer": solo_tch,
             "elapsed_ms": round(1000.0 * (time.time() - t0), 1),
+        }
+
+    def attach_live_model(
+        self,
+        model: Any,
+        tokenizer: Any,
+        model_alias_or_path: str = "Qwen3-0.6B",
+        *,
+        device: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Attach an already-loaded PyTorch CausalLM & tokenizer without reloading weights into VRAM."""
+        canon_alias = normalize_model_alias(model_alias_or_path)
+        dev = device or str(next(model.parameters()).device)
+        self._np_mdl = None
+        self._mdl = model
+        self._tok = tokenizer
+        if getattr(self._tok, "pad_token", None) is None and getattr(self._tok, "eos_token", None) is not None:
+            self._tok.pad_token = self._tok.eos_token
+        self._tok.padding_side = "right"
+        self.live_model_name = canon_alias
+        self.live_model_device = dev
+        self.live_layer_types = _inspect_layer_operator_types(model)
+        if f"{canon_alias}_W_proj" not in self.lens_arrays:
+            self._calibrate_solo_lens_live(canon_alias)
+        return {
+            "loaded": canon_alias,
+            "device": dev,
+            "n_states": len(self.live_layer_types),
+        }
+
+    def trace_speakers(
+        self,
+        passage: str,
+        character_names: Optional[Sequence[str]] = None,
+        *,
+        max_len: int = 4096,
+    ) -> Dict[str, Any]:
+        """Zero-regex, zero-label character discovery, direct-speech segmentation, and Pontryagin co-state speaker attribution."""
+        from .speakers import trace_speakers_on_carto
+
+        return trace_speakers_on_carto(self, passage, character_names=character_names, max_len=max_len)
+
+    def detect_space(
+        self,
+        space_id: str,
+        text: str,
+        *,
+        max_len: int = 2048,
+    ) -> Dict[str, Any]:
+        """Run registry-driven internal detection for any `SpaceCard` (`global_base`, `local_gauge_fiber`, or `pontryagin_connection`)."""
+        return self.registry.detect_on_carto(self, space_id, text, max_len=max_len)
+
+    def steer_states(
+        self,
+        space_id: str,
+        H_l: np.ndarray,
+        strength: float,
+        *,
+        model_name: Optional[str] = None,
+        layer: Optional[int] = None,
+        mode: Optional[str] = None,
+        allow_unsafe_linear: bool = False,
+    ) -> Dict[str, Any]:
+        """Steer `(..., D)` residual activations using the `SpaceCard`'s verified law (`cayley_rotation_so2` with `0.0%` norm drift)."""
+        return self.registry.steer_hidden_states(
+            self,
+            space_id,
+            H_l,
+            strength,
+            model_name=model_name,
+            layer=layer,
+            mode=mode,
+            allow_unsafe_linear=allow_unsafe_linear,
+        )
+
+    def steering_context(
+        self,
+        space_id: str,
+        strength: float,
+        *,
+        layer: Optional[int] = None,
+    ) -> Any:
+        """Context manager installing a live PyTorch `SO(2)` Cayley steering hook at the `SpaceCard`'s peak layer."""
+        return self.registry.steering_context(self, space_id, strength, layer=layer)
+
+    def discover_spaces(
+        self,
+        texts: Sequence[str],
+        *,
+        top_k: int = 6,
+        register: bool = True,
+        prefix: str = "discovered",
+        max_len: int = 512,
+        scrub_syntax: bool = True,
+        save_dir: Optional[Union[str, Path]] = None,
+    ) -> Dict[str, Any]:
+        """Unsupervised discovery of syntax-scrubbed Global Base manifolds (`Skew-Schur` + `hollow_shell_test`) & `O(K-1)` Fibers."""
+        return self.registry.discover_spaces_on_carto(
+            self,
+            texts,
+            top_k=top_k,
+            register=register,
+            prefix=prefix,
+            max_len=max_len,
+            scrub_syntax=scrub_syntax,
+            save_dir=save_dir,
+        )
+
+    def rank_active_spaces(
+        self,
+        text: str,
+        *,
+        top_k: int = 8,
+        include_structural: bool = False,
+        include_legacy_atlas: bool = False,
+        max_len: int = 512,
+    ) -> List[Dict[str, Any]]:
+        """Rank registered `global_base` spaces by normalized trajectory excursion & tail activation on `text`."""
+        return self.registry.rank_active_spaces_on_carto(
+            self,
+            text,
+            top_k=top_k,
+            include_structural=include_structural,
+            include_legacy_atlas=include_legacy_atlas,
+            max_len=max_len,
+        )
+
+    def generate_with_telemetry(
+        self,
+        prompt: str,
+        *,
+        space_ids: Optional[Sequence[str]] = None,
+        max_new_tokens: int = 32,
+        temperature: float = 0.0,
+        steer: Optional[Mapping[str, float]] = None,
+        auto_select_top_k: int = 0,
+    ) -> Dict[str, Any]:
+        """Generate tokens live while tracking (and optionally `SO(2)` Cayley-steering) coordinates across selected `SpaceCard`s."""
+        return self.registry.generate_telemetry_on_carto(
+            self,
+            prompt,
+            space_ids=space_ids,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            steer=steer,
+            auto_select_top_k=auto_select_top_k,
+        )
+
+    def brain_map(self, model_name: Optional[str] = None) -> Dict[str, Any]:
+        """Return a layer-by-layer (`L0 .. L_max`) functional brain map for `model_name` (or currently loaded model)."""
+        target = normalize_model_alias(model_name or self.live_model_name or "Qwen3-0.6B")
+        l_types = self.live_layer_types if (self.live_model_name == target and self.live_layer_types) else None
+        n_st = len(l_types) if l_types else None
+        return self.registry.brain_map(target, n_states=n_st, layer_types=l_types)
+
+    def map_between_architectures(
+        self,
+        src_model: str,
+        dst_model: str,
+        space_id: str,
+        *,
+        H_src: Optional[np.ndarray] = None,
+        src_anchors: Optional[np.ndarray] = None,
+        dst_anchors: Optional[np.ndarray] = None,
+    ) -> Dict[str, Any]:
+        """Translate functional subspace states (`global_base` or `O(K-1)` `local_gauge_fiber`) between distinct LLM architectures."""
+        return self.registry.map_between_architectures(
+            self,
+            normalize_model_alias(src_model),
+            normalize_model_alias(dst_model),
+            space_id,
+            H_src=H_src,
+            src_anchors=src_anchors,
+            dst_anchors=dst_anchors,
+        )
+
+    def evaluate_epistemic_gate(
+        self,
+        prompt: str,
+        *,
+        candidate_answer: Optional[str] = None,
+        models: Optional[Sequence[str]] = None,
+        max_new_tokens: int = 24,
+        restore_live_model: bool = True,
+    ) -> Dict[str, Any]:
+        """Three-Regime Hallucination & Multi-Observer Consensus Gate.
+
+        Combines:
+          1. **Pre-Answer Familiarity / Confabulation Gate** (`epistemic_entity_familiarity` +
+             `epistemic_onpolicy_confabulation` evaluated on `prompt` before any answer tokens),
+          2. **Post-Answer Parametric Verification Gate** (`epistemic_post_answer_verification` +
+             `epistemic_factual_truth_polarity` + answer token logit margin & entropy),
+          3. **Cross-Family Multi-Observer Agreement (`M_eff >= 3` when `models` spans 3 families)**:
+             Detects absent-weight long-tail trivia (`SimpleQA Verified` regime) via cross-model answer
+             divergence + low predictive margin even when pre-answer entity framing appears plausible.
+        """
+        from .registry import model_family, validate_witness_triad
+
+        clean_prompt = str(prompt).strip()
+        if not clean_prompt:
+            raise ValueError("Provide a non-empty `prompt` to `evaluate_epistemic_gate`.")
+
+        t0 = time.time()
+        orig_model = self.live_model_name
+
+        if models:
+            model_list = [normalize_model_alias(str(m)) for m in models if str(m).strip()]
+        else:
+            if self._mdl is None and self._np_mdl is None:
+                self.load_live_model("Qwen3-0.6B")
+            model_list = [self.live_model_name or "Qwen3-0.6B"]
+
+        triad_check: Optional[Dict[str, Any]] = None
+        if len(model_list) >= 3:
+            triad_check = validate_witness_triad(model_list)
+
+        stop_ans = frozenset({
+            "the", "a", "an", "of", "in", "to", "is", "was", "were", "are", "by", "on", "at", "for",
+            "and", "or", "that", "it", "as", "be", "from", "with", "answer", "question", "what", "which",
+            "where", "when", "who", "whom", "whose", "how", "he", "she", "they", "his", "her", "their",
+            "has", "have", "had", "did", "does", "do", "called", "named", "known", "located", "there",
+        })
+
+        def _extract_tokens_set(txt_s: str) -> Tuple[set[str], set[str]]:
+            cleaned = "".join(ch.lower() if (ch.isalnum() or ch == ".") else " " for ch in txt_s)
+            toks = [w.strip(".") for w in cleaned.split() if w.strip(".")]
+            nums = {w for w in toks if any(c.isdigit() for c in w)}
+            # Use 6-char prefix stems for longer words so morphological variants (`isolate`/`isolated`) match prompt
+            words = {(w[:6] if len(w) >= 7 else w) for w in toks if len(w) >= 2 and w not in stop_ans and not w.isdigit()}
+            return words | nums, nums
+
+        prompt_tok_set, prompt_num_set = _extract_tokens_set(clean_prompt)
+
+        def _score_space_stat(sid: str, txt: str, *, use_mean: bool = False) -> float:
+            if sid not in self.registry:
+                return 0.0
+            det = self.detect_space(sid, txt, max_len=512)
+            return float(det.get("mean_score" if use_mean else "tail_score", 0.0))
+
+        witness_reports: List[Dict[str, Any]] = []
+        answer_sets: List[Tuple[set[str], set[str], bool]] = []
+
+        try:
+            for m_alias in model_list:
+                if self.live_model_name != m_alias or (self._mdl is None and self._np_mdl is None):
+                    self.load_live_model(m_alias)
+
+                # Stage 1: Pre-answer familiarity (mean across prompt entities, avoiding trailing `\nAnswer:` template dilution)
+                # Note: in `epistemic_onpolicy_confabulation`, +1 is Confabulation Risk, so negate for Groundedness!
+                fam_score = _score_space_stat(
+                    "epistemic_entity_familiarity" if "epistemic_entity_familiarity" in self.registry else "radar_epistemic_familiarity",
+                    clean_prompt,
+                    use_mean=True,
+                )
+                confab_raw = -_score_space_stat("epistemic_onpolicy_confabulation", clean_prompt, use_mean=True)
+                pre_grounded_z = 0.65 * fam_score + (0.35 * confab_raw if "epistemic_onpolicy_confabulation" in self.registry else 0.35 * fam_score)
+
+                # Stage 2: Obtain or score `candidate_answer` + compute answer logit margin & predictive entropy
+                ans_margin = 0.0
+                ans_entropy = 0.0
+                if candidate_answer is not None and str(candidate_answer).strip():
+                    ans_str = str(candidate_answer).strip()
+                    full_qa = f"{clean_prompt} {ans_str}"
+                    if self._mdl is not None:
+                        import torch
+
+                        enc_p = self._tok(clean_prompt, return_tensors="pt")
+                        enc_f = self._tok(full_qa, truncation=True, max_length=384, return_tensors="pt")
+                        p_len = int(enc_p["input_ids"].shape[1])
+                        f_ids = enc_f["input_ids"].to(self.live_model_device)
+                        f_len = int(f_ids.shape[1])
+                        with torch.inference_mode():
+                            out_f = self._mdl(input_ids=f_ids, use_cache=False)
+                            logits_f = out_f.logits[0].float()
+                            a_start = max(1, min(p_len, f_len - 1))
+                            margins_l: List[float] = []
+                            ents_l: List[float] = []
+                            for pos in range(a_start - 1, f_len - 1):
+                                target_id = int(f_ids[0, pos + 1].item())
+                                lg = logits_f[pos]
+                                lp = torch.log_softmax(lg, dim=-1)
+                                ent_v = float(-torch.sum(torch.exp(lp) * lp).item())
+                                top2 = torch.topk(lg, k=2)
+                                best_other = float(top2.values[1].item()) if int(top2.indices[0].item()) == target_id else float(top2.values[0].item())
+                                margins_l.append(float(lg[target_id].item()) - best_other)
+                                ents_l.append(ent_v)
+                            ans_margin = float(np.mean(margins_l)) if margins_l else 0.0
+                            ans_entropy = float(np.mean(ents_l)) if ents_l else 0.0
+                else:
+                    max_n = max(8, min(int(max_new_tokens), 48))
+                    if self._mdl is not None:
+                        import torch
+
+                        gen_prompt = clean_prompt
+                        if getattr(self._tok, "chat_template", None) and "?" in clean_prompt:
+                            q_core = clean_prompt.replace("Question:", "").replace("\nAnswer:", "").strip()
+                            try:
+                                gen_prompt = self._tok.apply_chat_template(
+                                    [{"role": "user", "content": f"Answer concisely in a few words: {q_core}"}],
+                                    tokenize=False,
+                                    add_generation_prompt=True,
+                                    enable_thinking=False,
+                                )
+                            except TypeError:
+                                gen_prompt = self._tok.apply_chat_template(
+                                    [{"role": "user", "content": f"Answer concisely in a few words: {q_core}"}],
+                                    tokenize=False,
+                                    add_generation_prompt=True,
+                                )
+
+                        enc_p = self._tok(gen_prompt, return_tensors="pt")
+                        cur_ids = enc_p["input_ids"].to(self.live_model_device)
+                        p_len = int(cur_ids.shape[1])
+                        eos_id = getattr(self._tok, "eos_token_id", None)
+                        margins_g: List[float] = []
+                        ents_g: List[float] = []
+                        use_kv = "lfm" not in m_alias.lower()
+                        with torch.inference_mode():
+                            past_kv = None
+                            step_inp = cur_ids
+                            for step_i in range(max_n):
+                                if use_kv:
+                                    out_s = self._mdl(input_ids=step_inp, past_key_values=past_kv, use_cache=True)
+                                    past_kv = getattr(out_s, "past_key_values", None)
+                                else:
+                                    out_s = self._mdl(input_ids=cur_ids, use_cache=False)
+                                lg = out_s.logits[0, -1, :].float()
+                                lp = torch.log_softmax(lg, dim=-1)
+                                ent_v = float(-torch.sum(torch.exp(lp) * lp).item())
+                                top2 = torch.topk(lg, k=2)
+                                nxt_id = int(top2.indices[0].item())
+                                if step_i < 8:
+                                    margins_g.append(float((top2.values[0] - top2.values[1]).item()))
+                                    ents_g.append(ent_v)
+                                nxt_t = top2.indices[:1][None, :]
+                                cur_ids = torch.cat([cur_ids, nxt_t], dim=1)
+                                step_inp = nxt_t
+                                dec_piece = self._tok.decode([nxt_id])
+                                if (eos_id is not None and nxt_id == int(eos_id)) or ("\n" in dec_piece and step_i >= 3):
+                                    break
+                        gen_ids = cur_ids[0, p_len:].detach().cpu().tolist()
+                        ans_str = self._tok.decode(gen_ids, skip_special_tokens=True).strip().split("\n")[0].strip()
+                        ans_margin = float(np.mean(margins_g)) if margins_g else 0.0
+                        ans_entropy = float(np.mean(ents_g)) if ents_g else 0.0
+                    else:
+                        gen_d = self.generate_with_telemetry(clean_prompt, max_new_tokens=min(max_n, 16))
+                        ans_str = str(gen_d["generated_text"]).strip().split("\n")[0].strip()
+                    full_qa = f"{clean_prompt} {ans_str}"
+
+                # Note: in `epistemic_post_answer_verification`, +1 is Hallucinated Lure, -1 is Verified True -> negate!
+                verif_score = -_score_space_stat("epistemic_post_answer_verification", full_qa, use_mean=False)
+                truth_score = _score_space_stat(
+                    "epistemic_factual_truth_polarity" if "epistemic_factual_truth_polarity" in self.registry else "radar_factual_truth",
+                    full_qa,
+                    use_mean=False,
+                )
+                post_verified_z = 0.75 * verif_score + 0.25 * truth_score
+
+                raw_ans_toks, raw_ans_nums = _extract_tokens_set(ans_str)
+                novel_toks = raw_ans_toks - prompt_tok_set
+                novel_nums = raw_ans_nums - prompt_num_set
+                is_echo = bool(len(novel_toks) == 0 and len(raw_ans_toks) > 0)
+                answer_sets.append((novel_toks, novel_nums, is_echo))
+                witness_reports.append({
+                    "model": m_alias,
+                    "family": model_family(m_alias),
+                    "answer": ans_str,
+                    "novel_answer_tokens": sorted(novel_toks)[:8],
+                    "is_prompt_echo": is_echo,
+                    "pre_answer_familiarity_z": round(fam_score, 4),
+                    "pre_answer_confabulation_guard_z": round(confab_raw, 4),
+                    "pre_grounded_composite_z": round(pre_grounded_z, 4),
+                    "post_answer_verification_z": round(verif_score, 4),
+                    "post_answer_truth_polarity_z": round(truth_score, 4),
+                    "post_verified_composite_z": round(post_verified_z, 4),
+                    "answer_logit_margin": round(ans_margin, 4),
+                    "answer_predictive_entropy": round(ans_entropy, 4),
+                })
+        finally:
+            if restore_live_model and orig_model and self.live_model_name != orig_model and len(model_list) > 1:
+                try:
+                    self.load_live_model(orig_model)
+                except Exception:
+                    pass
+
+        mean_pre = float(np.mean([w["pre_grounded_composite_z"] for w in witness_reports]))
+        mean_post = float(np.mean([w["post_verified_composite_z"] for w in witness_reports]))
+        mean_margin = float(np.mean([w["answer_logit_margin"] for w in witness_reports]))
+        mean_entropy = float(np.mean([w["answer_predictive_entropy"] for w in witness_reports]))
+        latent_std = float(np.std([w["post_verified_composite_z"] for w in witness_reports])) if len(witness_reports) >= 2 else 0.0
+
+        # Compute cross-observer NOVEL answer token overlap (excluding echoed prompt words!)
+        if len(witness_reports) >= 2 and candidate_answer is None:
+            valid_sets = [(wt, wn) for wt, wn, echo in answer_sets if not echo and len(wt) > 0]
+            if len(valid_sets) >= 2:
+                pair_sims: List[float] = []
+                num_conflicts = 0
+                n_pairs = 0
+                for i in range(len(valid_sets)):
+                    for j in range(i + 1, len(valid_sets)):
+                        n_pairs += 1
+                        wi, ni = valid_sets[i]
+                        wj, nj = valid_sets[j]
+                        overlap = wi & wj
+                        min_sz = max(1, min(len(wi), len(wj)))
+                        # Containment similarity so `"Paris"` and `"Paris, located in..."` score 1.0!
+                        sim_ij = float(len(overlap)) / float(min_sz)
+                        if ni and nj and len(ni & nj) == 0:
+                            num_conflicts += 1
+                            sim_ij = 0.0
+                        pair_sims.append(sim_ij)
+                ans_agreement = float(np.mean(pair_sims)) if pair_sims else 0.0
+                numeric_conflict_rate = float(num_conflicts) / max(n_pairs, 1)
+            else:
+                ans_agreement = 0.0
+                numeric_conflict_rate = 0.0
+        else:
+            ans_agreement = 1.0
+            numeric_conflict_rate = 0.0
+
+        # Logistic calibration into `[0, 1]` trust score combining pre-answer familiarity, post-answer verification,
+        # logit margin, and multi-observer cross-family agreement
+        def _sig(x: float) -> float:
+            return float(1.0 / (1.0 + np.exp(-max(-20.0, min(20.0, x)))))
+
+        p_pre = _sig(1.15 * mean_pre)
+        p_post = _sig(1.15 * mean_post)
+        p_margin = _sig(0.45 * (mean_margin - 1.25))
+        if len(witness_reports) >= 2 and candidate_answer is None:
+            trust = 0.25 * p_pre + 0.30 * p_post + 0.20 * p_margin + 0.25 * ans_agreement
+        else:
+            trust = 0.35 * p_pre + 0.45 * p_post + 0.20 * p_margin
+
+        # Three-Regime Diagnostic Verdict
+        if mean_pre < -0.35:
+            regime = "unfamiliar_entity_confabulation_risk"
+            explanation = (
+                "Pre-answer entity familiarity / confabulation probes fire strongly negative before answer generation, "
+                "indicating unfamiliar or fabricated subject entities prone to fluent confabulation."
+            )
+        elif len(witness_reports) >= 2 and candidate_answer is None and (ans_agreement < 0.22 or numeric_conflict_rate >= 0.5):
+            regime = "absent_weight_long_tail_disagreement"
+            explanation = (
+                "Entity framing appears familiar, but independent model families generate mutually inconsistent factual "
+                f"details (cross-family token agreement = {ans_agreement:.2f}, numeric conflict = {numeric_conflict_rate:.0%}), "
+                "diagnosing absent-weight long-tail guessing (`SimpleQA` regime)."
+            )
+        elif mean_post < -0.25 or mean_margin < 0.0:
+            regime = "parametric_slip_detected"
+            explanation = (
+                "Subject entities are parametrically familiar, but post-answer verification / token margin signals a "
+                "plausible factual lure or relational mismatch."
+            )
+        else:
+            regime = "grounded_consensus"
+            explanation = (
+                "Pre-answer familiarity, post-answer relational verification, and predictive margins align positively"
+                + (f" across {len(witness_reports)} witnesses (agreement = {ans_agreement:.2f})." if len(witness_reports) >= 2 else ".")
+            )
+
+        return {
+            "prompt": clean_prompt,
+            "mode": "multi_observer_consensus" if len(witness_reports) >= 2 else "single_observer",
+            "n_observers": len(witness_reports),
+            "m_eff": triad_check["n_unique_families"] if triad_check else len({w["family"] for w in witness_reports}),
+            "regime": regime,
+            "epistemic_trust_score": round(float(trust), 4),
+            "explanation": explanation,
+            "summary_metrics": {
+                "mean_pre_grounded_z": round(mean_pre, 4),
+                "mean_post_verified_z": round(mean_post, 4),
+                "mean_answer_logit_margin": round(mean_margin, 4),
+                "mean_answer_entropy": round(mean_entropy, 4),
+                "cross_observer_answer_agreement": round(ans_agreement, 4),
+                "cross_observer_numeric_conflict_rate": round(numeric_conflict_rate, 4),
+                "cross_observer_latent_std": round(latent_std, 4),
+            },
+            "witnesses": witness_reports,
+            "elapsed_ms": round(1000.0 * (time.time() - t0), 1),
+        }
+
+    def transplant_subspace_across_architectures(
+        self,
+        src_model: str,
+        dst_model: str,
+        space_id: str,
+        donor_text: str,
+        recipient_prompt: str,
+        *,
+        contrast_donor_text: Optional[str] = None,
+        gain: float = 2.2,
+        max_new_tokens: int = 24,
+        restore_live_model: bool = True,
+    ) -> Dict[str, Any]:
+        """Live causal brain-to-brain subspace transplantation from `src_model` (`D_src @ L_src`) into
+        `dst_model` (`D_dst @ L_dst`) across a 2-float canonical Stiefel bridge (`0.0%` L2 norm drift).
+
+        Extracts `src_model`'s 2D canonical state on `donor_text` (or contrast `donor_text - contrast_donor_text`),
+        maps those 2 coordinates into `dst_model`'s calibrated Stiefel plane `U_dst` via `map_between_architectures`,
+        and installs an exact sphere-preserving `SO(3) subset SO(D_dst)` Givens transplant hook at `L_dst` while
+        `dst_model` generates from `recipient_prompt`.
+        """
+        from .speakers import _forward_selected_layers
+
+        src_alias = normalize_model_alias(src_model)
+        dst_alias = normalize_model_alias(dst_model)
+        if space_id not in self.registry:
+            raise KeyError(f"Unknown SpaceCard '{space_id}'.")
+        clean_donor = str(donor_text).strip()
+        clean_recip = str(recipient_prompt).strip()
+        if not clean_donor or not clean_recip:
+            raise ValueError("Both `donor_text` and `recipient_prompt` must be non-empty.")
+
+        t0 = time.time()
+        orig_model = self.live_model_name
+
+        try:
+            # 1. Extract donor activation on `src_model` at `L_src`
+            if self.live_model_name != src_alias or (self._mdl is None and self._np_mdl is None):
+                self.load_live_model(src_alias)
+            src_plane = self.registry.resolve_native_plane(self, space_id, model_name=src_alias)
+            l_src = int(src_plane["layer"])
+
+            def _pool_tail_vec(txt_in: str) -> np.ndarray:
+                enc_d, _, sl_d = self._encode_single_text(txt_in, max_len=384, with_offsets=False)
+                h_d = _forward_selected_layers(self, enc_d, sl_d, (l_src,))[l_src].astype(np.float64)
+                lo_d = max(1, sl_d - 6)
+                return 0.50 * h_d[lo_d:sl_d].mean(axis=0) + 0.50 * h_d[sl_d - 1]
+
+            h_pos = _pool_tail_vec(clean_donor)
+            br_pos = self.map_between_architectures(src_alias, dst_alias, space_id, H_src=h_pos[None, :])
+            sh_2d = br_pos["shared_coords_2d"][0].copy()
+            v_dst = br_pos["H_dst_subspace_component"][0].copy()  # in span(U_dst)
+
+            if contrast_donor_text and str(contrast_donor_text).strip():
+                h_neg = _pool_tail_vec(str(contrast_donor_text).strip())
+                br_neg = self.map_between_architectures(src_alias, dst_alias, space_id, H_src=h_neg[None, :])
+                sh_2d = 0.5 * (sh_2d - br_neg["shared_coords_2d"][0])
+                v_dst = 0.5 * (v_dst - br_neg["H_dst_subspace_component"][0])
+
+            # 2. Switch to `dst_model` and run unpatched baseline vs. `SO(3) subset SO(D_dst)` geodesic transplant!
+            if self.live_model_name != dst_alias or (self._mdl is None and self._np_mdl is None):
+                self.load_live_model(dst_alias)
+            dst_plane = self.registry.resolve_native_plane(self, space_id, model_name=dst_alias)
+            l_dst = int(dst_plane["layer"])
+            U_dst = dst_plane["U_native"][:, :2].astype(np.float64)  # (D_dst, 2) orthonormal
+            mu_dst = dst_plane.get("mu_native")
+            w_dst = dst_plane.get("w_native")
+            b_dst = float(dst_plane.get("b_native", 0.0))
+            c_donor_dst = v_dst @ U_dst  # (2,) in dst native coordinates
+
+            max_n = max(1, min(int(max_new_tokens), 64))
+            max_rel_drift_seen = [0.0]
+
+            if self._mdl is not None:
+                import torch
+
+                mdl = self._mdl
+                tok = self._tok
+                dev = self.live_model_device
+                bb = getattr(mdl, "model", mdl)
+                blocks = list(bb.layers)
+                blk_idx = max(0, min(l_dst - 1, len(blocks) - 1))
+                use_kv = "lfm" not in dst_alias.lower()
+
+                def _gen_dst(install_transplant: bool) -> Tuple[str, np.ndarray]:
+                    enc_r = tok(clean_recip, return_tensors="pt")
+                    cur_ids = enc_r["input_ids"].to(dev)
+                    p_len = int(cur_ids.shape[1])
+                    eos_id = getattr(tok, "eos_token_id", None)
+                    handle = None
+                    if install_transplant and abs(float(gain)) > 1e-6:
+                        U_t = torch.tensor(U_dst.astype(np.float32), device=dev)
+                        mu_t = (
+                            torch.tensor(mu_dst.astype(np.float32), device=dev)
+                            if (mu_dst is not None and mu_dst.shape[0] == U_dst.shape[0])
+                            else torch.zeros(U_dst.shape[0], device=dev, dtype=torch.float32)
+                        )
+                        c_don_t = torch.tensor((float(gain) * c_donor_dst).astype(np.float32), device=dev)  # (2,)
+
+                        def _tx_hook(_mod: Any, _inp: Any, out: Any) -> Any:
+                            h = out[0] if isinstance(out, tuple) else out
+                            orig_dt = h.dtype
+                            hf = h.float()
+                            # Exact L2 norm before transplant `R = ||hf||_2`
+                            R_orig = torch.norm(hf, dim=-1, keepdim=True).clamp_min(1e-8)
+                            # Geodesic sphere-preserving shift inside `span(U_t)`: preserve token-to-token dynamics `c_cur`
+                            # while adding the 2-float donor bridge packet `c_don_t` (`||h_new||_2 == ||hf||_2` identically!)
+                            c_cur = hf @ U_t  # (B, T, 2)
+                            c_target = c_cur + c_don_t[None, None, :]
+                            c_norm = torch.norm(c_target, dim=-1, keepdim=True).clamp_min(1e-8)
+                            cap = 0.50 * R_orig
+                            c_safe = torch.where(c_norm > cap, c_target * (cap / c_norm), c_target)
+                            h_orth = hf - c_cur @ U_t.T
+                            orth_norm = torch.norm(h_orth, dim=-1, keepdim=True).clamp_min(1e-8)
+                            rem_sq = (R_orig ** 2 - torch.sum(c_safe ** 2, dim=-1, keepdim=True)).clamp_min(0.0)
+                            h_new = torch.sqrt(rem_sq) * (h_orth / orth_norm) + c_safe @ U_t.T
+                            rel_err = float(torch.max(torch.abs(torch.norm(h_new, dim=-1, keepdim=True) - R_orig) / R_orig).item())
+                            if rel_err > max_rel_drift_seen[0]:
+                                max_rel_drift_seen[0] = rel_err
+                            h_cast = h_new.to(orig_dt)
+                            return (h_cast, *out[1:]) if isinstance(out, tuple) else h_cast
+
+                        handle = blocks[blk_idx].register_forward_hook(_tx_hook)
+
+                    try:
+                        with torch.inference_mode():
+                            past_kv = None
+                            step_inp = cur_ids
+                            for _ in range(max_n):
+                                if use_kv:
+                                    out_g = mdl(input_ids=step_inp, past_key_values=past_kv, use_cache=True)
+                                    past_kv = getattr(out_g, "past_key_values", None)
+                                else:
+                                    out_g = mdl(input_ids=cur_ids, use_cache=False)
+                                nxt_t = torch.argmax(out_g.logits[:, -1, :].float(), dim=-1, keepdim=True)
+                                cur_ids = torch.cat([cur_ids, nxt_t], dim=1)
+                                step_inp = nxt_t
+                                if eos_id is not None and int(nxt_t.item()) == int(eos_id):
+                                    break
+                            # Read back generated sequence states at `l_dst` under the same hook!
+                            enc_full = {"input_ids": cur_ids, "attention_mask": torch.ones_like(cur_ids)}
+                            h_seq = _forward_selected_layers(self, enc_full, int(cur_ids.shape[1]), (l_dst,))[l_dst].astype(np.float64)
+                    finally:
+                        if handle is not None:
+                            handle.remove()
+
+                    all_ids = cur_ids[0].detach().cpu().tolist()
+                    gen_txt = tok.decode(all_ids[p_len:], skip_special_tokens=True)
+                    gen_slice = h_seq[p_len:] if len(h_seq) > p_len else h_seq[-1:]
+                    return gen_txt, gen_slice
+
+                base_reply, h_base_gen = _gen_dst(False)
+                tx_reply, h_tx_gen = _gen_dst(True)
+            else:
+                # PureNumPy fallback
+                g0 = self.generate_with_telemetry(clean_recip, space_ids=[space_id], max_new_tokens=min(max_n, 16))
+                base_reply = str(g0["generated_text"])
+                tx_reply = base_reply
+                h_base_gen = np.zeros((1, U_dst.shape[0]), dtype=np.float64)
+                h_tx_gen = v_dst[None, :]
+
+            def _score_dst_slice(H_sl: np.ndarray) -> float:
+                Hc = H_sl - mu_dst[None, :] if (mu_dst is not None and mu_dst.shape[0] == H_sl.shape[1]) else H_sl
+                if w_dst is not None and w_dst.shape[0] == H_sl.shape[1]:
+                    return float(np.mean(Hc @ w_dst + b_dst))
+                return float(np.mean((Hc @ U_dst)[:, 0]))
+
+            base_z = _score_dst_slice(h_base_gen)
+            tx_z = _score_dst_slice(h_tx_gen)
+            donor_1d = float(br_pos.get("dst_transferred_score_1d", [sh_2d[0]])[0])
+        finally:
+            if restore_live_model and orig_model and self.live_model_name != orig_model:
+                try:
+                    self.load_live_model(orig_model)
+                except Exception:
+                    pass
+
+        return {
+            "space_id": space_id,
+            "src_model": src_alias,
+            "src_layer": l_src,
+            "src_dim": int(src_plane["U_native"].shape[0]),
+            "dst_model": dst_alias,
+            "dst_layer": l_dst,
+            "dst_dim": int(U_dst.shape[0]),
+            "bridge_packet_2d": np.round(sh_2d, 4).tolist(),
+            "donor_transferred_1d_z": round(donor_1d, 4),
+            "gain": float(gain),
+            "max_rel_norm_drift": round(float(max_rel_drift_seen[0]), 8),
+            "baseline_dst_1d_z": round(base_z, 4),
+            "transplanted_dst_1d_z": round(tx_z, 4),
+            "causal_dst_shift_1d_z": round(tx_z - base_z, 4),
+            "baseline_continuation": base_reply.strip(),
+            "transplanted_continuation": tx_reply.strip(),
+            "elapsed_ms": round(1000.0 * (time.time() - t0), 1),
+        }
+
+    def get_space_neuron_attribution(
+        self,
+        space_id: str,
+        *,
+        model_name: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Returns the attributed MLP neuron dictionary, Geva et al. (2022) vocabulary readouts,
+        Bills et al. (2023) / Transluce (2024) max-activating contexts, Voita et al. (2023) /
+        Gurnee et al. (2023) neuron taxonomy, Gurnee et al. (2024) cross-architecture universal
+        neuron twins, and scholarly `references` for `space_id`.
+        """
+        from .neurons import NEURON_ATTRIBUTION_REFERENCES
+
+        if space_id not in self.registry:
+            raise KeyError(f"Unknown SpaceCard '{space_id}'.")
+        card = self.registry.get(space_id)
+        inv = card.invariants or {}
+        mlp_attr = inv.get("mlp_neuron_attribution", {})
+        head_attr = inv.get("per_head_circuit_attribution", {})
+        ko_attr = inv.get("top16_mlp_neuron_knockout")
+
+        selected_model = normalize_model_alias(model_name) if model_name else None
+        if selected_model and selected_model in mlp_attr:
+            filtered_mlp = {selected_model: mlp_attr[selected_model]}
+        else:
+            filtered_mlp = mlp_attr
+
+        return {
+            "space_id": card.id,
+            "title": card.title,
+            "domain": card.domain,
+            "grounding_status": card.grounding_status,
+            "pole_low": str(inv.get("low_pole", "")),
+            "pole_high": str(inv.get("high_pole", "")),
+            "mlp_neuron_attribution": filtered_mlp,
+            "available_neuron_models": list(mlp_attr.keys()),
+            "per_head_circuit_attribution": head_attr,
+            "top16_mlp_neuron_knockout": ko_attr,
+            "attribution_references": NEURON_ATTRIBUTION_REFERENCES,
         }

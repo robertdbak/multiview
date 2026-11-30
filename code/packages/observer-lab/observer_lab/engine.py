@@ -1260,7 +1260,9 @@ class ObserverStudy:
                 enforce_raw_data=bool(spec.enforce_raw_data),
             )
         )
-        checks.append(run_v01_alignment(cleaned, missing_rates, seed=spec.random_seed, holdout_groups=deck.holdout_groups))
+        checks.append(run_v01_alignment(
+            cleaned, missing_rates, seed=spec.random_seed, holdout_groups=deck.holdout_groups, device=dispatcher.active
+        ))
         checks.append(
             run_v02_split_clock(
                 n_samples=n_samples,

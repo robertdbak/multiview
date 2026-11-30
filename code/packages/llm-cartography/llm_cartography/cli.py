@@ -209,11 +209,152 @@ def _cmd_audit(args: argparse.Namespace) -> int:
     return 0
 
 
+def render_spaces_catalog_markdown(carto: LLMCartography) -> str:
+    """Renders a comprehensive, non-oversimplified Markdown reference catalog of all `.carto.npz` spaces."""
+    reg = carto.registry
+    summ = reg.summary_dict()
+    carto_cards = [c for c in reg.list_cards() if c.source_path]
+    if not carto_cards:
+        carto_cards = reg.list_cards()
+
+    lines: list[str] = [
+        "# Modular `.carto.npz` Internal Space & Emergent Structure Catalog",
+        "",
+        f"- **Total Registered Cards**: `{summ['total_cards']}` (`{summ['carto_npz_backed']}` standalone `.carto.npz` archives)",
+        f"- **By Grounding Status**: `{json.dumps(summ['by_grounding_status'])}`",
+        f"- **By Domain**: `{json.dumps(summ['by_domain'])}`",
+        "",
+        "Each `.carto.npz` archive (`allow_pickle=False`) is self-contained with its `SpaceCard` JSON manifest,",
+        "Procrustes-aligned per-model native Stiefel frames (`U_native` orthogonal to `U_sink_scrub` and `U_syntax`),",
+        "`Blind-64D` fallback axes, landmarks, empirical point-cloud geometry, exemplar contexts, and open questions.",
+        "",
+    ]
+
+    domain_order = [
+        "emotions",
+        "epistemic",
+        "meta_cognition",
+        "logic",
+        "code_algorithms",
+        "social_pragmatics",
+        "rhetoric_structure",
+        "discourse",
+        "alignment",
+        "world_time",
+        "structural",
+        "unidentified",
+    ]
+    seen_doms = list(dict.fromkeys(domain_order + sorted({c.domain for c in carto_cards})))
+
+    for dom in seen_doms:
+        d_cards = [c for c in carto_cards if c.domain == dom]
+        if not d_cards:
+            continue
+        lines.append(f"## Domain: `{dom}` (`{len(d_cards)}` spaces)")
+        lines.append("")
+        lines.append("| Space ID | Status | Topology / Action | Poles (`Low <-> High`) | 5-Model Peak Layers & OOF AUROC |")
+        lines.append("| :--- | :---: | :--- | :--- | :--- |")
+        for c in d_cards:
+            lp = c.invariants.get("low_pole", "-")
+            hp = c.invariants.get("high_pole", "+")
+            m_parts = []
+            for m_k in ("SmolLM-135M", "Qwen2.5-0.5B", "Qwen3-0.6B", "LFM3-1.7B", "Qwen3.5-9B"):
+                if m_k in c.models:
+                    mc = c.models[m_k]
+                    au_s = f":{mc.peak_auroc:.2f}" if mc.peak_auroc is not None else ""
+                    m_parts.append(f"`{m_k}` L{mc.peak_layer}{au_s}")
+            lines.append(
+                f"| `{c.id}` | `{c.grounding_status}` | `{c.topology}` / `{c.steering_law}` | "
+                f"{lp} `<->` {hp} | {', '.join(m_parts) or 'scaled'} |"
+            )
+        lines.append("")
+
+        for c in d_cards:
+            lines.append(f"### `{c.id}` — {c.title}")
+            lines.append(f"- **Grounding Status**: `{c.grounding_status}` · **Bundle Role**: `{c.bundle_role}` · **Carrier**: `{c.ambient_carrier}` · **Gauge**: `{c.gauge_group}`")
+            if c.detailed_description:
+                lines.append(f"- **Description**: {c.detailed_description}")
+            if c.empirical_notes:
+                lines.append("- **Empirical Observations**:")
+                for en in c.empirical_notes:
+                    lines.append(f"  - {en}")
+            if c.observed_exemplars:
+                lines.append("- **Observed Context Exemplars**:")
+                for ex_k, ex_vals in list(c.observed_exemplars.items())[:4]:
+                    if ex_vals:
+                        lines.append(f"  - *{ex_k}*: `{ex_vals[0]}`")
+            if c.open_questions:
+                lines.append("- **Open Questions & Caveats**:")
+                for oq in c.open_questions:
+                    lines.append(f"  - {oq}")
+            lines.append("")
+
+    return "\n".join(lines) + "\n"
+
+
+def _cmd_build_spaces(args: argparse.Namespace) -> int:
+    from .concepts import run_atlas_calibration_flow
+
+    doms = [d.strip() for d in str(args.domains).split(",") if d.strip()]
+    mdls = [m.strip() for m in str(args.models).split(",") if m.strip()]
+    summary = run_atlas_calibration_flow(
+        models=mdls,
+        domains=doms,
+        out_dir=args.out_dir,
+        run_live_rollouts=not args.no_rollouts,
+        mine_unidentified=not args.no_unidentified,
+        max_unidentified=args.max_unidentified,
+        force=not args.resume,
+        verbose=True,
+    )
+    print(
+        f"\n[build-spaces] Completed in {summary['elapsed_sec']}s: "
+        f"wrote {summary['total_carto_npz_written']} .carto.npz files -> {summary['by_grounding_status']}"
+    )
+    if args.catalog_out:
+        carto_reloaded = LLMCartography.load_default()
+        if args.out_dir:
+            carto_reloaded.registry.load_spaces_dir(args.out_dir)
+        cat_md = render_spaces_catalog_markdown(carto_reloaded)
+        p_cat = Path(args.catalog_out)
+        p_cat.parent.mkdir(parents=True, exist_ok=True)
+        p_cat.write_text(cat_md, encoding="utf-8")
+        print(f"[build-spaces] Wrote Markdown catalog -> {p_cat}")
+    return 0
+
+
+def _cmd_registry(args: argparse.Namespace) -> int:
+    carto = LLMCartography.load_default()
+    fmt = args.format
+    if fmt == "json":
+        cards = carto.registry.list_cards(domain=args.domain, bundle_role=args.bundle_role)
+        out_txt = json.dumps({"model": args.model, "count": len(cards), "cards": [c.to_dict() for c in cards]}, indent=2) + "\n"
+    elif fmt == "typst":
+        out_txt = carto.registry.to_typst(domain=args.domain, model=args.model)
+    else:
+        out_txt = carto.registry.to_markdown(domain=args.domain, model=args.model)
+    if args.out:
+        p_out = Path(args.out)
+        p_out.parent.mkdir(parents=True, exist_ok=True)
+        p_out.write_text(out_txt, encoding="utf-8")
+        print(f"[registry] Wrote {fmt} registry ({len(carto.registry.list_cards(domain=args.domain))} cards) -> {p_out}")
+    else:
+        print(out_txt, end="")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="llm-cartography", description="Category-Blind LLM Manifold Cartography & Long-Context Analysis")
     sub = ap.add_subparsers(dest="cmd")
 
     sub.add_parser("doctor", help="Inspect NumPy/CUDA/Transformers/Matplotlib & prebuilt blind lenses.")
+
+    p_rg = sub.add_parser("registry", help="Inspect or export the internal Space, Layer, Rotation & Fiber-Bundle registry.")
+    p_rg.add_argument("--domain", default=None, help="Filter by domain (speaker_bundle, alignment, epistemic_radar, wild_atlas).")
+    p_rg.add_argument("--bundle-role", default=None, help="Filter by bundle role (global_base, local_gauge_fiber, pontryagin_connection).")
+    p_rg.add_argument("--model", default="Qwen3-0.6B", help="Model alias for layer profile display.")
+    p_rg.add_argument("--format", default="md", choices=["md", "json", "typst"])
+    p_rg.add_argument("--out", default=None, help="Optional output file path.")
 
     p_pl = sub.add_parser("pull", help="Download a preset alias or arbitrary HuggingFace Hub model (org/repo).")
     p_pl.add_argument("model", nargs="?", default="Qwen/Qwen2.5-0.5B-Instruct", help="Preset alias or HF repo ID.")
@@ -260,9 +401,28 @@ def main(argv: list[str] | None = None) -> int:
     p_au.add_argument("--plot", default=None, help="Save 3-panel passage audit PNG.")
     p_au.add_argument("--html", default=None, help="Save standalone HTML report.")
 
+    p_bs = sub.add_parser(
+        "build-spaces",
+        help="Calibrate modular .carto.npz spaces across models & mine cross-family unidentified structures.",
+    )
+    p_bs.add_argument("--domains", default="all", help="Comma-separated domains or 'all'.")
+    p_bs.add_argument(
+        "--models",
+        default="SmolLM-135M,Qwen2.5-0.5B,Qwen3-0.6B,LFM3-1.7B,Qwen3.5-9B",
+        help="Comma-separated model aliases/repos.",
+    )
+    p_bs.add_argument("--out-dir", default=None, help="Output directory for .carto.npz files (default: data/spaces).")
+    p_bs.add_argument("--max-unidentified", type=int, default=6, help="Max emergent unidentified structures to save.")
+    p_bs.add_argument("--no-rollouts", action="store_true", help="Skip live greedy rollout confabulation probing.")
+    p_bs.add_argument("--no-unidentified", action="store_true", help="Skip unsupervised emergent structure mining.")
+    p_bs.add_argument("--resume", action="store_true", help="Skip domains/spaces whose .carto.npz already exists.")
+    p_bs.add_argument("--catalog-out", default=None, help="Optional Markdown catalog path to write after calibration.")
+
     args = ap.parse_args(argv)
     if args.cmd == "doctor":
         return _cmd_doctor()
+    if args.cmd == "registry":
+        return _cmd_registry(args)
     if args.cmd == "pull":
         return _cmd_pull(args)
     if args.cmd == "plot-atlas":
@@ -273,6 +433,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_horizon(args)
     if args.cmd == "audit":
         return _cmd_audit(args)
+    if args.cmd == "build-spaces":
+        return _cmd_build_spaces(args)
     if args.cmd == "ui":
         run_ui_server(host=args.host, port=args.port, preload_model=args.model)
         return 0

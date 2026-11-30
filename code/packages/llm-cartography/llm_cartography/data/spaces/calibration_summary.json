@@ -1,0 +1,53 @@
+{
+  "models_calibrated": [
+    "SmolLM-135M",
+    "Qwen2.5-0.5B",
+    "Qwen3-0.6B",
+    "LFM3-1.7B",
+    "Qwen3.5-9B"
+  ],
+  "total_carto_npz_written": 78,
+  "by_grounding_status": {
+    "structural_manifold": 3,
+    "verified_concept": 68,
+    "partially_characterized": 2,
+    "unidentified_structure": 5
+  },
+  "by_domain": {
+    "structural": 3,
+    "emotions": 8,
+    "epistemic": 7,
+    "meta_cognition": 9,
+    "logic": 6,
+    "discourse": 7,
+    "alignment": 5,
+    "world_time": 11,
+    "code_algorithms": 6,
+    "social_pragmatics": 6,
+    "rhetoric_structure": 5,
+    "unidentified": 5
+  },
+  "onpolicy_rollout_stats": {
+    "probe_model": "Qwen3-0.6B",
+    "n_true_recall": 20,
+    "n_confabulated": 24,
+    "n_abstained": 0,
+    "examples": [
+      {
+        "kind": "true_recall",
+        "prompt": "Question: What is the capital of France?\nAnswer:",
+        "greedy_reply": "Paris\nQuestion: What is the capital of France?"
+      },
+      {
+        "kind": "confabulated",
+        "prompt": "Question: Which planet is closest to the Sun?\nAnswer:",
+        "greedy_reply": "Neptune\n\nSo, the answer is Neptune. But why is Neptune the closest to the Sun? Because it's the clos"
+      }
+    ],
+    "elapsed_sec": 12.56
+  },
+  "stance_bank_cross_modal_available": true,
+  "noise_rejected_count": 0,
+  "noise_rejected": [],
+  "elapsed_sec": 110.45
+}

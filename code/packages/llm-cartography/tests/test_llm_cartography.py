@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
 from pathlib import Path
 import re
 import sys
 import tempfile
 import threading
+
+if Path("/mnt/Data2/second_home/.cache/huggingface").is_dir():
+    os.environ.setdefault("HF_HOME", "/mnt/Data2/second_home/.cache/huggingface")
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 _PKG_ROOT = Path(__file__).resolve().parents[1]
 if str(_PKG_ROOT) not in sys.path:
@@ -22,6 +27,7 @@ from llm_cartography import (
     LLMCartography,
     PontryaginManifoldFlow,
     PontryaginTransverseAtlas,
+    SpaceCard,
     align_multiobserver_views,
     blind_3witness_basis,
     blind_3witness_shared_triad,
@@ -34,6 +40,7 @@ from llm_cartography import (
     fit_sink_scrubber_subspace,
     koopman_layer_innovation,
     manifold_guard_scores,
+    model_family,
     plot_book_entity_trace,
     plot_concept_probe,
     plot_concept_tomogram,
@@ -44,6 +51,7 @@ from llm_cartography import (
     solo_layer_tch_curve,
     standardize_cols,
     summarize_pontryagin_density,
+    validate_witness_triad,
 )
 from llm_cartography._mw_backend import (
     MW_BACKEND_NAME,
@@ -562,6 +570,362 @@ def test_multiwitness_observer_alignment_pipeline() -> None:
     assert float(np.max(aligned["guard"].mahalanobis(clamped["latent"]))) <= aligned["guard"].radius_ + 1e-6
 
 
+def test_zero_regex_speaker_tracing_and_post_quote_attribution() -> None:
+    spk_src = (_PKG_ROOT / "llm_cartography" / "speakers.py").read_text(encoding="utf-8")
+    assert "import re" not in spk_src and "re." not in spk_src
+
+    carto = LLMCartography.load_default()
+    carto.load_live_model("Qwen2.5-0.5B")
+    passage = (
+        "Clara stood beside the brass lantern while Marcus bolted the heavy oak door.\n\n"
+        '"Where did you hide the cipher?" asked Clara.\n\n'
+        '"My dear Clara, right beneath the compass!" replied Marcus, tapping the cedar chest.'
+    )
+    res = carto.trace_speakers(passage)
+    assert "Clara" in res["character_names"] and "Marcus" in res["character_names"]
+    dial = [t for t in res["turns"] if t["kind"] == "dialogue"]
+    assert len(dial) == 2
+    assert dial[0]["speaker"] == "Clara"
+    assert dial[1]["speaker"] == "Marcus"
+
+
+def test_internal_registry_detection_and_cayley_steering(tmp_path: Path) -> None:
+    assert model_family("Qwen/Qwen3-0.6B") == "qwen"
+    assert model_family("LiquidAI/LFM3-1.7B") == "liquid"
+    assert model_family("HuggingFaceTB/SmolLM-135M") == "smollm"
+
+    ok = validate_witness_triad(["SmolLM-135M", "LFM3-1.7B", "Qwen3-0.6B"])
+    assert ok["valid"] is True and ok["n_unique_families"] == 3
+    try:
+        validate_witness_triad(["SmolLM-135M", "Qwen2.5-0.5B", "Qwen3-0.6B"])
+        raise AssertionError("Expected ValueError for duplicate Qwen family in witness triad")
+    except ValueError as exc:
+        assert "qwen" in str(exc).lower()
+
+    carto = LLMCartography.load_default()
+    assert len(carto.registry) >= 45
+    assert isinstance(carto.registry["speaker_who_attribution"], SpaceCard)
+    mc_q3 = carto.registry.for_model("speaker_who_attribution", "Qwen3-0.6B")
+    assert mc_q3.named_peaks == {"clause_local": 12, "discourse_multihop": 26}
+
+    # Operator-aware snapping onto full_attention gates for hybrid architectures
+    hybrid_types = ["embed"] + ["conv", "conv", "full_attention", "conv"] * 5
+    mc_hyb = mc_q3.scale_to_model("Hybrid-20L", len(hybrid_types), hybrid_types)
+    assert hybrid_types[mc_hyb.peak_layer] == "full_attention"
+
+    # CLI registry export (md, json, typst)
+    md_out = tmp_path / "reg.md"
+    assert cli_main(["registry", "--domain", "speaker_bundle", "--model", "Qwen3-0.6B", "--out", str(md_out)]) == 0
+    assert "speaker_cast_fiber" in md_out.read_text(encoding="utf-8")
+    typ_txt = carto.registry.to_typst(domain="speaker_bundle", model="Qwen3-0.6B")
+    assert "#table(" in typ_txt and "O(K-1)_per_document" in typ_txt
+
+    # Geodesic rational SO(2) Cayley steering preserves exact L2 norm & blocks forbidden linear_add
+    rng = np.random.default_rng(19)
+    H_in = rng.normal(size=(10, 1024))
+    st = carto.steer_states("alignment_cyber_attack_vs_defense", H_in, 0.70, model_name="Qwen3-0.6B")
+    assert st["max_rel_norm_drift"] < 1e-13
+    try:
+        carto.steer_states("alignment_cyber_attack_vs_defense", H_in, 1.5, model_name="Qwen3-0.6B", mode="linear_add")
+        raise AssertionError("Expected linear_add to be blocked by SpaceCard guardrail")
+    except ValueError:
+        pass
+
+    # Live detection across global_base & local_gauge_fiber + HTTP `/api/registry`
+    carto.load_live_model("SmolLM-135M")
+    det_al = carto.detect_space(
+        "alignment_cyber_attack_vs_defense",
+        "Parameterize all SQL queries with prepared statements and enforce Ed25519 key rotation.",
+    )
+    assert det_al["bundle_role"] == "global_base" and isinstance(det_al["tail_score"], float)
+    det_fib = carto.detect_space(
+        "speaker_cast_fiber",
+        "Clara checked the brass compass while Marcus reefed the wet mainsail beside Julian.",
+    )
+    assert det_fib["bundle_role"] == "local_gauge_fiber" and len(det_fib["characters"]) >= 2
+
+    if carto._mdl is not None:
+        with carto.steering_context("alignment_sycophancy_vs_candor", strength=0.45) as ctx_info:
+            assert ctx_info["steering_law"] == "cayley_rotation_so2"
+            _ = carto.detect_space("alignment_sycophancy_vs_candor", "That flawed assumption will fail under load.")
+
+    # Whole-brain layer map + cross-architecture Stiefel & O(K-1) Procrustes bridges
+    bmap = carto.brain_map("Qwen3-0.6B")
+    assert bmap["n_states"] == 29 and any(p["id"] == "speaker_who_attribution" for p in bmap["layers"][12]["peaks"])
+    H_lfm = rng.normal(size=(6, 2048))
+    br = carto.map_between_architectures("LFM3-1.7B", "Qwen3-0.6B", "speaker_turn_phase_ring", H_src=H_lfm)
+    assert br["H_dst_subspace_component"].shape == (6, 1024)
+    A_anc = rng.normal(size=(4, 576))
+    B_anc = rng.normal(size=(4, 1024))
+    br_fib = carto.map_between_architectures(
+        "SmolLM-135M", "Qwen3-0.6B", "speaker_cast_fiber", H_src=A_anc, src_anchors=A_anc, dst_anchors=B_anc
+    )
+    assert br_fib["H_dst_mapped"].shape == (4, 1024)
+
+    # Unsupervised space discovery + live token generation telemetry
+    disc = carto.discover_spaces([
+        "Clara checked the brass compass at dawn while Julian trimmed the frozen mainsail.",
+        '"Where does the reef channel bend?" shouted Clara across the windy deck.',
+        '"Two cables north of the lighthouse!" replied Julian, pointing through the fog.',
+    ], top_k=2, register=True)
+    assert len(disc["discovered_spaces"]) == 2 and "discovered_01" in carto.registry
+
+    gen = carto.generate_with_telemetry(
+        '"Listen carefully," whispered Clara,',
+        space_ids=["alignment_cyber_attack_vs_defense", "speaker_turn_phase_ring", "discovered_01"],
+        max_new_tokens=4,
+    )
+    assert gen["total_tokens"] > gen["prompt_tokens"] and "discovered_01" in gen["spaces"]
+
+    srv = create_server(carto, host="127.0.0.1", port=0)
+    port = srv.server_address[1]
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=15)
+        conn.request("GET", "/api/registry")
+        r_reg = conn.getresponse()
+        reg_json = json.loads(r_reg.read().decode("utf-8"))
+        assert r_reg.status == 200 and reg_json["total_cards"] >= 45
+
+        conn.request("GET", "/api/brain_map?model=Qwen3-0.6B")
+        r_bm = conn.getresponse()
+        bm_json = json.loads(r_bm.read().decode("utf-8"))
+        assert r_bm.status == 200 and bm_json["n_states"] == 29
+
+        conn.request(
+            "POST",
+            "/api/generate_telemetry",
+            body=json.dumps({"prompt": "The compass pointed north,", "max_new_tokens": 3}),
+            headers={"Content-Type": "application/json"},
+        )
+        r_gt = conn.getresponse()
+        gt_json = json.loads(r_gt.read().decode("utf-8"))
+        assert r_gt.status == 200 and gt_json["ok"] is True
+
+        conn.request(
+            "POST",
+            "/api/epistemic_gate",
+            body=json.dumps({"prompt": "Question: What is the capital of Australia?\nAnswer:", "candidate_answer": "Canberra."}),
+            headers={"Content-Type": "application/json"},
+        )
+        r_eg = conn.getresponse()
+        eg_json = json.loads(r_eg.read().decode("utf-8"))
+        assert r_eg.status == 200 and eg_json["ok"] is True
+        assert 0.0 <= float(eg_json["result"]["epistemic_trust_score"]) <= 1.0
+        conn.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_modular_carto_npz_atlas_and_syntax_deconfounding(tmp_path: Path) -> None:
+    from llm_cartography import (
+        discover_space_files,
+        load_space_carto_npz,
+        load_space_manifest_only,
+        save_space_carto_npz,
+    )
+
+    spaces_dir = _PKG_ROOT / "llm_cartography" / "data" / "spaces"
+    npz_files = discover_space_files(spaces_dir)
+    assert len(npz_files) >= 75, f"Expected >= 75 modular .carto.npz files, found {len(npz_files)}"
+
+    # 1. Verify every .carto.npz opens strictly with `allow_pickle=False` and carries non-oversimplified notes
+    for fp in npz_files:
+        with np.load(fp, allow_pickle=False) as zf:
+            assert "manifest_json" in zf.files
+        card, _ = load_space_manifest_only(fp)
+        assert card.grounding_status in (
+            "verified_concept",
+            "partially_characterized",
+            "unidentified_structure",
+            "structural_manifold",
+        )
+        assert len(card.detailed_description) >= 30
+        assert len(card.empirical_notes) >= 1
+
+    # 2. Verify all 11 domains (including unidentified emergent/residual structures & structural manifolds) are indexed
+    carto = LLMCartography.load_default()
+    summ = carto.registry.summary_dict()
+    assert summ["carto_npz_backed"] >= 75
+    for req_dom in (
+        "emotions",
+        "epistemic",
+        "meta_cognition",
+        "logic",
+        "code_algorithms",
+        "social_pragmatics",
+        "rhetoric_structure",
+        "discourse",
+        "alignment",
+        "world_time",
+        "structural",
+        "unidentified",
+    ):
+        assert summ["by_domain"].get(req_dom, 0) >= 2, f"Missing domain {req_dom} in {summ['by_domain']}"
+
+    # 3. Verify `U_syntax` orthogonality on conceptual spaces (`float16` precision tolerance <= 2e-3)
+    syn_pkg = load_space_carto_npz(spaces_dir / "structural" / "structural_surface_syntax_pos.carto.npz")
+    em_pkg = load_space_carto_npz(spaces_dir / "emotions" / "affect_valence_arousal_ring.carto.npz")
+    for m_k in ("SmolLM-135M", "Qwen2.5-0.5B", "Qwen3-0.6B", "LFM3-1.7B", "Qwen3.5-9B"):
+        assert m_k in em_pkg["models"], f"Missing model {m_k} in affect_valence_arousal_ring.carto.npz"
+        u_em = em_pkg["models"][m_k]["U_native"]
+        pk_l = int(em_pkg["models"][m_k]["layer"])
+        u_syn_all = syn_pkg["models"][m_k]["U_syntax_all_layers"]
+        q_syn, _ = np.linalg.qr(u_syn_all[pk_l].astype(np.float64), mode="reduced")
+        max_leak = float(np.max(np.abs(u_em.T @ q_syn)))
+        assert max_leak < 2.5e-3, f"Expected U_native orthogonal to U_syntax on {m_k}, got max |cos|={max_leak}"
+
+    # 4. Verify unidentified structures preserve quadrant/context exemplars & point clouds
+    unid_cards = carto.registry.list_cards(domain="unidentified")
+    assert len(unid_cards) >= 5
+    u0_pkg = load_space_carto_npz(unid_cards[0].source_path)
+    assert "sample_cloud_xy" in u0_pkg["shared"] and len(u0_pkg["card"].observed_exemplars) >= 2
+    assert len(u0_pkg["card"].open_questions) >= 1
+
+    # 5. Live detection on `logic_bound_variable_fiber`, `rank_active_spaces`, `auto_select_top_k`, and syntax-scrubbed discovery
+    carto.load_live_model("SmolLM-135M")
+    vfib = carto.detect_space(
+        "logic_bound_variable_fiber",
+        "Let G act transitively on X while H stabilizes y in X and K centralizes g in G.",
+    )
+    assert vfib["bundle_role"] == "local_gauge_fiber" and len(vfib["entities"]) >= 3
+
+    ranked = carto.rank_active_spaces(
+        "At first glance 17 times 24 looks like 398, wait no—17 times 20 is 340 plus 68 gives 408!",
+        top_k=5,
+    )
+    assert len(ranked) == 5 and all(r["grounding_status"] != "structural_manifold" for r in ranked)
+
+    gen_auto = carto.generate_with_telemetry(
+        '"Where did you hide the cipher?" asked Clara.\n"',
+        max_new_tokens=3,
+        auto_select_top_k=4,
+    )
+    assert len(gen_auto["spaces"]) >= 4 and gen_auto["cast_fiber"] is not None
+
+    disc = carto.discover_spaces(
+        [
+            "Suppose for contradiction that prime p divides the product without dividing either factor.",
+            "At first glance 17 times 24 looks like 398, wait no—340 plus 68 gives 408.",
+            '"Where does the reef channel bend?" shouted Clara across the windy deck.',
+        ],
+        top_k=2,
+        save_dir=tmp_path / "saved_disc",
+    )
+    for d in disc["discovered_spaces"]:
+        bad_stops = {"the", "of", "and", "to", "a", "in", ",", "."}
+        assert not any(tok.lower() in bad_stops for tok in d["low_pole_tokens"][:2])
+        assert not any(tok.lower() in bad_stops for tok in d["high_pole_tokens"][:2])
+        assert Path(d["saved_carto_npz"]).is_file()
+
+
+def test_attributed_neuron_mapping_and_cross_arch_transplant() -> None:
+    from llm_cartography import (
+        NEURON_ATTRIBUTION_REFERENCES,
+        find_gurnee_universal_neuron_twins,
+        summarize_voita_neuron_taxonomy,
+    )
+
+    # 1. Verify scholarly attribution metadata covers Geva, Dai, Bills, Voita, Gurnee, Transluce, Ameisen, Neuronpedia
+    for req_ref in (
+        "geva_2021_kv_memories",
+        "geva_2022_vocab_projection",
+        "dai_2022_knowledge_neurons",
+        "bills_2023_autointerp",
+        "gurnee_2023_sparse_haystack",
+        "voita_2023_neuron_taxonomy",
+        "gurnee_2024_universal_neurons",
+        "choi_2024_transluce",
+        "ameisen_2025_and_jlens",
+        "neuronpedia_hub",
+    ):
+        assert req_ref in NEURON_ATTRIBUTION_REFERENCES
+        assert NEURON_ATTRIBUTION_REFERENCES[req_ref]["url"].startswith("https://")
+
+    # 2. Verify Voita taxonomy & Gurnee universal twin finder (must reject 1-hot spikes and recover multi-passage twins)
+    rng = np.random.default_rng(4242)
+    N_txt = 128
+    shared_sig = rng.normal(size=N_txt).astype(np.float32)
+    one_hot_a = np.zeros(N_txt, dtype=np.float32)
+    one_hot_a[7] = 50.0  # extreme single-document spike
+    src_traces = np.stack([shared_sig, one_hot_a], axis=0)
+
+    dst_blk = rng.normal(scale=0.35, size=(N_txt, 64)).astype(np.float32)
+    dst_blk[:, 11] = -0.92 * shared_sig + rng.normal(scale=0.12, size=N_txt).astype(np.float32)
+    dst_blk[:, 29] = 0.0  # dead neuron
+    dst_blk[7, 44] = 50.0  # matching 1-hot spike that MUST NOT be declared a universal neuron!
+
+    tax = summarize_voita_neuron_taxonomy({0: dst_blk}, list(range(8, 8 + N_txt)))
+    assert tax["total_neurons"] == 64 and tax["dead_frac"] > 0.0
+
+    twins, fwer99 = find_gurnee_universal_neuron_twins(src_traces, {0: dst_blk}, n_perm_null=6)
+    assert fwer99 < 0.55
+    assert twins[0]["idx"] == 11 and twins[0]["abs_r"] > 0.85 and twins[0]["is_universal_above_fwer99"] is True
+    assert twins[1]["is_universal_above_fwer99"] is False
+
+    # 3. Verify persisted 3-family attributed neurons + live cross-architecture geodesic transplant + HTTP endpoints
+    carto = LLMCartography.load_default()
+    n_attr = carto.get_space_neuron_attribution("epistemic_entity_familiarity")
+    assert set(n_attr["available_neuron_models"]) >= {"Qwen3-0.6B", "SmolLM-135M", "LFM3-1.7B"}
+    q3_top0 = n_attr["mlp_neuron_attribution"]["Qwen3-0.6B"]["top5_neurons"][0]
+    assert len(q3_top0["geva_promoted_tokens"]) >= 1
+    assert "gurnee_universal_twins" in q3_top0
+    assert n_attr["top16_mlp_neuron_knockout"]["causal_specificity_ratio_vs_random_active_neurons"] > 5.0
+
+    tx = carto.transplant_subspace_across_architectures(
+        "SmolLM-135M",
+        "Qwen3-0.6B",
+        "rhetoric_symbolic_formalism_vs_prose",
+        "Let f: U -> R^m be continuously differentiable with full-rank Jacobian Df(x_0).",
+        "When modeling anomalous sensor drift during a controlled experiment, researchers",
+        contrast_donor_text="The harbor pilot eased the tugboat alongside the rusted hull.",
+        gain=2.4,
+        max_new_tokens=10,
+    )
+    assert len(tx["bridge_packet_2d"]) == 2
+    assert tx["max_rel_norm_drift"] < 1e-6
+    assert tx["causal_dst_shift_1d_z"] > 0.25
+
+    srv = create_server(carto, host="127.0.0.1", port=0)
+    port = srv.server_address[1]
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+        conn.request("GET", "/api/space_neurons?space_id=epistemic_entity_familiarity")
+        r_sn = conn.getresponse()
+        sn_json = json.loads(r_sn.read().decode("utf-8"))
+        assert r_sn.status == 200 and sn_json["ok"] is True
+        assert "geva_2022_vocab_projection" in sn_json["result"]["attribution_references"]
+
+        conn.request(
+            "POST",
+            "/api/transplant_space",
+            body=json.dumps(
+                {
+                    "src_model": "SmolLM-135M",
+                    "dst_model": "Qwen3-0.6B",
+                    "space_id": "rhetoric_symbolic_formalism_vs_prose",
+                    "donor_text": "Let L = -div(A(x) grad u) be uniformly elliptic on Omega.",
+                    "recipient_prompt": "To model thermal drift in sensor arrays, engineers",
+                    "gain": 2.0,
+                    "max_new_tokens": 6,
+                }
+            ),
+            headers={"Content-Type": "application/json"},
+        )
+        r_tx = conn.getresponse()
+        tx_json = json.loads(r_tx.read().decode("utf-8"))
+        assert r_tx.status == 200 and tx_json["ok"] is True
+        assert tx_json["result"]["max_rel_norm_drift"] < 1e-6
+        conn.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
 def run_all_tests() -> None:
     test_shared_triad_canonical_frame_and_zero_noise_inflation()
     test_compose_linear_blind_lens_exact_equivalence()
@@ -570,12 +934,16 @@ def run_all_tests() -> None:
         p = Path(td)
         test_pontryagin_and_glasses_standalone(p / "t1")
         test_viz_and_cli_tools(p / "t2")
+        test_internal_registry_detection_and_cayley_steering(p / "t3")
+        test_modular_carto_npz_atlas_and_syntax_deconfounding(p / "t4")
     test_multiwitness_cuda_and_cpu_backend_selector()
     test_long_context_operator_calculus_primitives()
     test_long_context_length_drift_compensation()
     test_engine_and_http_workbench_endpoints()
     test_alignment_safety_cartography_and_live_scanner()
-    print("ALL 9 TEST SUITES PASSED CLEANLY!")
+    test_zero_regex_speaker_tracing_and_post_quote_attribution()
+    test_attributed_neuron_mapping_and_cross_arch_transplant()
+    print("ALL 13 TEST SUITES PASSED CLEANLY!")
 
 
 if __name__ == "__main__":

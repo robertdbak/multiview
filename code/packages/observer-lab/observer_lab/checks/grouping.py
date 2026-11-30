@@ -138,9 +138,12 @@ def run_v05_group_roles(
         "target_variance_absorbed_icc": round(target_icc, 4),
     }
 
-    if refines_holdout >= 0.90 or target_icc > 0.55 or rows_per_bg < 2.0:
+    block_holdout_overlap = refines_holdout >= 0.90 and (
+        y is None or task not in ("regression", "classification") or target_icc > 0.10
+    )
+    if block_holdout_overlap or target_icc > 0.55 or rows_per_bg < 2.0:
         reasons: list[str] = []
-        if refines_holdout >= 0.90 and holdout_groups is not None:
+        if block_holdout_overlap and holdout_groups is not None:
             reasons.append(f"batch_groups matches/refines holdout_groups ({refines_holdout:.0%} purity)")
         if target_icc > 0.55:
             reasons.append(f"batch_groups absorbs {target_icc:.1%} of target variance")

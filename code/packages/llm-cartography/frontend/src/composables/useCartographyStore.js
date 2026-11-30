@@ -37,6 +37,7 @@ export const store = reactive({
   shapesLoading: false,
   alignment: null,
   alignmentLoading: false,
+  registry: null,
   presets: [],
   bookDemos: [],
   toast: null,
@@ -67,15 +68,19 @@ export async function apiPost(route, payload) {
 
 export async function bootstrapStore() {
   try {
-    const [stRes, atRes] = await Promise.all([
+    const [stRes, atRes, rgRes] = await Promise.all([
       fetch('/api/status', { cache: 'no-store' }),
       fetch('/api/atlas', { cache: 'no-store' }),
+      fetch('/api/registry', { cache: 'no-store' }),
     ])
     if (!stRes.ok || !atRes.ok) {
       throw new Error('Python backend (/api/status) not reachable. Start it with `just ui` or `llm-cartography ui`.')
     }
     const st = await stRes.json()
     const data = await atRes.json()
+    if (rgRes.ok) {
+      store.registry = await rgRes.json()
+    }
     Object.assign(store.status, st)
     if (st.live_model_name) store.selectedModel = st.live_model_name
     store.atlas = data.atlas || { spaces: [], lfm_types: [], q9b_types: [], book343: {} }

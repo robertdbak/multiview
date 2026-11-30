@@ -17,6 +17,9 @@ python3 examples/03_custom_concept_probe_and_book_entities.py --out-dir ./figure
 
 # 4. Label-free ManifoldGuard, SinkScrubber & Pontryagin receptive-field horizon on raw prose
 python3 examples/04_long_context_pontryagin_and_guard.py --out-dir ./figures
+
+# 6. Query CartographyRegistry SpaceCards, 3-family witness guards, SO(2) Cayley steering & speaker cast simplices
+python3 examples/06_internal_registry_and_speaker_bundle.py
 ```
 
 Or run the entire suite via `just`:
